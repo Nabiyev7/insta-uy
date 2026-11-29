@@ -5,7 +5,7 @@ import { io, type Socket } from 'socket.io-client';
 import { CARS, animOfCar } from '../../apps/web/src/logic/drive.ts';
 import { MAX_ANIM } from '../../packages/shared/src/index.ts';
 import { Room, type Who } from '../src/realtime/room.ts';
-import { attachRealtime } from '../src/realtime/server.ts';
+import { attachRealtime, channelsOf } from '../src/realtime/server.ts';
 import type { Backend } from '../src/types.ts';
 
 const who = (nick: string | null, over: Partial<Who> = {}): Who => ({ userId: nick, nick, look: null, homes: [], isModerator: false, ...over });
@@ -48,6 +48,40 @@ describe('Room', () => {
     r.move('haydovchi', [2, 30, 0, 12, 1], 1000);
     expect(r.snapshot('me').map((s) => [s[0], s[4]])).toEqual([['haydovchi', 12]]);
     expect(r.online().map((p) => p.nick)).toEqual(['me', 'o', 'h']);
+  });
+  test('panjara (20-qadam D): bir tikda hamma uchun — oddiy usul bilan bir xil natija; 30 tadan ko‘p emas', () => {
+    const r = new Room();
+    for (let i = 0; i < 300; i++) { r.join(`p${i}`, who(null)); r.move(`p${i}`, [Math.sin(i * 12.9898) * 300, Math.cos(i * 78.233) * 300, 0, 0, 1], 1000); }
+    const all = r.snapshotAll(0);
+    for (const id of ['p0', 'p17', 'p150', 'p299']) {
+      expect(all.get(id)?.partial).toBe(false);
+      expect(all.get(id)?.list.map((x) => x[0])).toEqual(r.snapshot(id).map((x) => x[0]));
+    }
+  });
+  test('toq tikda faqat yaqinlar (70 m) — qisman; mashinadagi uzoqroqni (220 m) ko‘radi', () => {
+    const r = new Room();
+    r.join('me', who('me'));
+    r.move('me', [0, 0, 0, 0, 1], 1000);
+    for (const [id, x] of [['yaqin', 30], ['orta', 120], ['uzoq', 200]] as const) { r.join(id, who(null)); r.move(id, [x, 0, 0, 0, 1], 1000); }
+    expect(r.snapshotAll(0).get('me')?.list.map((x) => x[0])).toEqual(['yaqin', 'orta']);
+    expect(r.snapshotAll(1).get('me')).toMatchObject({ partial: true, list: [['yaqin', 30, 0, 0, 0]] });
+    r.move('me', [0, 0, 0, 12, 1], 2000); // mashinada
+    expect(r.snapshotAll(2).get('me')?.list.map((x) => x[0])).toEqual(['yaqin', 'orta', 'uzoq']);
+  });
+  test('faollik: kirganlar va ular bo‘lgan tumanlar to‘planadi; mehmon yo‘q; olingandan keyin faqat hozir ulanganlar qoladi', () => {
+    const r = new Room();
+    r.join('a', who('ali', { userId: 'u-a' }));
+    r.join('g', who(null, { userId: null }));
+    r.move('a', [0, 0, 0, 1, 3], 1000);
+    r.move('a', [5, 0, 0, 1, 7], 2000);
+    r.join('b', who('vali', { userId: 'u-b' }));
+    r.leave('b');
+    expect(r.takePresence()).toEqual([{ u: 'u-a', d: [0, 3, 7] }, { u: 'u-b', d: [0] }]);
+    expect(r.takePresence()).toEqual([{ u: 'u-a', d: [0, 7] }]);
+  });
+  test('chat xonalari: umumiy + o‘z mahallalari; moderator — hammasi', () => {
+    expect(channelsOf(who('a', { homes: [3, 3, 99] }))).toEqual([0, 3]);
+    expect(channelsOf(who('m', { isModerator: true }))).toHaveLength(13);
   });
   test('chat: kirgan, filtr, havola, kanal', () => {
     const r = new Room();
@@ -127,7 +161,7 @@ describe('Socket.io', () => {
     rpc: async (fn: string, a: { p_id: string }) => {
       if (fn === 'svc_chat_config') return { slow: 0 };
       if (fn === 'svc_chat_ban') return null;
-      return { instagram: a.p_id, login: 'l', is_banned: a.p_id === 'uban', avatar: {}, homes: [2], is_moderator: a.p_id === 'umod' };
+      return { instagram: a.p_id, login: 'l', is_banned: a.p_id === 'uban', avatar: {}, homes: a.p_id.startsWith('ud3') ? [3] : [2], is_moderator: a.p_id === 'umod' };
     },
   } as unknown as Backend;
   const connect = (token: string): Promise<Socket> => new Promise((resolve, reject) => {
@@ -184,5 +218,24 @@ describe('Socket.io', () => {
     mod.emit('chat_ban', id);
     expect(await deleted).toBe(id);
     await kicked;
+  });
+
+  test('mahalla xabari faqat shu mahalla odamlariga boradi (xona), umumiy — hammaga', async () => {
+    const a = await connect('ud3a');
+    const b = await connect('ud3b');
+    const other = await connect('u9');
+    const got: string[] = [];
+    other.on('chat', (m: { text: string }) => got.push(m.text));
+    const heard = new Promise<{ text: string; channel: number }>((r) => { b.once('chat', r); });
+    a.emit('chat', { channel: 3, text: 'mahalla yig‘ini' });
+    expect(await heard).toMatchObject({ channel: 3 });
+    const common = new Promise<{ text: string }>((r) => { other.once('chat', r); });
+    a.emit('chat', { channel: 0, text: 'hammaga salom' });
+    expect((await common).text).toBe('hammaga salom');
+    expect(got).toEqual(['hammaga salom']);
+    const late = io(url, { auth: { token: 'u10' }, transports: ['websocket'], forceNew: true, reconnection: false });
+    open.push(late);
+    const history = await new Promise<{ channel: number }[]>((r) => { late.once('chat_history', r); });
+    expect(history.some((m) => m.channel === 3)).toBe(false);
   });
 });

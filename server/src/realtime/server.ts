@@ -14,6 +14,12 @@ const GUEST: Who = { userId: null, nick: null, look: null };
 const CONFIG_MS = 30_000;
 const REFRESH_GAP_MS = 2000;
 const RECHECK_MS = 15_000;
+/** Kirganlar faolligi bazaga shu oraliqda bitta to'plam bo'lib yoziladi (20-qadam D; oldin har odam o'zi `my_ping` qilardi). */
+export const PRESENCE_MS = 180_000;
+/** Chat xonasi: 0 — umumiy, 1..12 — mahalla. Odam faqat o'qiy oladigan xonalarga qo'shiladi. */
+const chatRoom = (channel: number): string => `ch:${channel}`;
+const MAX_CHANNEL = 12;
+export const channelsOf = (who: Who): readonly number[] => (who.isModerator ? Array.from({ length: MAX_CHANNEL + 1 }, (_, i) => i) : [0, ...new Set((who.homes ?? []).filter((d) => Number.isInteger(d) && d >= 1 && d <= MAX_CHANNEL))]);
 
 interface PlayerRow { readonly instagram: string | null; readonly login: string; readonly is_banned: boolean; readonly avatar: unknown; readonly homes?: readonly number[]; readonly is_moderator?: boolean; readonly can_write?: boolean }
 
@@ -63,7 +69,16 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
     room.join(socket.id, who);
     known.set(socket.id, new Set());
     socket.on('move', (data: unknown) => room.move(socket.id, data, Date.now()));
-    socket.emit('chat_history', room.chatLog.messages());
+    let channels = channelsOf(who);
+    void socket.join(channels.map(chatRoom));
+    socket.emit('chat_history', room.chatLog.messages().filter((m) => channels.includes(m.channel)));
+    /** Uy yoki rol o'zgarsa — xonalar qayta. */
+    const syncRooms = (next: Who): void => {
+      const fresh = channelsOf(next);
+      for (const c of channels) if (!fresh.includes(c)) void socket.leave(chatRoom(c));
+      void socket.join(fresh.map(chatRoom));
+      channels = fresh;
+    };
     if (who.userId) socket.emit('me', authorKey(who.userId));
     let checkedAt = Date.now();
     /** Bloklangan yoki roli olingan odam ulanib turgan bo'lsa ham huquqi yo'qoladi. */
@@ -73,6 +88,7 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
       const next = await identify(db, socket.handshake.auth.token);
       if (!next) { socket.disconnect(true); return false; }
       room.update(socket.id, next);
+      syncRooms(next);
       return true;
     };
     const guarded = (fn: () => void): void => {
@@ -83,7 +99,7 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
     };
     socket.on('chat', (data: unknown) => guarded(() => {
       const r = room.chat(socket.id, data, Date.now());
-      if (r.ok) io.emit('chat', r.message);
+      if (r.ok) io.to(chatRoom(r.message.channel)).emit('chat', r.message);
       else socket.emit('chat_error', r.code);
     }));
     socket.on('forget_me', () => { if (who.userId) for (const id of room.chatLog.forget(who.userId)) io.emit('chat_deleted', id); });
@@ -94,6 +110,7 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
       identify(db, socket.handshake.auth.token).then((next) => {
         if (!next) { socket.disconnect(true); return; }
         room.update(socket.id, next);
+        syncRooms(next);
         for (const set of known.values()) set.delete(socket.id); // boshqalarga yangi nik qayta yuboriladi
       }, onError);
     });
@@ -101,7 +118,7 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
     const moderate = (messageId: unknown, isBan: boolean): void => {
       const removed = room.removeMessage(socket.id, messageId);
       if (!removed) { socket.emit('chat_error', 'forbidden'); return; }
-      io.emit('chat_deleted', removed.id);
+      io.to(chatRoom(removed.channel)).emit('chat_deleted', removed.id);
       if (!isBan || !who.userId) return;
       db.rpc('svc_chat_ban', { p_moderator: who.userId, p_user: removed.userId }).then(
         () => { for (const id of room.sessionsOf(removed.userId)) io.sockets.sockets.get(id)?.disconnect(true); },
@@ -129,21 +146,33 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
   loadConfig();
   const configTimer = setInterval(loadConfig, CONFIG_MS);
 
+  let tick = 0;
   const timer = setInterval(() => {
+    tick += 1;
+    const all = room.snapshotAll(tick);
     for (const [id, seen] of known) {
-      const snap = room.snapshot(id);
-      const fresh = snap.map((s) => s[0]).filter((p) => !seen.has(p));
+      const snap = all.get(id);
+      if (!snap) continue;
+      const fresh = snap.list.map((s) => s[0]).filter((p) => !seen.has(p));
       if (fresh.length > 0) {
         io.to(id).emit('who', fresh.map((p) => room.profile(p)).filter(Boolean));
         for (const p of fresh) seen.add(p);
       }
-      io.to(id).volatile.emit('snap', snap, room.size);
+      io.to(id).volatile.emit('snap', snap.list, room.size, snap.partial ? 1 : 0);
     }
   }, TICK_MS);
+
+  const flushPresence = (): void => {
+    const rows = room.takePresence();
+    if (rows.length > 0) db.rpc('svc_presence', { p_rows: rows }).catch(onError);
+  };
+  const presenceTimer = setInterval(flushPresence, PRESENCE_MS);
 
   return () => {
     clearInterval(timer);
     clearInterval(configTimer);
+    clearInterval(presenceTimer);
+    flushPresence();
     void io.close();
   };
 };

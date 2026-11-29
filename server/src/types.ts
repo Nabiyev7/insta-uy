@@ -27,6 +27,8 @@ export interface Env {
   readonly HASH_SECRET: string;
   /** Faqat lokal: Telegram'siz sinash. */
   readonly DEV?: string;
+  /** Faqat lokal yuk sinovi: snapshot keshi (soniya) DEV=1 da ham yoqiladi. */
+  readonly SNAP_TTL?: string;
   /** Faqat lokal (DEV=1): kanal obunasi tekshiruvi "bor" deb qaytadi. */
   readonly DEV_CHANNEL_OK?: string;
 }

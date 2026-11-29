@@ -80,6 +80,22 @@ Asosiy qarorlar:
 **Render bepul soatlari:** bitta servis 24/7 = 31 × 24 = **744 soat < 750** — yetadi (ikkinchi bepul servis qo'shilsa yetmaydi). Bepul servis 15 daqiqa so'rovsiz qolsa uxlaydi; Worker cron har **10 daqiqada** uni tekshiradi (`server/src/health.ts`), shuning uchun uxlamaydi. Ishlamay qolsa — egasiga botda "⚠️" (soatiga ko'pi bilan 1 ta).
 Yuklama va limitlar hisobi: `docs/chat/YUKLAMA-HISOBOT.md`. Ochilish ro'yxati: `docs/chat/OCHILISH-ROYXAT.md`.
 
+### Yuklama qayerga tushadi (7- va 20-qadam)
+
+| Ma'lumot | Qayerdan | Supabase'ga |
+|---|---|---|
+| Bosh reja, modellar, rasmlar | Cloudflare Pages (CDN) | yo'q |
+| Uylar, sozlamalar, katalog, to'plamlar, salyut | Worker snapshot `GET /snap/<nom>` — bazadan daqiqasiga ko'pi bilan 1 marta (har Worker nusxasida); ETag/304; uylar `?since=<etag>` bilan faqat o'zgarganlar | odamlar soniga bog'liq emas |
+| Joylashuv, chat, onlayn ro'yxat | Jonli server (Render): 8 Hz, faqat yaqindagilar (panjara bilan, mashinada 220 m), uzoqdagilar 4 Hz; chat xonalari (`ch:0` umumiy, `ch:N` mahalla) | yo'q |
+| Kunlik faollik (`daily_active`, `last_seen`) | Jonli server har 3 daqiqada bitta to'plam (`svc_presence`); server yo'q bo'lsa sayt kuniga bir marta `my_ping` | daqiqasiga ≈ 0,3 |
+| Yozish (uy olish, bezak, tanga) | Supabase RPC | faqat haqiqiy harakatlar |
+
+**Snapshot nega Cache API + xotira (KV/R2 emas):** KV bepul tarifda kuniga 1 000 ta yozish va "oxir-oqibat" yangilanish (60 s gacha kechikish) — har daqiqalik yangilash uchun yozish limiti yetmaydi; R2 ham yozishni sanaydi. Cache API va xotira bepul va cheksiz; `*.workers.dev` da Cache API ishlamagani uchun hozir har Worker nusxasi o'z xotirasida saqlaydi (bazaga daqiqasiga ≈ 1 so'rov × nusxalar soni).
+
+**Cloudflare Workers bepul limiti (100 000 so'rov/kun):** 1 kishi bir soat saytda ≈ 30 (uylar, ±10 s siljish bilan har 2 daqiqada) + 10 (sozlamalar) + 12 (salyut) + ~5 (kirish, bot) ≈ **57 so'rov/soat**. 1 000 kishi bir vaqtda 1 soat = 57 000; kuniga ≈ **1 750 kishi-soat** sig'adi. 80 % ga yaqinlashsa: Workers Paid ($5/oy) yoki uylar oralig'ini 3 daqiqaga cho'zish (`REFRESH_MS`, `apps/web/src/app/start.ts`).
+
+**Jonli serverni bo'lish (kelajak uchun, hozir shart emas):** o'yinchi holati `Room` da, tarmoqqa bog'liq emas; tumanlar bo'yicha bir nechta jarayonga bo'lish uchun — har jarayon o'z tumanlar to'plamini oladi, socket.io `@socket.io/redis-adapter` (yoki Postgres adapteri) bilan chat xonalari jarayonlar orasida ulanadi, sayt `VITE_REALTIME_URL` o'rniga tuman → manzil jadvalidan ulanadi. Faollik to'plami (`svc_presence`) har jarayondan alohida yoziladi — takror yozuv zarar qilmaydi (`on conflict do nothing`).
+
 ## Ochilishdan oldin
 
 - Haqiqiy Redmi A telefonda sinash (kompyuterdagi o'lchov GPU'ni ko'rsatmaydi).

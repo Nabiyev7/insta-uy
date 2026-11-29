@@ -9,5 +9,7 @@ for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_KEY', 'ALLOWED_ORIGINS'] as
   if (!env[key]) throw new Error(`${key} sozlanmagan`);
 }
 const http = createServer((_req, res) => { res.end('ok'); });
-attachRealtime(http, supabaseBackend(env), env.ALLOWED_ORIGINS.split(','), (e) => console.error('realtime', e instanceof Error ? e.message : e));
+const close = attachRealtime(http, supabaseBackend(env), env.ALLOWED_ORIGINS.split(','), (e) => console.error('realtime', e instanceof Error ? e.message : e));
 http.listen(Number(env.PORT ?? 8788));
+// Qayta ishga tushirishda (Render deploy) to'plangan faollik yo'qolmasin: yopishdan oldin bazaga yoziladi.
+process.once('SIGTERM', () => { close(); setTimeout(() => process.exit(0), 2000); });

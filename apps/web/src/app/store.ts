@@ -7,7 +7,7 @@ import type { HouseState } from '../logic/placement.ts';
 import type { Mode } from './runtime.ts';
 import { initialQuality, type QualityLevel } from '../logic/quality.ts';
 import type { Kit } from '../world/kit.ts';
-import { rpc, type Boot, type CityRow, type Profile, snap } from './api.ts';
+import { rpc, type Boot, type CityRow, type Profile, snap, snapCity } from './api.ts';
 
 export type Panel =
   | { readonly kind: 'plot' | 'bio' | 'yard'; readonly id: string } | { readonly kind: 'congrats'; readonly id: string; /** Bor bo'lsa — level oshdi, aks holda uy qurildi. */ readonly tier?: number }
@@ -177,7 +177,7 @@ export const refreshCatalog = async (): Promise<void> => {
 let lastRows = '';
 /** `snap` — davriy yangilash va birinchi yuklash (1 daqiqalik snapshot); sukut — o'z amalimizdan keyin to'g'ridan-to'g'ri bazadan (yangi uy darhol ko'rinsin). */
 export const refreshHouses = async (source: 'snap' | 'live' = 'live'): Promise<void> => {
-  const rows = source === 'snap' ? await snap<readonly CityRow[]>('city', 'api_city') : await rpc<readonly CityRow[]>('api_city');
+  const rows = source === 'snap' ? await snapCity() : await rpc<readonly CityRow[]>('api_city');
   const text = JSON.stringify(rows);
   if (text === lastRows) return;
   lastRows = text;

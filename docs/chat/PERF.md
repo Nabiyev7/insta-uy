@@ -70,3 +70,12 @@ mid: piyoda 254 → 308, shahar 134 → 138, mashina 72 → 75
 high: piyoda 134 → 185, shahar 115 → 117, mashina 76 → 82
 Draw call +1 (bo'sh joy belgilari — bitta nuqtalar to'plami), uchburchaklar deyarli bir xil. Yorliqlar soni chegarasi va LOD o'zgarmadi; kattaroq yorliq tekstura o'lchamini o'zgartirmaydi (faqat masshtab). Birinchi o'lchovda mashina band edi — "oldin" raqamlari pastroq chiqdi, sekinlashuv yo'q.
 
+
+## 20-qadam (D) dan keyin: yuklama (sayt kodi: delta, siljish, salyut snapshotdan; bir kompyuterda ketma-ket, CPU ÷6; FPS oldin → keyin)
+| Sifat | Piyoda | Shahar (eng baland) | Mashina |
+|---|---|---|---|
+| past | 257 → 331 | 108 → 111 | 96 → 131 |
+| o'rta | 267 → 256 | 107 → 141 | 86 → 85 |
+| yuqori | 151 → 190 | 105 → 89 | 69 → 87 |
+
+O'zgarish 3D chizishga tegmaydi (faqat tarmoq so'rovlari) — farqlar o'lchov shovqini; yomonlashish yo'q.

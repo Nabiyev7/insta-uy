@@ -20,7 +20,7 @@ export const waitFor = async (fn, what, ms = 30_000) => {
 };
 
 /** base — birinchi port (API); sayt +... `demo` — soxta aholi bilan. */
-export const startServers = async ({ base = 8797, site = 5183, hasDemo = true } = {}) => {
+export const startServers = async ({ base = 8797, site = 5183, hasDemo = true, env: extraEnv = {} } = {}) => {
   const data = mkdtempSync(path.join(tmpdir(), 'shahar-e2e-'));
   const API = `http://127.0.0.1:${base}`;
   const SITE = `http://localhost:${site}`;
@@ -32,7 +32,7 @@ export const startServers = async ({ base = 8797, site = 5183, hasDemo = true } 
     return c;
   };
   let log = '';
-  const api = run(['server/dev/main.ts'], root, { PORT: String(base), ...(hasDemo ? { DEMO: '1' } : {}), DEV_DATA: data, SITE_URL: SITE, ADMIN_URL: ADMIN, ALLOWED_ORIGINS: `${SITE},${ADMIN}` });
+  const api = run(['server/dev/main.ts'], root, { ...extraEnv, PORT: String(base), ...(hasDemo ? { DEMO: '1' } : {}), DEV_DATA: data, SITE_URL: SITE, ADMIN_URL: ADMIN, ALLOWED_ORIGINS: `${SITE},${ADMIN}` });
   api.stdout.on('data', (d) => { log += d; });
   await waitFor(() => log.includes('Admin:'), 'API', 60_000);
   const anon = /ANON=(\S+)/.exec(log)[1];
