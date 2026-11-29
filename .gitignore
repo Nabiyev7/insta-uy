@@ -17,3 +17,22 @@ __pycache__/
 blender/*.blend
 # Ishlab chiqarish zaxiralari (faqat shu kompyuterda)
 .zaxira/
+
+# Maxfiy sozlamalar (Cloudflare/Wrangler) — hech qachon gitga emas
+.dev.vars
+.dev.vars.*
+# Vaqtinchalik ish fayllari
+Claude outputs/
+prod.png
+.agent/narx_*.json
+github/
+
+# Ishlatilmayotgan alohida agentlar (sayt kodiga ulanmagan)
+agents/
+# Haqiqiy saytni tekshirish rasmlari (e2e/prod-check.mjs)
+.agent/prod/
+.agent/prod-check/
+
+# Instagram rasmlari gitda emas — `npm run insta` bilan yasaladi
+docs/insta/**/*.jpg
+docs/insta/**/*.png

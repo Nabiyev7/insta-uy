@@ -278,8 +278,15 @@ cityland-uz/
 - [x] **10-qadam: lyuks bezaklar (2026-11-24)** — 9 ta lyuks bezak faqat 7-leveldan (`LUXE_LEVEL`, `kit_lux.py`, `0017_luxe.sql`): pavilyon, gril oshxona, lyuks basseyn, marmar favvora, fransuz bog'i, limuzin, superkar, jip, tuvakdagi daraxt; oddiy jufti bilan bir joyda, uzoq shakli (`_lod`) bor, uchta mashina haydaladi
 - [x] **9-qadam: bo'sh uchastkalar, yangi uylar 1–5, bezaklar (2026-11-24)** — shahar uysiz ochiladi (demo aholi faqat `DEMO=1`), bo'sh joy taxtachasi va "Shu yerda uy qurish", qurilish effekti (`apps/web/src/logic/construction.ts`); 2–3-level tuzatildi (karport/garaj, yo'l, ustunchali devor), 4–5-level yangi (`kit_modern.py`); 15 ta yangi bezak (`kit_yard.py`), 5–10-level uchun bir xil joy nuqtalari, bezak faqat 5-leveldan; bepul uy faqat hovli; `0016_yard.sql`
 - [x] 10 level tizimi (2026-11-23): modellar `blender/scripts/kit_levels.py`, baza `0009_levels.sql`, ko'rish `npm run showcase`
-- [ ] Internetga chiqarish (Supabase, Cloudflare, Telegram bot akkauntlari kerak)
-- [ ] Haqiqiy xizmatlar bilan sinash: Telegram bot, Payme/Click sandbox, bank xabari, ElevenLabs, Meta API, Turnstile, Sentry
+- [x] **2–3-bosqich (6-qadam va 6a–6f, 2026-11-25…26)** — kirish faqat Telegram bot orqali (`@Citylanduz_bot`, bir martalik havola), bepul uy + qo'shimcha uylar pulga, uy levellari 1–5, tanga iqtisodi, premium (Stars), yurak va "Eng mashhur uylar", shikoyat/nik tasdig'i/rang tanlovi olib tashlandi; tuzatishlar `TUZATISH-1…4.md`, `QOSHIMCHA-1.md`, `BOT-PROMT.md`
+- [x] **Internetga chiqarish va ochilish (12–13-qadam, 2026-11-26…27)** — sayt `citylanduz.pages.dev`, bot va realtime server (Render) ishlayapti; to'lov faqat Telegram Stars (botda), karta keyin; sinov ma'lumotlari tozalandi (zaxira `.zaxira/` va egasining Telegramida); minimal yuklama sinovi (`YUKLAMA-HISOBOT.md`), Render ping, kuzatuv
+- [x] **14–15-qadam (2026-11-27)** — admin huquqlari va "Uy berish", baland kamera, tanga paketlari; narxlar −50%, bezak levellari, chegirmalar, admin katalog (`TUZATISH-5.md`, `TUZATISH-6.md`)
+- [x] **16–17-qadam (2026-11-27)** — Instagram: 9 ta ochilish posti (`docs/insta/`, `npm run insta`); Foto rejimi (oltin soat, tun, maket effekti)
+- [x] **19-qadam (2026-11-28)** — uyni suratga olish, har ulashishda taklif havolasi, do'st taklifi uchun tanga (har do'st +500, bosqichlar 3/10/25/50) (`TUZATISH-7.md`)
+- [ ] 18-qadam: video "qurilish va yangi egasi" — keyinga qoldirilgan
+- [ ] 7-qadam: yuklamani to'liq taqsimlash (minimal qismi 13-qadamda qilingan)
+- [ ] 6–10-level uy modellari (hozir uylar 1–5)
+- [ ] Haqiqiy xizmatlar: Telegram bot va Stars ✅; karta to'lovi (A/B), ElevenLabs, Meta API — hali yo'q
 - [ ] Beta 20–50 kishi (§13), qoidalar matnini huquqshunos ko'rishi (§10), §14 qarorlari
 
 Rejadan farqlar (sababi bilan):

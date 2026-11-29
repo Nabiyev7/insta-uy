@@ -1,0 +1,42 @@
+/** Haqiqiy saytni (citylanduz.pages.dev) telefon o'lchamida aylanib chiqadi: har bo'limni ochib rasmga oladi,
+ *  brauzer xatolari va 400+ javoblarni sanaydi. Ishlatish: node e2e/prod-check.mjs [papka] (sukut: .agent/prod-check). */
+import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+const out = process.argv[2] ?? '.agent/prod-check';
+mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-quic', '--disable-features=EncryptedClientHello,PostQuantumKyber,UseMLKEM'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const p = await ctx.newPage();
+const errors = []; const bad = [];
+p.on('pageerror', (e) => errors.push('PAGE ' + e.message.slice(0, 200)));
+p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ' ' + m.text().slice(0, 200)); });
+p.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url().slice(0, 120)); });
+p.on('requestfailed', (r) => bad.push('FAIL ' + r.url().slice(0, 120) + ' ' + (r.failure()?.errorText ?? '')));
+const t0 = Date.now();
+await p.goto('https://citylanduz.pages.dev/?fps=1');
+await p.locator('.guide, .nav5').first().waitFor({ timeout: 90000 });
+console.log('ochildi', ((Date.now() - t0) / 1000).toFixed(1), 's');
+await p.waitForTimeout(4000);
+let n = 0;
+const shot = async (name) => { await p.waitForTimeout(1200); await p.screenshot({ path: `${out}/${String(++n).padStart(2, '0')}-${name}.png` }); };
+await shot('birinchi');
+const click = async (sel, name) => { try { await p.locator(sel).first().click({ timeout: 5000 }); await shot(name); } catch (e) { console.log('BOSILMADI', name, e.message.split('\n')[0]); } };
+const close = async () => { for (let i = 0; i < 3; i++) await p.keyboard.press('Escape'); await p.waitForTimeout(500); };
+await click('text=/O.tkazib yuborish|Пропустить/', 'korsatmasiz');
+const fps = await p.locator('.fps, [class*=fps]').first().textContent().catch(() => null);
+console.log('fps-belgi', fps);
+await click('.nav5 >> text=Xarita', 'xarita'); await close();
+await click('.nav5 >> text=Chat', 'chat'); await close();
+await click('.nav5 >> text=Do', 'dokon');
+await click('text=Premium', 'premium'); await close();
+await click('.nav5 >> text=Top', 'top'); await close();
+await click('[aria-label*=enyu], .menu-btn, button:has(svg) >> nth=-1', 'menyu'); await close();
+await click('.nav5 >> text=Kirish', 'kirish'); await close();
+const box = p.viewportSize();
+await p.mouse.click(box.width / 2, box.height / 2); await shot('markazni-bosish'); await close();
+for (const m of ['Piyoda', 'Mashina']) { await click(`[aria-label*=${m}], [title*=${m}]`, m.toLowerCase()); await p.waitForTimeout(2000); }
+const fps2 = await p.evaluate(() => document.body.innerText.match(/\d+\s*fps/i)?.[0] ?? null);
+console.log('fps', fps2);
+console.log('XATOLAR', errors.length); for (const e of [...new Set(errors)].slice(0, 25)) console.log('  ', e);
+console.log('SUROVLAR', bad.length); for (const e of [...new Set(bad)].slice(0, 25)) console.log('  ', e);
+await b.close();
