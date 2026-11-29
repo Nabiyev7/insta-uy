@@ -69,6 +69,8 @@ textarea.json { width: 100%; min-height: 120px; font-family: ui-monospace, monos
 .seg button[aria-selected='true'] .muted { color: oklch(100% 0 0 / 0.75); }
 .filters .input { min-width: 0; }
 .bulk { background: oklch(95% 0.05 90); border: 1px solid oklch(85% 0.08 90); border-radius: 10px; padding: 8px 10px; position: sticky; top: 0; z-index: 2; }
+.img-missing { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; width: 100%; aspect-ratio: 1; border-radius: 8px; background: #9aa3ad; color: #fff; font-weight: 800; font-size: 18px; }
+.thumb.img-missing { width: 40px; height: 40px; }
 .thumb { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: oklch(95% 0.02 85); display: block; }
 .input.coins { width: 92px; padding: 5px 8px; }
 .input.level { padding: 5px 6px; }

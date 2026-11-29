@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { rpc } from '../api.ts';
 import { Btn, Table, useAction, useLoad } from '../ui.tsx';
 import { NO_FILTER, SLOT_NAMES, TABS, visibleRows, type DecorRow, type Filter, type Sort, type Tab } from '../decor.ts';
-import { DecorForm, imageOf } from './DecorForm.tsx';
+import { DecorForm, DecorImage } from './DecorForm.tsx';
 import { DiscountForm, DiscountList } from './Discounts.tsx';
 
 function CoinsCell({ row, onSave }: { readonly row: DecorRow; readonly onSave: (p: Record<string, unknown>) => void }): React.JSX.Element {
@@ -72,7 +72,7 @@ export function Catalog(): React.JSX.Element {
       {discountFor && <DiscountForm ids={discountFor} names={discountFor.map((id) => names.get(id) ?? id).join(', ')} onCancel={() => setDiscountFor(null)} onDone={() => { setDiscountFor(null); done(); }} />}
       <Table rows={data ? rows : null} error={error} rowKey={(r) => r.id} columns={[
         { head: '✓', cell: (r) => <input type="checkbox" aria-label={`${r.name_uz}: belgilash`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} /> },
-        { head: 'Rasm', cell: (r) => <img className="thumb" src={imageOf(r.model_id)} alt="" width={40} height={40} /> },
+        { head: 'Rasm', cell: (r) => <DecorImage className="thumb" model={r.model_id} size={40} /> },
         { head: 'Nom', cell: (r) => <><b>{r.name_uz}</b>{r.is_new && <span className="tag">Yangi</span>}<br /><span className="muted small">{r.id}</span></> },
         { head: 'Kategoriya', cell: (r) => SLOT_NAMES[r.slot] ?? r.slot },
         tab === 'premium'

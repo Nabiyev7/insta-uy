@@ -8,6 +8,14 @@ import { Btn, useAction } from '../ui.tsx';
 
 export const imageOf = (model: string): string => `${SITE_URL}/assets/decor/${model}.webp`;
 
+interface DecorImageProps { readonly model: string; readonly className?: string; readonly size?: number; readonly isLazy?: boolean }
+/** Bezak rasmi (22-qadam A): topilmasa — singan belgi o'rniga kulrang plashka va modelning bosh harfi. */
+export function DecorImage({ model, className, size, isLazy = false }: DecorImageProps): React.JSX.Element {
+  const [isBroken, setBroken] = useState(false);
+  if (isBroken) return <span className={`img-missing ${className ?? ''}`} style={size ? { width: size, height: size } : undefined} title={`${model}.webp topilmadi`}>{model.charAt(0).toUpperCase()}</span>;
+  return <img className={className} src={imageOf(model)} alt={model} width={size} height={size} loading={isLazy ? 'lazy' : undefined} onError={() => setBroken(true)} />;
+}
+
 interface Draft {
   id: string; model_id: string; name_uz: string; name_ru: string; slot: DecorSlot; price_coins: number; price_uzs: number; level: number | 'auto';
   stock: number | null; season_from: string | null; season_to: string | null; set_id: string | null; is_new: boolean; tint: string | null; sort: number; is_premium: boolean;
@@ -45,7 +53,7 @@ export function DecorForm({ row, models, onDone, onCancel }: FormProps): React.J
           <p className="step">1. Model{!isNew && ' (o‘zgarmaydi)'}</p>
           <div className="model-grid" role="radiogroup" aria-label="3D model">
             {(isNew ? models : [f.model_id]).map((m) => (
-              <button type="button" key={m} role="radio" aria-checked={f.model_id === m} title={m} disabled={!isNew} onClick={() => set({ model_id: m })}><img src={imageOf(m)} alt={m} loading="lazy" /><small>{m}</small></button>
+              <button type="button" key={m} role="radio" aria-checked={f.model_id === m} title={m} disabled={!isNew} onClick={() => set({ model_id: m })}><DecorImage model={m} isLazy /><small>{m}</small></button>
             ))}
           </div>
           <p className="muted small">Yangi 3D model Blender'dan <code>npm run models</code> bilan qo'shiladi.</p>
@@ -83,7 +91,7 @@ export function DecorForm({ row, models, onDone, onCancel }: FormProps): React.J
           <p className="step">5. Do'konda shunday ko'rinadi</p>
           <div className="shop-card">
             {f.is_new && <i>YANGI</i>}
-            <span className="frame">{f.model_id ? <img src={imageOf(f.model_id)} alt="" /> : <span className="muted">model tanlang</span>}</span>
+            <span className="frame">{f.model_id ? <DecorImage key={f.model_id} model={f.model_id} /> : <span className="muted">model tanlang</span>}</span>
             <b>{f.name_uz || 'Nomi'}</b>
             <span className="cost">{f.price_coins.toLocaleString('ru-RU')} tanga</span>
             <small className="muted">{level}-leveldan · {SLOT_NAMES[f.slot]}</small>
