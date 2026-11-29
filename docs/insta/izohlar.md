@@ -74,7 +74,7 @@ Slaydlar: `postlar/08/1.png` … `4.png`
 
 ## 09 · Do'stingni qo'shni qil
 
-Taklif havolangni do'stlaringga ulash. Do'sting uy olsa — tanga, 1, 3 va 10 do'stga esa sovg'a: gulzor, besedka va sedan.
+Taklif havolangni do'stlaringga ulash. Har do'sting uy olsa — 500 tanga. 3, 10, 25 va 50 do'stga yetsang — bir martalik bonus: 2 000, 6 000, 15 000 va 40 000 tanga.
 Bio'dagi havola orqali bepul uyingni ol.
 
 #citylanduz #dostlar #3dshahar #uzbekistan #qoshni #obunachilarshahri

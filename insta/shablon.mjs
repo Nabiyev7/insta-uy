@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { fmt } from './coins.mjs';
 
 const root = path.join(import.meta.dirname, '..');
 const font = (f) => pathToFileURL(path.join(root, 'node_modules/@fontsource-variable/golos-text/files', f)).href;
@@ -53,12 +54,13 @@ p.sub { margin-top: 26px; font-size: 40px; font-weight: 500; opacity: 0.94; text
 .big .num { font-size: 210px; font-weight: 900; letter-spacing: -0.05em; color: ${GOLD}; line-height: 1; }
 .big svg { flex: none; }
 .big-sub { position: absolute; left: 76px; right: 76px; top: 790px; font-size: 44px; font-weight: 600; opacity: 0.92; }
-.scale { position: absolute; left: 60px; right: 60px; top: 520px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.scale div { padding: 26px 18px 30px; border-radius: 32px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.18); text-align: center; }
-.scale img { width: 220px; height: 220px; object-fit: contain; }
-.scale b { display: block; font-size: 64px; font-weight: 900; color: ${GOLD}; }
-.scale small { display: block; margin-top: 6px; font-size: 30px; font-weight: 600; }
-.scale-line { position: absolute; left: 160px; right: 160px; top: 980px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, ${GOLD}, rgba(242,193,78,0.3)); }
+.scale { position: absolute; left: 60px; right: 60px; top: 560px; display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 18px; }
+.scale div { padding: 30px 10px 32px; border-radius: 32px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.18); text-align: center; display: grid; justify-items: center; gap: 10px; }
+.scale b { display: block; font-size: 50px; font-weight: 900; color: ${GOLD}; letter-spacing: -0.03em; white-space: nowrap; }
+.scale small { display: block; font-size: 30px; font-weight: 600; white-space: nowrap; }
+.scale-line { position: absolute; left: 140px; right: 140px; top: 960px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, rgba(242,193,78,0.3), ${GOLD}); }
+.scale-per { position: absolute; left: 76px; right: 76px; top: 1010px; font-size: 40px; font-weight: 600; opacity: 0.92; }
+.scale-per b { color: ${GOLD}; }
 `;
 
 const chats = {
@@ -70,8 +72,9 @@ const chats = {
     <div class="msg bot">Tayyor! Akkaunt ochildi. Pastdagi «Shahar» tugmasini bosing.</div>`,
 };
 
-/** Bitta slayd HTML. `s` — matnlar.md qatori, `frame` — kadr fayli (file:// URL), `icons` — sovg'a rasmlari (file:// URL). */
-export const slideHtml = (s, { index, count, frame, isLast, gifts }) => {
+/** Bitta slayd HTML. `s` — matnlar.md qatori, `frame` — kadr fayli (file:// URL),
+ *  `steps` — do'st taklifi bosqichlari [{ at, bonus }], `perFriend` — har do'st uchun tanga (sozlamadan, 20-qadam B). */
+export const slideHtml = (s, { index, count, frame, isLast, steps = [], perFriend = null }) => {
   const dots = `<div class="dots">${Array.from({ length: count }, (_, i) => `<b class="${i === index ? 'on' : ''}"></b>`).join('')}</div>`;
   const logo = '<div class="logo"><i></i>CityLand UZ</div>';
   const dim = ['telefon', 'raqam', 'shkala'].includes(s.tur);
@@ -79,7 +82,11 @@ export const slideHtml = (s, { index, count, frame, isLast, gifts }) => {
   let body = '';
   if (s.tur === 'telefon') body = `<div class="phone"><header><i>CL</i><div>CityLand UZ<small>bot</small></div></header><div class="chat">${chats[s.ekran] ?? ''}</div></div>`;
   if (s.tur === 'raqam') body = `<div class="big"><span class="num">${esc(s.raqam)}</span>${icon('coin', 150, GOLD, 1.7)}</div><p class="big-sub">${accent(s.matn)}</p>`;
-  if (s.tur === 'shkala') body = `<div class="scale-line"></div><div class="scale">${gifts.map((g) => `<div><img src="${g.img}"><b>${g.n}</b><small>${g.label}</small></div>`).join('')}</div>`;
+  if (s.tur === 'shkala') {
+    const cards = steps.map((st) => `<div>${icon('coin', 96, GOLD, 1.7)}<b>+${fmt(st.bonus)}</b><small>${st.at} do'st</small></div>`).join('');
+    const per = perFriend ? `<p class="scale-per">Har do'st uchun — <b>+${fmt(perFriend)}</b> tanga</p>` : '';
+    body = `<div class="scale-line"></div><div class="scale" style="--n:${Math.max(1, steps.length)}">${cards}</div>${per}`;
+  }
   const cta = isLast ? `<div class="cta">${icon('home', 52, '#1b1406', 2.4)}Uyingni ol → bio'dagi havola</div>` : '';
   return `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>
     <img class="bg" src="${frame}">

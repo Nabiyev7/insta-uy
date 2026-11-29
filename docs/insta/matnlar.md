@@ -3,7 +3,8 @@
 > Bu fayl — postlarning yagona manbasi. O'zgartirgandan keyin `npm run insta` (dev server `DEMO=1` bilan ishlab turishi kerak) — `docs/insta/postlar/` qayta yig'iladi.
 > Slayd qatori: `- tur: … | sarlavha: … | matn: … | kadr: …`. Sarlavhada `*so'z*` — oltin urg'u (1–2 so'z). Format 1080 × 1350, faqat o'zbekcha, matnda emoji yo'q.
 > **Kadr manbasi — sayt** (Foto rejimi grafikasi): `A` — oltin soat + maket (kunduzgi mavzular), `D` — tun. Kadr nomlari `insta/build.mjs` dagi `KADRLAR` ro'yxatida.
-> Tur: `kadr` — sarlavha kadr ustida; `telefon` — telefon ramkasida bot ekrani; `raqam` — katta raqam (tanga); `shkala` — do'st taklifi sovg'alari; `chaqiriq` — oxirgi slayd.
+> Tur: `kadr` — sarlavha kadr ustida; `telefon` — telefon ramkasida bot ekrani; `raqam` — katta raqam (tanga); `shkala` — do'st taklifi bosqich bonuslari (tanga); `chaqiriq` — oxirgi slayd.
+> **Tanga raqamlari qo'lda yozilmaydi:** `{coins.referral}`, `{coins.referralSteps.10}`, `{coins.channel}` kabi — `npm run insta` ularni saytdagi sozlamadan (`/snap/boot`) oladi (20-qadam B).
 > Halollik: niklar umumiy (`sening_niking`, `qoshnim`…), "N kishi yashaydi" kabi da'vo yo'q.
 
 ## 01 · CityLand UZ ochildi
@@ -56,16 +57,16 @@ izoh: Tanga shaharning asosiy puli. Uni har kuni kirib, do'st taklif qilib va ka
 Bio'dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #tanga #3dshahar #uzbekistan #obunachilarshahri
 - tur: kadr | sarlavha: Tanga — *har kuni* | matn: Uyingni kuchaytir va beza | kadr: mahalla-oltin-2
-- tur: raqam | sarlavha: Har kuni kir | raqam: +100 | matn: Ketma-ket 7 kun — yana +300 | kadr: fon-oltin
-- tur: raqam | sarlavha: Do'st taklif qil | raqam: +500 | matn: Do'sting uy olganda | kadr: fon-oltin-2
-- tur: raqam | sarlavha: Kanalga obuna | raqam: +300 | matn: Bir marta, @citylanduz | kadr: fon-tun
+- tur: raqam | sarlavha: Har kuni kir | raqam: +{coins.daily} | matn: Ketma-ket 7 kun — yana +{coins.streakBonus} | kadr: fon-oltin
+- tur: raqam | sarlavha: Do'st taklif qil | raqam: +{coins.referral} | matn: Do'sting uy olganda | kadr: fon-oltin-2
+- tur: raqam | sarlavha: Kanalga obuna | raqam: +{coins.channel} | matn: Bir marta, @citylanduz | kadr: fon-tun
 
 ## 07 · Shahar asoschilari
-izoh: Shaharga birinchi bo'lib kelgan 100 kishi "Shahar asoschisi" nishonini va 1 000 tanga oladi. Nishon uyingning ustida doim turadi.
+izoh: Shaharga birinchi bo'lib kelgan 100 kishi "Shahar asoschisi" nishonini va {coins.founder} tanga oladi. Nishon uyingning ustida doim turadi.
 Bio'dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #asoschi #3dshahar #uzbekistan #obunachilarshahri
 - tur: kadr | sarlavha: Birinchi *100* kishi | matn: Shahar asoschilari | kadr: tepa-oltin-3
-- tur: raqam | sarlavha: «Shahar asoschisi» nishoni | raqam: +1 000 | matn: tanga — bir marta | kadr: fon-oltin
+- tur: raqam | sarlavha: «Shahar asoschisi» nishoni | raqam: +{coins.founder} | matn: tanga — bir marta | kadr: fon-oltin
 - tur: chaqiriq | sarlavha: Joylar soni *cheklangan* | matn: Bio'dagi havola orqali bepul uyingni ol | kadr: mahalla-oltin
 
 ## 08 · Kechasi shahar
@@ -78,9 +79,9 @@ xeshteglar: #citylanduz #kechasi #3dshahar #uzbekistan #obunachilarshahri
 - tur: chaqiriq | sarlavha: Uying ham shunday *yonadi* | matn: Bio'dagi havola orqali bepul uyingni ol | kadr: tun-4
 
 ## 09 · Do'stingni qo'shni qil
-izoh: Taklif havolangni do'stlaringga ulash. Do'sting uy olsa — tanga, 1, 3 va 10 do'stga esa sovg'a: gulzor, besedka va sedan.
+izoh: Taklif havolangni do'stlaringga ulash. Har do'sting uy olsa — {coins.referral} tanga. 3, 10, 25 va 50 do'stga yetsang — bir martalik bonus: {coins.referralSteps.3}, {coins.referralSteps.10}, {coins.referralSteps.25} va {coins.referralSteps.50} tanga.
 Bio'dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #dostlar #3dshahar #uzbekistan #qoshni #obunachilarshahri
 - tur: kadr | sarlavha: Do'stingni *qo'shni* qil | matn: Bir mahallada yashang | kadr: mahalla-nik
-- tur: shkala | sarlavha: Taklif qil — *sovg'a* ol | matn: 1, 3 va 10 do'st | kadr: fon-oltin-2
-- tur: chaqiriq | sarlavha: Havolangni ulash — *sovg'a* ol | matn: Havola — saytda «Uyim» bo'limida | kadr: mahalla-oltin-2
+- tur: shkala | sarlavha: Taklif qil — *tanga* ol | matn: 3, 10, 25 va 50 do'st — bonus | kadr: fon-oltin-2
+- tur: chaqiriq | sarlavha: Havolangni ulash — *tanga* ol | matn: Saytda «Uyim» → «Ulashish» | kadr: mahalla-oltin-2

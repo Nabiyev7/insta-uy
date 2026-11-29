@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 // @ts-expect-error — .mjs skript (turlarsiz)
-import { KADRLAR, parsePosts } from '../build.mjs';
+import { KADRLAR, fillPosts, parsePosts } from '../build.mjs';
+// @ts-expect-error — .mjs skript (turlarsiz)
+import { DEFAULT_COINS, coinSteps, fillCoins, fmt } from '../coins.mjs';
 // @ts-expect-error — .mjs skript (turlarsiz)
 import { slideHtml } from '../shablon.mjs';
 
@@ -45,10 +47,39 @@ describe('matnlar.md', () => {
     expect(all).not.toMatch(/[Ѐ-ӿ]/);
   });
   test('shablon: oltin urg‘u, logo, nuqtalar; oxirgi slaydda "Uyingni ol → bio‘dagi havola"', () => {
-    const html = slideHtml({ tur: 'kadr', sarlavha: 'Seniki *qaysi?*', matn: 'x', kadr: 'bosh-joy' }, { index: 1, count: 4, frame: 'file:///x.jpg', isLast: true, gifts: [] }) as string;
+    const html = slideHtml({ tur: 'kadr', sarlavha: 'Seniki *qaysi?*', matn: 'x', kadr: 'bosh-joy' }, { index: 1, count: 4, frame: 'file:///x.jpg', isLast: true }) as string;
     expect(html).toContain('<em>qaysi?</em>');
     expect(html).toContain('CityLand UZ');
     expect(html.match(/<b class="/g)?.length).toBe(4);
     expect(html).toContain("Uyingni ol → bio'dagi havola");
+  });
+});
+
+describe('tanga raqamlari sozlamadan (20-qadam B)', () => {
+  const coins = { ...DEFAULT_COINS, referral: 700, referralSteps: { 3: 2500, 10: 6000, 25: 15000, 50: 41000 } };
+  test('fillCoins: {coins.x} → raqam, minglar bo‘shliq bilan; noma‘lum kalit — xato', () => {
+    expect(fmt(40000)).toBe('40 000');
+    expect(fillCoins('+{coins.referral} va {coins.referralSteps.50}', coins)).toBe('+700 va 41 000');
+    expect(() => fillCoins('{coins.yoq}', coins)).toThrow('coins.yoq');
+  });
+  test('coinSteps: o‘sish tartibida, noto‘g‘ri qiymatlar tashlanadi', () => {
+    expect(coinSteps({ referralSteps: { 10: 6000, 3: 2000, x: 5, 25: 0 } })).toEqual([{ at: 3, bonus: 2000 }, { at: 10, bonus: 6000 }]);
+  });
+  test('postlarda tanga raqami qo‘lda yozilmagan: hammasi to‘ldiriladi, "{" qolmaydi; 9-post — tanga, sovg‘a emas', () => {
+    const filled = fillPosts(posts, coins) as readonly Post[];
+    const text = JSON.stringify(filled);
+    expect(text).not.toMatch(/{coins./);
+    const p9 = filled.find((p) => p.id === '09')!;
+    expect(p9.izoh).toContain('700');
+    expect(p9.izoh).toContain('41 000');
+    expect(JSON.stringify(p9)).not.toMatch(/sovg.a|gulzor|besedka|sedan/i);
+    const p6 = filled.find((p) => p.id === '06')!;
+    expect(p6.slides.map((s) => s.raqam)).toContain('+700');
+  });
+  test('shkala slaydi: har bosqichda tanga va do‘st soni, har do‘st uchun summa', () => {
+    const html = slideHtml({ tur: 'shkala', sarlavha: 'Taklif qil', kadr: 'fon-oltin-2' }, { index: 1, count: 3, frame: 'file:///x.jpg', isLast: false, steps: coinSteps(coins), perFriend: 700 }) as string;
+    for (const t of ['+2 500', '+6 000', '+15 000', '+41 000', "3 do'st", "50 do'st", '+700']) expect(html).toContain(t);
+    expect(html).toContain('--n:4');
+    expect(html).not.toContain('<img src="file:///');
   });
 });

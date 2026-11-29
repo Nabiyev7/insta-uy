@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { coinSteps, fillCoins, loadCoins } from './coins.mjs';
 import { gridHtml, slideHtml } from './shablon.mjs';
 
 const root = path.join(import.meta.dirname, '..');
@@ -132,20 +133,19 @@ const shootFrames = async (browser, ids) => {
 };
 
 // ---------- 3. Slaydlar ----------
-const renderSlides = async (browser, posts) => {
+const renderSlides = async (browser, posts, coins) => {
   const ctx = await browser.newContext({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const tmp = path.join(tmpdir(), 'cityland-insta');
   mkdirSync(tmp, { recursive: true });
-  const decor = (id) => pathToFileURL(path.join(root, 'apps/web/public/assets/decor', `${id}.webp`)).href;
-  const gifts = [{ n: '1', label: 'do\'st — gulzor', img: decor('gul_zor') }, { n: '3', label: 'do\'st — besedka', img: decor('dam_besedka') }, { n: '10', label: 'do\'st — sedan', img: decor('avto_sedan') }];
+  const steps = coinSteps(coins);
   const firsts = [];
   for (const post of posts) {
     const dir = path.join(OUT, 'postlar', post.id);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     for (const [i, s] of post.slides.entries()) {
-      const html = slideHtml(s, { index: i, count: post.slides.length, frame: pathToFileURL(path.join(FRAMES, `${s.kadr}.jpg`)).href, isLast: i === post.slides.length - 1, gifts });
+      const html = slideHtml(s, { index: i, count: post.slides.length, frame: pathToFileURL(path.join(FRAMES, `${s.kadr}.jpg`)).href, isLast: i === post.slides.length - 1, steps, perFriend: coins.referral });
       const file = path.join(tmp, 'slayd.html');
       writeFileSync(file, html);
       await page.goto(pathToFileURL(file).href);
@@ -174,15 +174,22 @@ const writeCaptions = (posts) => {
   writeFileSync(path.join(OUT, 'izohlar.md'), lines.join('\n'));
 };
 
+/** Matndagi `{coins.…}` → sozlamadagi raqam (izoh, sarlavha, matn, raqam). */
+export const fillPosts = (posts, coins) => posts.map((p) => ({
+  ...p, izoh: fillCoins(p.izoh, coins), slides: p.slides.map((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, fillCoins(v, coins)]))),
+}));
+
 const main = async () => {
-  const posts = parsePosts(readFileSync(path.join(OUT, 'matnlar.md'), 'utf8'));
+  const { coins, source } = await loadCoins(root);
+  console.log(`Tanga qiymatlari: ${source}`);
+  const posts = fillPosts(parsePosts(readFileSync(path.join(OUT, 'matnlar.md'), 'utf8')), coins);
   mkdirSync(FRAMES, { recursive: true });
   const need = [...new Set(posts.flatMap((p) => p.slides.map((s) => s.kadr)))];
   const missing = need.filter((id) => isFresh || !existsSync(path.join(FRAMES, `${id}.jpg`)));
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   try {
     if (missing.length) await shootFrames(browser, missing);
-    await renderSlides(browser, posts);
+    await renderSlides(browser, posts, coins);
   } finally {
     await browser.close();
   }
