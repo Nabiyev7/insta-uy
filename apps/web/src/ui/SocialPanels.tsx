@@ -16,41 +16,6 @@ const useDistrictName = (): ((id: number) => string) => {
   return (id) => { const d = boot?.districts.find((x) => x.id === id); return d ? (lang === 'uz' ? d.name_uz : d.name_ru) : String(id); };
 };
 
-interface Rankings {
-  readonly houses: readonly { readonly plot: string; readonly instagram: string; readonly tier: number; readonly score: number }[];
-  readonly popular: readonly { readonly plot: string; readonly instagram: string; readonly hearts: number }[];
-  readonly districts: readonly { readonly id: number; readonly active: number }[]; readonly inviters: readonly { readonly nick: string; readonly n: number }[];
-}
-interface YardWinner { readonly plot: string; readonly instagram: string; readonly votes: number; readonly week: string }
-interface Yards { readonly winners?: readonly YardWinner[] }
-export function RankPanel(): React.JSX.Element {
-  const t = useT();
-  const name = useDistrictName();
-  const loaded = useLoad(() => rpc<Rankings>('api_rankings'), 'rank');
-  const { data } = loaded;
-  const yardsLoaded = useLoad(() => rpc<Yards>('api_yards'), 'yards');
-  const yards = yardsLoaded.data;
-  // Maydon yo'q bo'lsa (eski server) — bo'sh ro'yxat, oyna yiqilmaydi.
-  const popular = listOf<Rankings['popular'][number]>(data?.popular);
-  const houses = listOf<Rankings['houses'][number]>(data?.houses);
-  const districts = listOf<Rankings['districts'][number]>(data?.districts);
-  const inviters = listOf<Rankings['inviters'][number]>(data?.inviters);
-  const isEmpty = (list: readonly unknown[]): boolean => data !== undefined && data !== null && list.length === 0;
-  return (
-    <Sheet title={t('rank')}>
-      <LoadState of={loaded} />
-      {!loaded.hasError && yardsLoaded.hasError && <LoadState of={yardsLoaded} />}
-      {yards && <Section title={t('yardWeek')} icon="flower">
-        <p className="muted">{t('yardHow')}</p>
-        <ul className="list">{listOf<NonNullable<Yards['winners']>[number]>(yards.winners).map((h) => <li key={h.week}><span className="muted">{new Date(h.week).toLocaleDateString('ru-RU')}</span><button type="button" className="plain grow" onClick={() => goToPlot(h.plot)}><b>@{h.instagram}</b></button><span className="muted">{h.votes} {t('votes')}</span></li>)}</ul>
-      </Section>}
-      <Section title={t('rankPopular')} icon="heart">{isEmpty(popular) && <p className="muted">{t('listEmpty')}</p>}<ul className="list">{popular.map((h, i) => <li key={h.plot}><span className="n">{i + 1}</span><button type="button" className="plain" onClick={() => goToPlot(h.plot)}><b>@{h.instagram}</b></button><span className="tag gold with-icon"><Icon name="heart" />{h.hearts}</span></li>)}</ul></Section>
-      <Section title={t('rankHouses')}><p className="muted">{t('scoreHint')}</p>{isEmpty(houses) && <p className="muted">{t('listEmpty')}</p>}<ul className="list">{houses.map((h, i) => <li key={h.plot}><span className="n">{i + 1}</span><button type="button" className="plain" onClick={() => goToPlot(h.plot)}><b>@{h.instagram}</b></button><span className="tag gold">{h.score}</span></li>)}</ul></Section>
-      <Section title={t('rankDistricts')}><ul className="list">{districts.map((d, i) => <li key={d.id}><span className="n">{i + 1}</span><span className="grow">{name(d.id)}</span><span className="muted">{d.active}</span></li>)}</ul></Section>
-      <Section title={t('rankInviters')}>{isEmpty(inviters) && <p className="muted">{t('listEmpty')}</p>}<ul className="list">{inviters.map((d, i) => <li key={d.nick}><span className="n">{i + 1}</span><span className="grow">{d.nick}</span><span className="muted">{d.n}</span></li>)}</ul></Section>
-    </Sheet>
-  );
-}
 
 interface Treasure { readonly state: 'hunt' | 'found' | 'done' | 'empty'; readonly district?: number; readonly heat?: 'hot' | 'warm' | 'cold' }
 interface CoinRules {

@@ -455,3 +455,39 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 /* 19-qadam: taklif shkalasi tanga bilan (3 / 10 / 25 / 50). */
 .invite-scale.coins { grid-template-columns: repeat(4, 1fr); }
 .invite-scale.coins .cost { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; color: var(--gold, #f2c14e); }
+
+/* Reyting (22-qadam B): haftaning hovlisi, tablar, shohsupa, ro'yxat, "Siz" qatori */
+.rank-yard { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--gold-a) 55%, transparent); background: color-mix(in srgb, var(--gold-a) 14%, var(--bg)); }
+.rank-yard-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(var(--gold-a), var(--gold-b)); color: var(--on-gold); }
+.rank-yard-icon .icon { width: 28px; height: 28px; }
+.rank-yard small { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-ink); }
+.rank-yard .rank-nick { font-size: 19px; }
+.rank-yard p { margin: 2px 0 0; font-size: 13px; }
+.rank-tabs { flex-wrap: nowrap; margin: 14px 0 6px; }
+.rank-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 6px 8px; white-space: nowrap; }
+.rank-tabs button[aria-pressed='true'] { background: linear-gradient(var(--gold-a), var(--gold-b)); color: var(--on-gold); }
+.rank-tabs .icon { width: 17px; height: 17px; flex: none; }
+.rank-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.rank-metric { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: var(--gold-ink); white-space: nowrap; }
+.rank-metric .icon { width: 16px; height: 16px; }
+.podium { display: grid; grid-template-columns: 1fr 1.1fr 1fr; align-items: end; gap: 10px; margin: 18px 0 6px; }
+.podium-col { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; }
+.podium-col .rank-nick { max-width: 100%; font-size: 14px; }
+.podium-medal { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 22px; font-weight: 900; color: #2a2208; background: #cfd5da; }
+.podium-col.p1 .podium-medal { width: 64px; height: 64px; font-size: 26px; background: linear-gradient(var(--gold-a), var(--gold-b)); }
+.podium-col.p3 .podium-medal { background: #d8955a; }
+.podium-step { display: grid; place-items: center; width: 100%; margin-top: 6px; border-radius: 14px 14px 0 0; background: var(--bg-2); font-size: 24px; font-weight: 900; color: var(--text-2); height: 56px; }
+.podium-col.p1 .podium-step { height: 84px; color: var(--gold-ink); background: color-mix(in srgb, var(--gold-a) 22%, var(--bg-2)); }
+.podium-col.p3 .podium-step { height: 44px; }
+.podium-col.me .rank-nick, .rank-list li.me .rank-nick { color: var(--gold-ink); }
+.rank-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rank-list li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.rank-list li.me { background: color-mix(in srgb, var(--gold-a) 14%, transparent); border-radius: 12px; }
+.rank-list .n { flex: none; width: 24px; color: var(--text-2); font-weight: 800; }
+.rank-list .rank-nick { flex: 1; text-align: start; }
+.tag.lvl { padding: 3px 8px; font-size: 12px; }
+.rank-me { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--gold-a); font-weight: 700; min-width: 0; }
+.rank-me b { color: var(--gold-ink); font-size: 18px; }
+.rank-me .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-me small { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.rank-me small .icon { width: 14px; height: 14px; }
