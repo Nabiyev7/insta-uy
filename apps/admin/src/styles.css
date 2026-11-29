@@ -51,6 +51,7 @@ tr:last-child td { border: 0; }
 .palette button[aria-pressed='true'] { background: var(--tile); color: #fff; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+.card.warn { border-color: #d9822b; background: color-mix(in srgb, #d9822b 12%, var(--card)); }
 .card video, .card img { width: 100%; border-radius: 8px; background: #000; max-height: 360px; }
 pre { margin: 0; font-size: 12px; white-space: pre-wrap; }
 textarea.json { width: 100%; min-height: 120px; font-family: ui-monospace, monospace; font-size: 12px; }

@@ -9,6 +9,7 @@ const TITLES: Readonly<Record<string, string>> = {
   city_name: 'Shahar nomi', maintenance: 'Texnik ishlar rejimi', free_claim_enabled: 'Bepul uy tarqatish', payments_enabled: "To'lovlar yoqilgan", payment_provider: "To'lov usuli (card/payme/click)", pay_card: "To'lov kartasi", reserve_minutes: 'Band qilish (daqiqa)',
   discount_pct: 'Chegirma (%)', coins_enabled: 'Tangalar', elections_enabled: 'Saylovlar', multiplayer_enabled: "Ko'p o'yinchi", release_inactive: "Faolsiz uylarni bo'shatish", inactive_days: 'Faolsizlik (kun)', founder_limit: 'Asoschi nishoni soni', sponsor_threshold: "Homiy chegarasi (so'm)",
   street_vote_min: "Ko'cha ovozi uchun uy egasi", commerce_days: 'Biznes ijarasi (kun)', decor_slots: 'Level bo‘yicha hovli bezaklari joyi, nik lavhasisiz (5 ta son, 20 dan oshmaydi)', chat_slow_seconds: 'Chat sekin rejimi (soniya, 0 = o‘chiq)', commerce_closed: 'Sotuvdan olingan tijorat joylari', day_minutes: 'Kun uzunligi (daqiqa, 0 = haqiqiy)', telegram_bot: 'Telegram bot (nomi; bo‘sh bo‘lsa — kirish tugmasi «Tez kunda»)', telegram_channel: 'Telegram kanal (@siz)', support_url: 'Yordam havolasi', prices: 'Narxlar', coins: 'Tanga iqtisodi', password_login: 'Parol bilan kirish — yoqilsa, odamlar Telegram’siz ham kira oladi (ro‘yxat, kirish, parol tiklash)', premium_house_enabled: 'Premium uy (pulga uchastka) — hozircha yopiq', premium: 'Premium: tanga paketlari, salyut, Stars',
+  shots_ttl_days: 'Foto ombori: rasmlar necha kundan keyin o‘chiriladi (7–365)', shots_quota_mb: 'Foto ombori chegarasi (MB; 80 % to‘lsa — botda ogohlantirish)',
 };
 const ORDER = Object.keys(TITLES);
 
@@ -43,11 +44,27 @@ function SettingRow({ name, value, onSaved }: SettingRowProps): React.JSX.Elemen
   );
 }
 
+interface ShotsStats { readonly files: number; readonly bytes: number; readonly quotaMb: number; readonly percent: number; readonly ttlDays: number; readonly last: { readonly at: string; readonly deleted: number } | null }
+/** Foto ombori (20-qadam C): hajm, rasmlar soni, oxirgi tozalash (kunlik cron, 22:10 UTC). */
+function ShotsCard(): React.JSX.Element {
+  const { data, error } = useLoad(() => rpc<ShotsStats>('admin_shots_stats'));
+  if (error) return <p className="error">{error}</p>;
+  if (!data) return <p className="muted">Yuklanmoqda…</p>;
+  const mb = (data.bytes / 1024 / 1024).toFixed(1);
+  return (
+    <div className={`card${data.percent >= 80 ? ' warn' : ''}`}>
+      <b>Foto ombori (shots)</b>
+      <p>{mb} MB / {data.quotaMb} MB ({data.percent}%) · {data.files.toLocaleString('ru-RU')} ta rasm · {data.ttlDays} kundan eskisi o‘chiriladi</p>
+      <p className="muted">Oxirgi tozalash: {data.last ? `${when(data.last.at)} — ${data.last.deleted} ta o‘chirildi` : 'hali bo‘lmagan'}</p>
+    </div>
+  );
+}
+
 export function Settings(): React.JSX.Element {
   const { data, error, reload } = useLoad(() => rpc<Record<string, unknown>>('admin_settings'));
   if (error) return <p className="error">{error}</p>;
   const rows = Object.entries(data ?? {}).sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b));
-  return <div className="scroll"><table><tbody>{rows.map(([k, v]) => <SettingRow key={`${k}${JSON.stringify(v)}`} name={k} value={v} onSaved={reload} />)}</tbody></table></div>;
+  return <div className="scroll"><ShotsCard /><table><tbody>{rows.map(([k, v]) => <SettingRow key={`${k}${JSON.stringify(v)}`} name={k} value={v} onSaved={reload} />)}</tbody></table></div>;
 }
 
 const askNumber = (label: string, old: number | null, apply: (n: number) => void): void => {

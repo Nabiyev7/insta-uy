@@ -43,5 +43,8 @@ export const supabaseBackend = (env: Env, fetcher: typeof fetch = fetch): Backen
     putFile: async (bucket, path, body, contentType) => {
       await call(`/storage/v1/object/${bucket}/${path}`, { method: 'POST', body, headers: { 'content-type': contentType, 'x-upsert': 'true' } });
     },
+    deleteFiles: async (bucket, paths) => {
+      if (paths.length) await call(`/storage/v1/object/${bucket}`, { method: 'DELETE', body: JSON.stringify({ prefixes: paths }) });
+    },
   };
 };

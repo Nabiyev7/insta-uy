@@ -43,6 +43,8 @@ export interface Backend {
   userByJwt(jwt: string): Promise<AuthUser | null>;
   emailOf(userId: string): Promise<string | null>;
   putFile(bucket: string, path: string, body: string, contentType: string): Promise<void>;
+  /** Ombordan fayllarni o'chirish (Storage API; 20-qadam C — eski rasmlar). */
+  deleteFiles(bucket: string, paths: readonly string[]): Promise<void>;
 }
 
 /** Pastdagi doimiy menyu tugmasi (reply keyboard); webApp — sayt Mini App sifatida ochiladi. */

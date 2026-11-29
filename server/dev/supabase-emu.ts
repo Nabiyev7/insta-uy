@@ -1,6 +1,6 @@
 /** FAQAT LOKAL: Supabase REST/Auth/Storage emulyatori (PGlite ustida). Ishlab chiqarishda ishlatilmaydi. */
 import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { PGlite } from '@electric-sql/pglite';
 import { rpc, RpcError, type DbRole } from './db.ts';
@@ -108,6 +108,14 @@ export const createEmulator = (db: PGlite, keys: EmuKeys, storageDir: string): (
 
   const storageRoute = async (req: Request, p: string): Promise<Response> => {
     const rel = decodeURIComponent(p.replace(/^object\/(public\/)?/, ''));
+    // Bir nechta faylni o'chirish (Storage API: DELETE /object/<bucket>, {prefixes}) — faqat server kaliti bilan.
+    if (req.method === 'DELETE' && /^(ads|videos|backups|shots)$/.test(rel)) {
+      if (caller(req).role !== 'service_role') return reply({ message: 'forbidden' }, 403);
+      const { prefixes } = (await req.json()) as { prefixes?: unknown };
+      const names = Array.isArray(prefixes) ? prefixes.filter((x): x is string => typeof x === 'string' && /^[\w./-]+$/.test(x) && !x.includes('..')) : [];
+      await Promise.all(names.map((n) => rm(path.join(storageDir, rel, n), { force: true })));
+      return reply(names.map((name) => ({ name })));
+    }
     if (!/^(ads|videos|backups|shots)\/[\w./-]+$/.test(rel) || rel.includes('..')) return reply({ message: 'bad path' }, 400);
     const file = path.join(storageDir, rel);
     if (req.method === 'GET') {
