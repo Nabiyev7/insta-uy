@@ -102,7 +102,7 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
       if (r.ok) io.to(chatRoom(r.message.channel)).emit('chat', r.message);
       else socket.emit('chat_error', r.code);
     }));
-    socket.on('forget_me', () => { if (who.userId) for (const id of room.chatLog.forget(who.userId)) io.emit('chat_deleted', id); });
+    socket.on('forget_me', () => { if (who.userId) for (const m of room.chatLog.forgetMessages(who.userId)) io.to(chatRoom(m.channel)).emit('chat_deleted', m.id); });
     let refreshedAt = 0;
     socket.on('refresh', () => {
       if (Date.now() - refreshedAt < REFRESH_GAP_MS) return;

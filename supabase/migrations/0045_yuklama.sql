@@ -8,12 +8,14 @@ declare v_n int;
 begin
   if jsonb_typeof(p_rows) is distinct from 'array' or jsonb_array_length(p_rows) > 5000 then perform private.fail('bad_format'); end if;
   with raw as (
-    select (r ->> 'u')::uuid as user_id, d.v::int as district_id
+    -- Tur o'zgartirish faqat format tekshirilgandan keyin (CASE ichida): noto'g'ri qator xato bermaydi, e'tiborsiz qoladi.
+    select case when r ->> 'u' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then (r ->> 'u')::uuid end as user_id,
+           case when d.v ~ '^[0-9]{1,2}$' then d.v::int end as district_id
     from jsonb_array_elements(p_rows) r
     cross join lateral (select '0' as v union select x from jsonb_array_elements_text(case when jsonb_typeof(r -> 'd') = 'array' then r -> 'd' else '[]' end) x) d
-    where r ->> 'u' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' and d.v ~ '^[0-9]{1,2}$' and d.v::int between 0 and 12
   ), ok as (
     select distinct raw.user_id, raw.district_id from raw join public.profiles p on p.user_id = raw.user_id and not p.is_banned
+    where raw.district_id between 0 and 12
   ), seen as (
     update public.profiles set last_seen = now() where user_id in (select user_id from ok) and last_seen < now() - interval '1 hour' returning 1
   )
