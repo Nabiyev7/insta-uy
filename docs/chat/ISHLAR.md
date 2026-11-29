@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Avval 20-qadamni bajar** (`TUZATISH-8.md`; uning D qismi 7-qadamni ham yopadi), **keyin 21-qadam** (`INSTA-DIZAYN.md`). 18-qadam keyinga qoldirilgan — tegma. (2026-11-30)
+**Avval 22 va 23-qadamlarni bajar** (`TUZATISH-9.md`, `TUZATISH-10.md` — sayt ko'rinishi), **keyin 20-qadam** (`TUZATISH-8.md`; uning D qismi 7-qadamni ham yopadi), **so'ng 21-qadam** (`INSTA-DIZAYN.md`). 18-qadam keyinga qoldirilgan — tegma. (2026-11-30)
 
 ## Ro'yxat
 
@@ -21,7 +21,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **4. Bezaklar tizimi** — `docs/chat/BEZAK-HARAKAT-PROMT.md`, faqat 2-bosqich
 - [x] **5. Yangi bezaklar va sotuv** — `docs/chat/BEZAK-HARAKAT-PROMT.md`, faqat 3-bosqich
 - [x] **6. Kirish (bot), uy olish, tanga, premium** — `docs/chat/BOSQICH-2-3-PROMT.md` (eski `IQTISOD-PROMT.md` o'rniga; zid joyda yangisi ustun)
-- [ ] **7. Yuklamani taqsimlash** — `docs/chat/YUKLAMA-PROMT.md`
+- [x] **7. Yuklamani taqsimlash** — `docs/chat/YUKLAMA-PROMT.md` (20-qadam D bilan; kod `20-yuklama` shoxchasida, ishlab chiqarishga egasi roziligidan keyin)
 - [x] **8. Xarita: shaharni qurish (CityLand UZ)** — `docs/chat/XARITA-PROMT.md`
 - [x] **9. Bo'sh uchastkalar, yangi uylar 1–5, bezaklar** — `docs/chat/UYLAR-BEZAK-PROMT.md`
 - [x] **10. Lyuks bezaklar (7-leveldan)** — `docs/chat/BEZAK-LYUKS-PROMT.md`
@@ -40,8 +40,10 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **17. Foto rejimi: oltin soat, tun, maket effekti** — `docs/chat/FOTO-PROMT.md`
 - [ ] **18. Video: "qurilish va yangi egasi" ssenariysi** — `docs/chat/VIDEO-QURILISH-PROMT.md` — **KEYINGA QOLDIRILDI** (egasi, 2026-11-27: avval takomillashtiramiz, keyin ishga tushiriladi; hozir tegma)
 - [x] **19. Tuzatish 7 — uy surati, ulashish referal bilan, referal tangalari** — `docs/chat/TUZATISH-7.md`
-- [ ] **20. Tuzatish 8 — tartib, 9-post, foto ombori, yuklama (7-qadam bilan)** — `docs/chat/TUZATISH-8.md` ← **HOZIR SHU**
+- [x] **20. Tuzatish 8 — tartib, 9-post, foto ombori, yuklama (7-qadam bilan)** — `docs/chat/TUZATISH-8.md` (2026-11-30; A–C ishlab chiqarishda; D kodi `20-yuklama` shoxchasida — egasi roziligidan keyin chiqariladi)
 - [ ] **21. Instagram postlar — yangi dizayn (xarita + open)** — `docs/chat/INSTA-DIZAYN.md` (20-qadamdan keyin; 20-B dagi 9-post shu yerda yangi dizaynda qayta chiqadi)
+- [ ] **22. Tuzatish 9 — admin katalog rasmlari, yangi reyting** — `docs/chat/TUZATISH-9.md` (kichik; 20–21 dan oldin ham bo'ladi)
+- [ ] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (22-qadamdan keyin)
 
 ## Har qadamdan keyin
 

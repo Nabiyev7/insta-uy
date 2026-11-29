@@ -330,3 +330,17 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 8. **17-qadamdagi 4-band endi eskirdi.** `shareToStory` endi ishlatiladi (rasm `shots` omboriga yuklanadi).
 9. **Instagram 9-posti** ("Sovg'alar shkalasi") bezak sovg'alarini ko'rsatadi. Endi do'st taklifi uchun tanga beriladi, shuning uchun post joylashdan oldin uni yangilash kerak (tangali shkala). Men uni o'zgartirmadim.
 10. **Uy tanlash kamerasi** faqat ko'rinish: begona uyni tanlab bo'lmaydi (ro'yxatda faqat o'z uylaringiz), server tarafida esa hech narsa o'zgarmaydi.
+
+## 20-qadam: Tuzatish 8 — tartib, 9-post, foto ombori, yuklama (2026-11-30)
+1. **Instagram rasmlari gitdan chiqarildi, lekin tarix qayta yozilmadi** (siz shunday dedingiz). Eski commit'lardagi ≈ 34 MB rasm tarixda qoladi; yangilari endi qo'shilmaydi.
+2. **`docs/chat/insta-dizayn/` (namunalar, ≈ 28 MB) gitga qo'shilmadi** — faqat kompyuterda. 21-qadam promti (`INSTA-DIZAYN.md`) va `TUZATISH-8.md` gitda.
+3. **`.agent/prod/check.mjs` foydali** — `e2e/prod-check.mjs` ga ko'chirildi (haqiqiy saytni telefon o'lchamida aylanib, xatolarni sanaydi). Rasmlari `.agent/prod-check/` ga tushadi (gitda emas).
+4. **Postlardagi hamma tanga raqamlari endi saytdagi sozlamadan olinadi** (`{coins.referral}` kabi). Shu payt ko'rindiki, 6-postdagi ikki raqam eskirgan edi: kanalga obuna 300 → **1 000**, 7 kunlik bonus 300 → **500** (adminda o'zgartirilgan). Endi ular ham avtomatik to'g'ri.
+5. **Foto ombori: "ishlatilayotgan rasm"** — oxirgi `shots_ttl_days` kun ichida yuklangan yoki ochilgan rasm. Muddat adminda 7–365 kun oralig'ida (xato qiymat kiritilsa ham ombor bo'shab ketmasin). Tozalash har kuni 22:10 UTC (Toshkentda 03:10), bir kunda ko'pi bilan 5 000 ta.
+6. **80 % ogohlantirish** ombor chegarasiga (`shots_quota_mb`, sukut 1 024 MB — Supabase bepul tarifining butun fayl joyi) nisbatan. To'la tursa, har kuni bitta xabar keladi.
+7. **Yuklama (D) ishlab chiqarishga hali chiqmadi** — siz roziligingizni so'radingiz. Kod `20-yuklama` shoxchasida tayyor va sinovdan o'tgan. Chiqarish tartibi: baza (0045) → Worker → jonli server (Render) → sayt. Sayt va Render `main` ga qo'shilganda o'zi yangilanadi.
+8. **Web Worker (3D hisobni alohida oqimga o'tkazish) qilinmadi.** Uylar va bezaklar Three.js obyektlari bo'lib yig'iladi, ularni Web Worker'ga o'tkazish katta qayta yozish va xavfli. Hozir FPS yaxshi (perf o'lchovi o'zgarmadi), birinchi ko'rinish bosqichli. Kuchsiz telefonda muammo bo'lsa, keyin qaytamiz.
+9. **Uzoqdagi o'yinchilar sekinroq yangilanadi** (4 Hz). Yangilanmagan (eski, keshdagi) saytda ular bir lahza miltillashi mumkin — sayt yangilangach yo'qoladi. Shuning uchun avval sayt, keyin jonli server yangilanishi ma'qul (7-banddagi tartibda Render saytdan oldin turibdi; farq bir necha daqiqa).
+10. **Faollik to'plami** jonli serverda 3 daqiqagacha turadi. Server to'satdan o'chsa, shu daqiqalar yozilmay qolishi mumkin. Odam saytni ochganda `last_seen` baribir yoziladi, shuning uchun 3 oylik qoida buzilmaydi.
+11. **Uylar farqi (`?since=`)** faqat shu Worker nusxasi oldingi versiyani eslab qolgan bo'lsa ishlaydi. Bo'lmasa to'liq ro'yxat keladi (xato emas, faqat ko'proq bayt).
+12. **Navbat o'zgardi (ISHLAR, 2026-11-30): avval 22–23, keyin 20, so'ng 21.** Men buni bilganimda 20-qadam deyarli tugagan edi (A–C ishlab chiqarishda, D tayyor). Shuning uchun 20-ni yakunladim, keyin 22 → 23 → 21 tartibida davom etaman.

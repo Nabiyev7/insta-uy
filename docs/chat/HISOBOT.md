@@ -370,3 +370,29 @@ Hammasi 30 FPS chegarasidan ancha yuqori. Kompyuter yuklamasiga qarab o'lchovlar
   - tekshiruvchi: ❌ yo'q. Uning ogohlantirishlari tuzatildi yoki SAVOLLAR'ga yozildi.
 - **Ishda topilib tuzatilgan xato:** suratga olish oynasi ba'zan qotib qolardi (cheksiz qayta chizish). Tuzatildi, test qo'shildi.
 - **Sizdan kerak:** Instagram 9-posti hali bezak sovg'alarini ko'rsatadi. Joylashdan oldin uni tangali shkalaga almashtirish kerak (SAVOLLAR, 19-bo'lim, 9-band).
+
+## 20-qadam — Tuzatish 8: tartib, 9-post, foto ombori, yuklama (2026-11-30)
+- **Tartib:**
+  - maxfiy va vaqtinchalik fayllar gitga tushmaydi;
+  - Instagram rasmlari endi gitda emas (kompyuterda qoladi, `npm run insta` yasaydi);
+  - haqiqiy saytni tekshiradigan skript `e2e/prod-check.mjs` ga ko'chdi.
+- **9-post:**
+  - bezak sovg'alari o'rniga tanga shkalasi: +2 000 / +6 000 / +15 000 / +40 000, har do'st +500;
+  - postlardagi hamma tanga raqamlari endi saytdagi sozlamadan olinadi. Shu tufayli 6-postdagi ikki eskirgan raqam ham to'g'rilandi: kanal 1 000, 7 kunlik bonus 500.
+- **Foto ombori:**
+  - har kecha 30 kundan eski rasmlar o'chadi;
+  - admin → Sozlamalar'da hajm, rasmlar soni va oxirgi tozalash ko'rinadi;
+  - ombor 80 % to'lsa, botga xabar keladi.
+  - Saytga chiqarildi.
+- **Yuklama (7-qadam):** 1 000 kishi 10 daqiqa sinovida bazaga so'rovlar daqiqasiga **227 → 25** bo'ldi (≈ 9 baravar kam); server xotirasi 576 → 348 MB.
+  - Bunga nima yordam berdi:
+    - uylar ro'yxatidan faqat o'zgarganlari keladi;
+    - salyut va kunlik faollik bazaga har odamdan alohida emas, umumiy bo'lib boradi;
+    - mahalla chati faqat o'sha mahalladagilarga boradi;
+    - uzoqdagi o'yinchilar sekinroq yangilanadi.
+  - **Bu qism hali saytga chiqmadi** — siz roziligingizni so'ragansiz. Kod `20-yuklama` shoxchasida, hamma testlardan o'tgan.
+- **Tekshirildi:**
+  - testlar (540), turlar, e2e — hammasi o'tdi;
+  - telefon tezligi yomonlashmadi (PERF.md);
+  - tekshiruvchi: ❌ yo'q. Uning 2 ta ogohlantirishi tuzatildi, qolganlari SAVOLLAR'da (20-bo'lim).
+- **Sizdan kerak:** yuklama qismini saytga chiqarishga ruxsat. Tartib: baza → server → jonli server → sayt, taxminan 10 daqiqa, sayt to'xtamaydi.
