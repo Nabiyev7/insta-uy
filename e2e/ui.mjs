@@ -471,7 +471,9 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
     await sheet.getByRole('button', { name: T.retry }).waitFor();
     await ctx.setOffline(false);
     await sheet.getByRole('button', { name: T.retry }).click();
-    await sheet.getByText('@demo_').first().waitFor();
+    // 22-qadam: reyting tabli; yuraksiz demo bazada ro'yxat bo'sh bo'lishi mumkin — xato oynasi yo'qolib, tablar ko'rinsa yetarli.
+    await sheet.getByRole('button', { name: T.retry }).waitFor({ state: 'detached' });
+    await sheet.locator('.rank-tabs').waitFor();
     await closeAll();
     await page.locator('.topbar').getByRole('button', { name: T.menu, exact: true }).click();
     await sheet.getByRole('button', { name: T.logout }).click();
