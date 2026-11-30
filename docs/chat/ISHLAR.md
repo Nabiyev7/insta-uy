@@ -21,7 +21,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **4. Bezaklar tizimi** — `docs/chat/BEZAK-HARAKAT-PROMT.md`, faqat 2-bosqich
 - [x] **5. Yangi bezaklar va sotuv** — `docs/chat/BEZAK-HARAKAT-PROMT.md`, faqat 3-bosqich
 - [x] **6. Kirish (bot), uy olish, tanga, premium** — `docs/chat/BOSQICH-2-3-PROMT.md` (eski `IQTISOD-PROMT.md` o'rniga; zid joyda yangisi ustun)
-- [x] **7. Yuklamani taqsimlash** — `docs/chat/YUKLAMA-PROMT.md` (20-qadam D bilan; kod `20-yuklama` shoxchasida, ishlab chiqarishga egasi roziligidan keyin)
+- [x] **7. Yuklamani taqsimlash** — `docs/chat/YUKLAMA-PROMT.md` (20-qadam D bilan; saytda — 24-qadam)
 - [x] **8. Xarita: shaharni qurish (CityLand UZ)** — `docs/chat/XARITA-PROMT.md`
 - [x] **9. Bo'sh uchastkalar, yangi uylar 1–5, bezaklar** — `docs/chat/UYLAR-BEZAK-PROMT.md`
 - [x] **10. Lyuks bezaklar (7-leveldan)** — `docs/chat/BEZAK-LYUKS-PROMT.md`
@@ -40,11 +40,11 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **17. Foto rejimi: oltin soat, tun, maket effekti** — `docs/chat/FOTO-PROMT.md`
 - [ ] **18. Video: "qurilish va yangi egasi" ssenariysi** — `docs/chat/VIDEO-QURILISH-PROMT.md` — **KEYINGA QOLDIRILDI** (egasi, 2026-11-27: avval takomillashtiramiz, keyin ishga tushiriladi; hozir tegma)
 - [x] **19. Tuzatish 7 — uy surati, ulashish referal bilan, referal tangalari** — `docs/chat/TUZATISH-7.md`
-- [x] **20. Tuzatish 8 — tartib, 9-post, foto ombori, yuklama (7-qadam bilan)** — `docs/chat/TUZATISH-8.md` (2026-11-30; A–C ishlab chiqarishda; D kodi `20-yuklama` shoxchasida — egasi roziligidan keyin chiqariladi)
+- [x] **20. Tuzatish 8 — tartib, 9-post, foto ombori, yuklama (7-qadam bilan)** — `docs/chat/TUZATISH-8.md` (2026-11-30; hammasi saytda — D 24-qadamda chiqdi)
 - [x] **21. Instagram postlar — yangi dizayn (xarita + open)** — `docs/chat/INSTA-DIZAYN.md` (20-qadamdan keyin; 20-B dagi 9-post shu yerda yangi dizaynda qayta chiqadi)
-- [x] **22. Tuzatish 9 — admin katalog rasmlari, yangi reyting** — `docs/chat/TUZATISH-9.md` (2026-11-30; `22-reyting` shoxchasida — ishlab chiqarishga egasi roziligidan keyin)
-- [x] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (2026-11-30; `23-bolimlar` shoxchasida, 22 ustiga — ishlab chiqarishga egasi roziligidan keyin)
-- [ ] **24. Saytga chiqarish: 20-D yuklama, 22 reyting, 23 bo'limlar** — `docs/chat/CHIQARISH-24.md` ← **HOZIR SHU** (egasi ruxsati: 2026-11-30)
+- [x] **22. Tuzatish 9 — admin katalog rasmlari, yangi reyting** — `docs/chat/TUZATISH-9.md` (2026-11-30; saytda — 24-qadam)
+- [x] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (2026-11-30; saytda — 24-qadam)
+- [x] **24. Saytga chiqarish: 20-D yuklama, 22 reyting, 23 bo'limlar** — `docs/chat/CHIQARISH-24.md` (2026-11-30, saytda)
 
 ## Har qadamdan keyin
 

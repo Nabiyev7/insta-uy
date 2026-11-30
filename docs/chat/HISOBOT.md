@@ -434,3 +434,24 @@ Hammasi 30 FPS chegarasidan ancha yuqori. Kompyuter yuklamasiga qarab o'lchovlar
 - 9-post — taklif shkalasi: 3 / 10 / 25 / 50 do'st bonuslari sozlamadan.
 - Ko'rish: `docs/insta/korinish.png` (9 post), slaydlar `docs/insta/postlar/`. Rasmlar gitda emas, `npm run insta` yasaydi.
 - Tekshiruvchi: ❌ yo'q; ogohlantirishlar tuzatildi yoki SAVOLLAR'da.
+
+## 24-qadam — saytga chiqarildi: yuklama, reyting, bo'limlar (2026-11-30, 11:10–11:47)
+Siz ruxsat bergan uch qism endi saytda.
+- **Tartib:**
+  1. zaxira — omborga, Telegram'ingizga va kompyuterdagi `.zaxira/` ga;
+  2. baza — avval yuklama (0045), keyin reyting (0046), har biridan keyin tekshirildi;
+  3. server (Worker);
+  4. sayt va jonli server (`main` ga birlashtirildi).
+- **Birlashtirish** ziddiyatsiz o'tdi. Chiqarishdan oldin hammasi birga sinaldi: 558 test, turlar, e2e — hammasi o'tdi.
+- **Tekshiruvlar:**
+  - server, sayt, jonli server — ishlayapti;
+  - o'zgarmagan uylar ro'yxati qayta yuborilmaydi (304);
+  - jonli server yangi kodda va kunlik faollikni bazaga o'zi yozyapti;
+  - haqiqiy saytda reyting va do'kon yangi ko'rinishda, xatolar yo'q;
+  - 15 daqiqa kuzatuvda ham xato chiqmadi.
+- **Admin katalogi:** bezak rasmlari endi bloklanmaydi — admin sahifasi ichida 5 ta rasm yuklandi (`docs/chat/admin-katalog-rasm.png`). Katalog sahifasini o'zim ocholmadim, chunki admin panelga faqat sizning Telegramingiz orqali kiriladi. Iltimos, bir marta ochib ko'ring.
+- **Muammolar:**
+  - sayt va jonli server bir vaqtda yangilandi (ikkalasi ham `main` dan avtomatik). Shu bir necha daqiqa ichida uzoqdagi o'yinchilar bir lahza miltillagan bo'lishi mumkin — zarari yo'q;
+  - tekshiruv skriptidagi eski "Top" nomi "Reyting" ga yangilandi.
+- **Orqaga qaytarish** kerak bo'lsa: Pages'da oldingi deploy, Worker'da oldingi versiya. Baza o'zgarishlari faqat qo'shimcha, eskisini buzmaydi.
+- **Eski shoxchalar** (`20-yuklama`, `22-reyting`, `23-bolimlar`, `chiqarish-24`) GitHub'da qoldi. O'chirishni xohlasangiz, ayting.

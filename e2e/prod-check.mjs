@@ -29,7 +29,7 @@ await click('.nav5 >> text=Xarita', 'xarita'); await close();
 await click('.nav5 >> text=Chat', 'chat'); await close();
 await click('.nav5 >> text=Do', 'dokon');
 await click('text=Premium', 'premium'); await close();
-await click('.nav5 >> text=Top', 'top'); await close();
+await click('.nav5 >> text=/^(Top|Reyting|Рейтинг)/', 'reyting'); await close();
 await click('[aria-label*=enyu], .menu-btn, button:has(svg) >> nth=-1', 'menyu'); await close();
 await click('.nav5 >> text=Kirish', 'kirish'); await close();
 const box = p.viewportSize();
