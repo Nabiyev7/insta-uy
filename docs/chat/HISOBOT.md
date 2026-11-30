@@ -464,7 +464,7 @@ Siz ruxsat bergan uch qism endi saytda.
 - **Mayda:** pastki menyu tugmalariga o'qish dasturi uchun nom; tor telefonda "4-level" ikkiga bo'linmaydi, ruscha uy kartasi ekrandan chiqmaydi, reytingda nikingiz to'liq ko'rinadi; "Mening uyim"dagi manzil ruscha tilda ruscha.
 - **Tekshiruv:** turlar ✅, unit testlar 597/597 ✅, e2e ✅, tekshiruvchi — kod bo'yicha ✅ (bosh reja qulfi buzilmagan).
 - **Hal bo'lmagan:** `THREE.Clock` ogohlantirishi qoldi (R3F kutubxonasi ichida; SAVOLLAR.md). Bazadagi matnlar (bezak va mahalla nomlari) hali oddiy "'" bilan.
-- **Saytga chiqarish:** zaxira olindi (`.zaxira/oldin-25-qadam-20261130-1350.json` va Telegram), lekin bazaga o'tkazish buyrug'i ruxsat tizimi tomonidan to'xtatildi — egasining tasdig'ini kutmoqda.
+- **Saytga chiqarish (egasi ruxsati bilan):** zaxira (`.zaxira/oldin-25-qadam-20261130-1350.json` va Telegram) → baza 0047 → Worker → main (sayt va jonli server). Haqiqiy saytda: hisoblagich "Asoschi joylari: 98 ta qoldi · +1 000 tanga" (tor telefonda ikki qatorda, kesilmaydi), Shahar ishlari "0 / 50 000", saylov bo'limi yo'q; prod tekshiruvlari xatosiz (faqat THREE.Clock ogohlantirishi).
 
 **Egasiga eslatma — akkauntni reytingdan yashirish:** Admin panel → Foydalanuvchilar → qidiruvga nikni yozing (masalan `nabiyev_7`) → qatordagi "Reytingda ko‘rsatmaslik" katagiga belgi qo'ying. Qaytarish uchun — belgini olib tashlang.
 
