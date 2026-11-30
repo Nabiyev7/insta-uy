@@ -38,5 +38,11 @@ Har slaydning rasmi **aynan o'sha slaydda aytilgan narsani** ko'rsatadi — umum
 - **Alt matn** (Instagram "Расширенные настройки → Альтернативный текст") — har slaydga 1 jumla.
 - Ruscha izoh variantini ham yoz (egasi xohlasa ishlatadi).
 
+## Egasiga topshirish — rasmlarni oson topish (egasi so'radi)
+Egasi postlarni telefondan joylaydi. Shuning uchun:
+1. **`docs/insta/joylash/` papkasi** — faqat joylashga tayyor postlar, **joylash tartibida**: `01-karusel-C/`, `02-karusel-B/`, `03-karusel-A/`, keyin `04-post-01/` … Har papkada slaydlar `1.jpg … 6.jpg` (Instagram uchun JPG, sifat 92, 1080×1350) va `izoh.txt` (o'zbekcha izoh + heshteglar; ruscha varianti `izoh-ru.txt`). Ichida boshqa fayl yo'q.
+2. **Telegram'ga yuborish buyrug'i** — `npm run insta:telegram`: bot (@Citylanduz_bot) egasining shaxsiy chatiga (egasi Telegram ID — mavjud sozlamadan, `ADMIN`/egasi ID) har postni **albom** qilib yuboradi (6 slayd bir xabarda, tartib bilan), ostida alohida xabar — izoh matni (nusxalash oson). Bot tokeni faqat `.dev.vars`/maxfiy sozlamadan; kodga yoki gitga yozilmaydi. Har yuborishdan oldin egasidan so'ra (u telefonda tayyor turishi kerak). Bitta postni yuborish: `npm run insta:telegram -- 03-karusel-A`.
+3. HISOBOT'da egasiga 3 qatorlik ko'rsatma: "Telegram'da botdan kelgan albomni oching → rasmlarni galereyaga saqlang → Instagram'da shu tartibda tanlang, izohni nusxalab qo'ying."
+
 ## Yakun
 `npm run insta` → `docs/insta/postlar/31..33`, alohida ko'rinish `docs/insta/korinish-karusel.png` (3 muqova yonma-yon + har postning barcha slaydlari kichik). Ko'zdan kechir (360 px da sarlavha va niklar o'qiladi; raqamlar saytdagidek; UI qoldig'i yo'q) → tekshiruvchi → PLAN "Holat", ISHLAR `[x]`, HISOBOT (egasiga: joylash tartibi C → B → A, so'ng uchalasini qadash, A eng tepada) → commit `feat: 29-qadam — Instagram: 3 ta karusel (saytdagi hamma imkoniyatlar)`.
