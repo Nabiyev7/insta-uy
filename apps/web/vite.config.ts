@@ -27,8 +27,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'CityLand UZ', short_name: 'CityLand UZ', lang: 'uz', display: 'fullscreen', orientation: 'any', background_color: '#14545f', theme_color: '#14545f',
-        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+        name: 'CityLand UZ', short_name: 'CityLand UZ', lang: 'uz', display: 'fullscreen', orientation: 'any', background_color: '#0d1a2e', theme_color: '#0d1a2e',
+        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
       },
       // Faqat xeshli fayllar (nom-XXXXXXXX.js) qayta tekshirilmaydi; glb/webp/json har nashrda yangilanadi. Bezak rasmlari faqat do'kon ochilganda yuklanadi.
       workbox: { dontCacheBustURLsMatching: /assets\/.+-[\w-]{8}\.(?:js|css|woff2)$/, globPatterns: ['**/*.{js,css,html,svg,woff2,webp,glb,json}'], globIgnores: ['assets/decor/**'], runtimeCaching: [{ urlPattern: /\/assets\/decor\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'bezak-rasmlari' } }], maximumFileSizeToCacheInBytes: 4_000_000, navigateFallbackDenylist: [/^\/(uy|rest|auth|storage|socket\.io|pay|telegram|kutish)/] },

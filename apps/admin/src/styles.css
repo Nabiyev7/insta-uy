@@ -96,3 +96,7 @@ button.tag { border: 0; cursor: pointer; }
 .shop-card .muted { color: oklch(80% 0.02 220); }
 .discount-form { margin-bottom: 12px; border-left: 4px solid #e0465a; }
 @media (max-width: 760px) { .decor-cols { grid-template-columns: 1fr; } }
+
+/* 28-qadam: yangi logotip sarlavhada. */
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { flex: none; }
