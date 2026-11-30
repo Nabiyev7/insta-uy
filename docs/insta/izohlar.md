@@ -7,7 +7,7 @@ Bio'dagi havola orqali bepul uyingni ol.
 
 #citylanduz #3dshahar #uzbekistan #obunachilarshahri #bepuluy #instagramuz
 
-Slaydlar: `postlar/01/1.png` … `4.png`
+Slaydlar: `postlar/01/1.png` … `3.png`
 
 ## 02 · Bepul uy 3 qadamda
 
@@ -34,7 +34,7 @@ Bio'dagi havola orqali bepul uyingni ol.
 
 #citylanduz #3dshahar #uzbekistan #level #obunachilarshahri
 
-Slaydlar: `postlar/04/1.png` … `5.png`
+Slaydlar: `postlar/04/1.png` … `4.png`
 
 ## 05 · Hovlingni beza
 
@@ -43,7 +43,7 @@ Bio'dagi havola orqali bepul uyingni ol.
 
 #citylanduz #hovli #3dshahar #uzbekistan #bezak #obunachilarshahri
 
-Slaydlar: `postlar/05/1.png` … `4.png`
+Slaydlar: `postlar/05/1.png` … `3.png`
 
 ## 06 · Tanga qanday topiladi
 
@@ -63,12 +63,12 @@ Bio'dagi havola orqali bepul uyingni ol.
 
 Slaydlar: `postlar/07/1.png` … `3.png`
 
-## 08 · Kechasi shahar
+## 08 · Do'st — qo'shni
 
-Kun botganda shahar boshqacha: derazalar yonadi, ko'chalarda chiroqlar. Sening uying ham shunday yonadi.
+Do'stingni chaqir — bir mahallada, yonma-yon yashaysizlar. Kechasi esa shahar boshqacha: derazalar yonadi, ko'chalarda chiroqlar.
 Bio'dagi havola orqali bepul uyingni ol.
 
-#citylanduz #kechasi #3dshahar #uzbekistan #obunachilarshahri
+#citylanduz #dostlar #kechasi #3dshahar #uzbekistan #obunachilarshahri
 
 Slaydlar: `postlar/08/1.png` … `4.png`
 

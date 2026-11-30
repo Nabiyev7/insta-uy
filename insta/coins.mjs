@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /** `0021_coins.sql` va `0043_referal.sql` dagi boshlang'ich qiymatlar — faqat zaxira (adminda o'zgargan bo'lishi mumkin). */
-export const DEFAULT_COINS = Object.freeze({ daily: 100, streakBonus: 300, channel: 300, founder: 1000, referral: 500, referralSteps: { 3: 2000, 10: 6000, 25: 15000, 50: 40000 } });
+export const DEFAULT_COINS = Object.freeze({ daily: 100, streakBonus: 300, channel: 300, founder: 1000, referral: 500, tier: { 2: 150, 3: 500, 4: 1000, 5: 1750 }, referralSteps: { 3: 2000, 10: 6000, 25: 15000, 50: 40000 } });
 
 /** 2000 → "2 000" (Instagram'da o'zbekcha yozilishi). */
 export const fmt = (n) => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');

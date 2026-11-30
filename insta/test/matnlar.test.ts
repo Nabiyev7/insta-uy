@@ -6,9 +6,9 @@ import { KADRLAR, fillPosts, parsePosts } from '../build.mjs';
 // @ts-expect-error — .mjs skript (turlarsiz)
 import { DEFAULT_COINS, coinSteps, fillCoins, fmt } from '../coins.mjs';
 // @ts-expect-error — .mjs skript (turlarsiz)
-import { slideHtml } from '../shablon.mjs';
+import { markLabel, parseMarks, parsePin, parseRoutes, parseStats, slideHtml, wordSpacing } from '../shablon.mjs';
 
-interface Slide { readonly tur: string; readonly sarlavha: string; readonly matn?: string; readonly kadr: string; readonly ekran?: string; readonly raqam?: string }
+interface Slide { readonly tur: string; readonly sarlavha: string; readonly matn?: string; readonly kadr: string; readonly ekran?: string; readonly raqam?: string; readonly soz1?: string; readonly soz2?: string; readonly pin?: string; readonly belgilar?: string; readonly raqamlar?: string; readonly yollar?: string }
 interface Post { readonly id: string; readonly title: string; readonly izoh: string; readonly xeshteglar: string; readonly slides: readonly Slide[] }
 const posts = parsePosts(readFileSync(new URL('../../docs/insta/matnlar.md', import.meta.url), 'utf8')) as readonly Post[];
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
@@ -22,8 +22,8 @@ describe('matnlar.md', () => {
   test('har slaydda sarlavha (2–6 so‘z) va mavjud kadr; turlar ma‘lum', () => {
     for (const p of posts) for (const s of p.slides) {
       expect(Object.keys(KADRLAR), `${p.id}: ${s.kadr}`).toContain(s.kadr);
-      expect(['kadr', 'telefon', 'raqam', 'shkala', 'chaqiriq'], `${p.id}: ${s.tur}`).toContain(s.tur);
-      const words = s.sarlavha.replace(/\*/g, '').split(/\s+/).filter((w) => w !== '—' && w !== '–');
+      expect(['xarita', 'open', 'telefon', 'chaqiriq'], `${p.id}: ${s.tur}`).toContain(s.tur);
+      const words = s.sarlavha.replace(/\*/g, '').split(/\s+/).filter((w) => w !== '—' && w !== '–' && w !== '/');
       expect(words.length, `${p.id}: ${s.sarlavha}`).toBeGreaterThanOrEqual(1);
       expect(words.length, `${p.id}: ${s.sarlavha}`).toBeLessThanOrEqual(6);
     }
@@ -46,12 +46,44 @@ describe('matnlar.md', () => {
     expect(all).not.toMatch(/kishi yashaydi|allaqachon \d/i);
     expect(all).not.toMatch(/[Ѐ-ӿ]/);
   });
-  test('shablon: oltin urg‘u, logo, nuqtalar; oxirgi slaydda "Uyingni ol → bio‘dagi havola"', () => {
-    const html = slideHtml({ tur: 'kadr', sarlavha: 'Seniki *qaysi?*', matn: 'x', kadr: 'bosh-joy' }, { index: 1, count: 4, frame: 'file:///x.jpg', isLast: true }) as string;
-    expect(html).toContain('<em>qaysi?</em>');
-    expect(html).toContain('CityLand UZ');
-    expect(html.match(/<b class="/g)?.length).toBe(4);
-    expect(html).toContain("Uyingni ol → bio'dagi havola");
+  test('21-qadam: profil to‘ri shaxmat — 01 xarita, 02 open, … 09 xarita; oxirgi slayd hamma postda chaqiriq', () => {
+    expect(posts.map((p) => p.slides[0]!.tur)).toEqual(['xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita']);
+    for (const p of posts) {
+      expect(p.slides.at(-1)!.tur, p.id).toBe('chaqiriq');
+      const look = (tur: string): string => (tur === 'chaqiriq' ? 'xarita' : tur);
+      for (let i = 1; i < p.slides.length; i++) expect(`${p.id}/${i}: ${look(p.slides[i]!.tur)}`, 'ketma-ket ikki slayd bir xil uslubda').not.toBe(`${p.id}/${i}: ${look(p.slides[i - 1]!.tur)}`);
+    }
+  });
+  test('open: 2 so‘z va raqamlar; xarita: belgilar y ≥ 600, yozuv kadr chetidan ≥ 120 px; yo‘llar to‘g‘ri SVG', () => {
+    for (const p of posts) for (const s of p.slides) {
+      if (s.tur === 'open') {
+        expect(s.soz1 && s.soz2, `${p.id}: ${s.sarlavha}`).toBeTruthy();
+        expect(parseStats(s.raqamlar).length, p.id).toBe(3);
+      }
+      if (s.tur !== 'xarita') continue;
+      for (const m of parseMarks(s.belgilar)) {
+        expect(m.y, `${p.id}: ${m.text}`).toBeGreaterThanOrEqual(600);
+        const l = markLabel(m);
+        expect(l.left).toBeGreaterThanOrEqual(120);
+        expect(l.left).toBeLessThanOrEqual(960);
+      }
+      if (s.yollar) expect(parseRoutes(s.yollar).length, p.id).toBe(s.yollar.split(';').length);
+      const pin = parsePin(s.pin);
+      if (pin) expect(pin.y, p.id).toBeGreaterThanOrEqual(600);
+    }
+  });
+  test('shablon: xarita — logo, sarlavha, pin va belgi yozuvlari; open — ulkan so‘zlar; chaqiriq — @Citylanduz_bot', () => {
+    const map = slideHtml({ tur: 'xarita', sarlavha: 'Shahar / ochildi', matn: '**Qalin** matn', kadr: 'bosh-joy', pin: '538,870,Sizning uyingiz', belgilar: '804,720,80,Markaz; 60,700,40,Chet', yollar: 'M538 870 C 520 780, 560 700, 600 640' }, { frame: 'file:///x.jpg' }) as string;
+    for (const t of ['cityland', 'U Z B E K I S T O N', 'Shahar<br>ochildi', '<b>Qalin</b>', 'Sizning uyingiz', 'Markaz', 'left:120px', 'M538 870']) expect(map).toContain(t);
+    const open = slideHtml({ tur: 'open', sarlavha: 'Bepul uy', soz1: 'Bepul', soz2: 'Uy', oltin: 'Uch qadamda', matn: 'a / b', raqamlar: '1 Havola; 2 Nik; 3 Uy', kadr: 'qurilish' }, { frame: 'file:///x.jpg' }) as string;
+    for (const t of ['>Bepul<', '>Uy<', 'Uch qadamda', '<b>1</b>Havola', 'CITYLAND']) expect(open).toContain(t);
+    expect(slideHtml({ tur: 'chaqiriq', sarlavha: '', matn: '', kadr: 'tepa-oltin' }, { frame: 'file:///x.jpg' })).toContain('@Citylanduz_bot');
+    expect(() => slideHtml({ tur: 'yoq', sarlavha: 'x', kadr: 'x' }, { frame: '' })).toThrow();
+  });
+  test('uzun so‘zda harflar oralig‘i kamayadi (1080 px ga sig‘sin)', () => {
+    expect(wordSpacing('Bepul')).toBe(38);
+    expect(wordSpacing("Qo'shni")).toBeLessThan(38);
+    expect(wordSpacing('Juda-uzun-soz')).toBeGreaterThanOrEqual(4);
   });
 });
 
@@ -74,12 +106,11 @@ describe('tanga raqamlari sozlamadan (20-qadam B)', () => {
     expect(p9.izoh).toContain('41 000');
     expect(JSON.stringify(p9)).not.toMatch(/sovg.a|gulzor|besedka|sedan/i);
     const p6 = filled.find((p) => p.id === '06')!;
-    expect(p6.slides.map((s) => s.raqam)).toContain('+700');
+    expect(p6.slides.map((s) => s.soz2)).toContain('+700');
   });
-  test('shkala slaydi: har bosqichda tanga va do‘st soni, har do‘st uchun summa', () => {
-    const html = slideHtml({ tur: 'shkala', sarlavha: 'Taklif qil', kadr: 'fon-oltin-2' }, { index: 1, count: 3, frame: 'file:///x.jpg', isLast: false, steps: coinSteps(coins), perFriend: 700 }) as string;
-    for (const t of ['+2 500', '+6 000', '+15 000', '+41 000', "3 do'st", "50 do'st", '+700']) expect(html).toContain(t);
-    expect(html).toContain('--n:4');
-    expect(html).not.toContain('<img src="file:///');
+  test('9-post: belgilarda bosqich bonuslari sozlamadan', () => {
+    const p9 = (fillPosts(posts, coins) as readonly Post[]).find((p) => p.id === '09')!;
+    for (const t of ['+2 500', '+6 000', '+15 000', '+41 000']) expect(p9.slides[0]!.belgilar).toContain(t);
+    expect(coinSteps(coins)).toHaveLength(4);
   });
 });
