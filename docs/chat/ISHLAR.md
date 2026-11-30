@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Avval 22 va 23-qadamlarni bajar** (`TUZATISH-9.md`, `TUZATISH-10.md` — sayt ko'rinishi), **keyin 20-qadam** (`TUZATISH-8.md`; uning D qismi 7-qadamni ham yopadi), **so'ng 21-qadam** (`INSTA-DIZAYN.md`). 18-qadam keyinga qoldirilgan — tegma. (2026-11-30)
+**Faqat 24-qadamni bajar** (`CHIQARISH-24.md` — egasi ruxsat berdi: 20-D, 22, 23 saytga). 18-qadam keyinga qoldirilgan — tegma. 6–10-level uylar — egasi bilan Blender'da chiziladi, keyin alohida qadam. (2026-11-30)
 
 ## Ro'yxat
 
@@ -44,6 +44,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **21. Instagram postlar — yangi dizayn (xarita + open)** — `docs/chat/INSTA-DIZAYN.md` (20-qadamdan keyin; 20-B dagi 9-post shu yerda yangi dizaynda qayta chiqadi)
 - [x] **22. Tuzatish 9 — admin katalog rasmlari, yangi reyting** — `docs/chat/TUZATISH-9.md` (2026-11-30; `22-reyting` shoxchasida — ishlab chiqarishga egasi roziligidan keyin)
 - [x] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (2026-11-30; `23-bolimlar` shoxchasida, 22 ustiga — ishlab chiqarishga egasi roziligidan keyin)
+- [ ] **24. Saytga chiqarish: 20-D yuklama, 22 reyting, 23 bo'limlar** — `docs/chat/CHIQARISH-24.md` ← **HOZIR SHU** (egasi ruxsati: 2026-11-30)
 
 ## Har qadamdan keyin
 
