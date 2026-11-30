@@ -3,24 +3,27 @@ import type { Lang } from '../../../../packages/shared/src/index.ts';
 
 export type Doc = Readonly<Record<Lang, readonly (readonly [string, readonly string[]])[]>>;
 
+/** Yordam (23-qadam: 6–8 savol, har javob 1–2 jumla). `{tiers}`, `{referral}` — sozlamadan (HelpPanel to'ldiradi), qo'lda yozilmaydi. */
 export const FAQ: Doc = {
   uz: [
-    ['Uyni qanday olaman?', ["\"Kirish\" → Telegram botga o'ting, Instagram nikingizni yozing — bot saytga kirish havolasini yuboradi.", "\"Bo'sh joy — oling!\" taxtachali joyni bosing va \"Shu yerda uy qurish\" ni tanlang. Uy darhol quriladi.", '1 kishiga 1 ta bepul uy (1-level). Uyni tanga bilan 5-levelgacha ko‘tarasiz: 300 / 1 000 / 2 000 / 3 500. Bezaklar 5-leveldan.']],
-    ['Uyim joyi o‘zgaradimi?', ['Yo‘q. Uchastka ID, ko‘cha va joy qulflangan. Yangilanishlarda faqat ko‘rinish o‘zgaradi.']],
-    ['Boshqa uylardan qanday ajralib turaman?', ['Daraja, bezak, nik yorlig‘i bilan. Uy ko‘pi bilan ikki qavat (5-leveldan) — asosan hashamati oshadi.']],
-    ['Nikimni kimdir olib qo‘ygan', ['Botga yozing: nikingizni kiriting va «Bu nik meniki» tugmasini bosing, so‘ng Instagram profilingiz skrinshotini yuboring. Admin ko‘rib chiqadi.']],
-    ['Qanday kiraman?', ['Botda «Shahar» tugmasini bosing — sayt Telegram ichida ochiladi va o‘zi kiradi (parol yo‘q).', 'Brauzerda ochmoqchi bo‘lsangiz — botdagi «Brauzerda ochish» (bir martalik havola, 15 daqiqa).', 'Til, xabarlar — botdagi «Sozlamalar»; sayt tili bot tili bilan bir xil.']],
-    ['Tanga nima?', ['Tanga — o‘yin ichidagi virtual birlik. Pulga almashtirilmaydi va naqd qilinmaydi.', 'Tanga topish: har kuni kirish, kanalga obuna, do‘st taklifi, “Haftaning hovlisi”.']],
-    ['O‘yin qotyapti', ['Menyu → Sozlamalar → Sifat: Past. Brauzerni yangilang.']],
+    ['Uyni qanday olaman?', ["Bio'dagi havola → Telegram bot → Instagram nikingiz → «Shu yerda uy qurish». 1 kishiga 1 ta bepul uy."]],
+    ['Uyni qanday kuchaytiraman?', ['Tanga bilan: {tiers}. Bezaklar uy levelga qarab ochiladi.']],
+    ['Pullik narsalar', ['Pulga olingan bezak va premium uylarda level cheklovi yo‘q. Bir nechta uy olish mumkin.']],
+    ['Uyim joyi o‘zgaradimi?', ['Yo‘q — joy, ko‘cha va raqam doimiy.']],
+    ['Tanga qanday topiladi?', ['Har kuni kirish, kanalga obuna, do‘st taklifi (+{referral}), «Haftaning hovlisi». Tanga pulga almashtirilmaydi.']],
+    ['Qanday kiraman?', ['Botda «Shahar» tugmasi — sayt Telegram ichida o‘zi kiradi. Brauzer uchun botdagi «Brauzerda ochish».']],
+    ['Nikimni kimdir olgan', ['Botda «Bu nik meniki» → Instagram skrinshoti. Admin tekshiradi.']],
+    ['O‘yin qotyapti', ['Menyu → Sozlamalar → Sifat: Past, keyin sahifani yangilang.']],
   ],
   ru: [
-    ['Как получить дом?', ['«Войти» → перейдите в Telegram-бот, напишите ник в Instagram — бот пришлёт ссылку для входа на сайт.', 'Нажмите на участок с табличкой «Свободно — забирайте!» и выберите «Построить дом здесь». Дом строится сразу.', 'Один бесплатный дом (1 уровень) на человека. Монетами дом растёт до 5 уровня: 300 / 1 000 / 2 000 / 3 500. Украшения — с 5 уровня.']],
-    ['Изменится ли место моего дома?', ['Нет. Участок, улица и координаты зафиксированы. При обновлениях меняется только внешний вид.']],
-    ['Как выделиться?', ['Уровнем дома, украшениями, табличкой. Дом — максимум два этажа (с 5 уровня), дальше растёт роскошь.']],
-    ['Мой ник занял кто-то другой', ['Напишите боту: введите ник и нажмите «Это мой ник», затем пришлите скриншот профиля Instagram. Админ проверит.']],
-    ['Как войти?', ['Нажмите в боте «Город» — сайт откроется прямо в Telegram и войдёт сам (пароля нет).', 'Чтобы открыть в браузере — «Открыть в браузере» в боте (одноразовая ссылка, 15 минут).', 'Язык и уведомления — «Настройки» в боте; язык сайта совпадает с языком бота.']],
-    ['Что такое монеты?', ['Монеты — виртуальная игровая единица. Их нельзя обменять на деньги или обналичить.', 'Как получить: ежедневный вход, подписка на канал, приглашение друзей, «Двор недели».']],
-    ['Тормозит', ['Меню → Настройки → Качество: Низкое. Обновите браузер.']],
+    ['Как получить дом?', ['Ссылка в био → Telegram-бот → ваш ник в Instagram → «Построить дом здесь». Один бесплатный дом на человека.']],
+    ['Как улучшить дом?', ['За монеты: {tiers}. Украшения открываются по уровню дома.']],
+    ['Платное', ['У украшений за деньги и премиум-домов нет ограничения по уровню. Можно купить несколько домов.']],
+    ['Изменится ли место дома?', ['Нет — участок, улица и номер постоянные.']],
+    ['Как получить монеты?', ['Ежедневный вход, подписка на канал, приглашение друзей (+{referral}), «Двор недели». Монеты не обмениваются на деньги.']],
+    ['Как войти?', ['Кнопка «Город» в боте — сайт откроется в Telegram и войдёт сам. Для браузера — «Открыть в браузере» в боте.']],
+    ['Мой ник занят', ['В боте «Это мой ник» → скриншот Instagram. Админ проверит.']],
+    ['Тормозит', ['Меню → Настройки → Качество: Низкое, затем обновите страницу.']],
   ],
 };
 

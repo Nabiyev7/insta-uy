@@ -4,7 +4,7 @@ import { BUZZ, buzz, goToPlot } from '../app/actions.ts';
 import { post, rpc } from '../app/api.ts';
 import { money, useT, type Key } from '../app/i18n.ts';
 import { player } from '../app/runtime.ts';
-import { openAuth, refreshBoot, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
+import { getApp, openAuth, refreshBoot, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
 import { Icon } from './icons.tsx';
 import { BotBuy } from './BotBuy.tsx';
 import { LoadState, Section, Sheet, useAction, useLoad } from './kit.tsx';
@@ -86,6 +86,13 @@ export function CoinsPanel(): React.JSX.Element {
   const hasTreasure = setting('treasure_enabled', false);
   const earn: readonly (readonly [Key, number])[] = [['r_founder', rules.founder], ['r_daily', rules.daily], ['r_streak', rules.streakBonus], ['r_channel', rules.channel], ['r_referral', rules.referral], ['r_yard', rules.yardWinner], ...(hasTreasure ? [['r_treasure', rules.treasure] as const] : [])];
   const isTreasureDone = profile.treasures_today >= rules.treasurePerDay;
+  // 23-qadam: bajarilgan/tugagan bandlar belgilanadi (kulrang, belgi bilan).
+  const founders = getApp().boot?.founders;
+  const doneOf = (key: Key): Key | null => {
+    if (key === 'r_founder') return profile.badges.includes('asoschi') ? 'gotIt' : founders && founders.taken >= founders.limit ? 'endedIt' : null;
+    if (key === 'r_channel') return profile.channel_paid ? 'gotIt' : null;
+    return null;
+  };
   return (
     <Sheet title={t('coins')}>
       <p className="big-coins"><Icon name="coin" />{money(profile.coins)}</p>
@@ -96,9 +103,9 @@ export function CoinsPanel(): React.JSX.Element {
         <p className="muted">{t('treasureLeft')}: {profile.treasures_today} / {rules.treasurePerDay}{isWalking ? '' : ` · ${t('walkFirst')}`}</p>
       </Section>}
       <Section title={t('earn')}>
-        <ul className="list">{earn.map(([key, n]) => <li key={key}><span className="grow">{t(key)}</span><span className="tag gold">+{money(n)}</span></li>)}</ul>
+        <ul className="list earn">{earn.map(([key, n]) => { const done = doneOf(key); return <li key={key} className={done ? 'done' : ''}><span className="grow">{done && <Icon name="check" />}{t(key)}</span>{done ? <span className="tag">{t(done)}</span> : <span className="tag gold">+{money(n)}</span>}</li>; })}</ul>
       </Section>
-      <button type="button" className="btn gold block buy-coins" onClick={() => openCoinShop()}><Icon name="coin" />{t('buyCoins')}</button>
+      <button type="button" className="btn block buy-coins" onClick={() => openCoinShop()}><Icon name="coin" />{t('buyCoins')}</button>
       <Salute rules={rules} />
     </Sheet>
   );

@@ -65,7 +65,8 @@ export function UpgradeButton({ plot }: PlotProps): React.JSX.Element | null {
   const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
   const setTier = (tier: number): void => { void run(async () => { await rpc('my_admin_tier', { p_plot: plot.plot, p_tier: tier }); await refreshMine(); if (full && tier > plot.tier) startConstruction(full, tier); }); };
   const adminTiers = isAdmin && <div className="seg admin-tiers" role="group" aria-label={`${t('adminTag')}: ${t('levelWord')}`}>{TIERS.map((x) => <button type="button" key={x.id} aria-pressed={x.id === plot.tier} disabled={isBusy} onClick={() => setTier(x.id)}>{x.id}</button>)}</div>;
-  if (plot.tier >= MAX_TIER) return <>{adminTiers}<p className="max-level with-icon"><Icon name="star" />{t('maxLevel')}</p></>;
+  // 23-qadam: eng yuqori levelda katta tugma yo'q — uy kartasida kichik "L5 · maksimal" belgisi.
+  if (plot.tier >= MAX_TIER) return adminTiers || null;
   const next = (plot.tier + 1) as TierId;
   const name = TIERS.find((x) => x.id === next)?.[lang] ?? '';
   const price = coins.tier?.[next] ?? TIER_COINS[next] ?? 0;

@@ -72,8 +72,8 @@ describe('taklif havolasi', () => {
 });
 
 describe('4-band: "nusxalash" o‘rniga "Ulashish"', () => {
-  test('Uyim (taklif va uy kartasi), uy oynasi, tabrik — shareInvite; nusxalash faqat kichik belgi sifatida', () => {
-    for (const f of ['MePanel.tsx', 'PlotPanel.tsx', 'CongratsPanel.tsx']) {
+  test('Uyim (taklif bloki) va tabrik — shareInvite; nusxalash faqat kichik belgi sifatida (23-qadam: uy oynasida alohida Ulashish yo‘q)', () => {
+    for (const f of ['MePanel.tsx', 'CongratsPanel.tsx']) {
       const src = readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8');
       expect(src, f).toContain('run(shareInvite)');
       expect(src, f).not.toMatch(/copyText\(houseUrl|copyText\(inviteUrl/);

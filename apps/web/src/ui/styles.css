@@ -308,6 +308,12 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 2px 0 6px; position: sticky; top: -4px; z-index: 2; background: var(--bg); }
 .tabs button { min-width: 0; min-height: 40px; padding: 0 4px; border: 0; border-radius: 14px; background: var(--bg-2); color: var(--text-2); font-weight: 800; font-size: 13px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; cursor: pointer; }
 .tabs button[aria-selected='true'] { background: var(--main); color: var(--on-main); }
+/* 23-qadam: do'kon kategoriyalari — bitta gorizontal suriladigan qator */
+.tabs.chips { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin: 0 -16px; padding: 2px 16px 8px; }
+.tabs.chips::-webkit-scrollbar { display: none; }
+.tabs.chips button { flex: none; padding: 0 14px; min-height: 36px; scroll-snap-align: center; }
+.good.locked .cost { color: var(--text-2); }
+.good.locked .cost .icon { color: var(--text-2); }
 .goods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .good { position: relative; display: grid; gap: 5px; align-content: start; padding: 10px; border: 2px solid transparent; border-radius: 22px; background: var(--field); box-shadow: 0 4px 16px rgb(20 45 50 / 0.09); text-align: left; cursor: pointer; transition: transform 140ms var(--ease), border-color 140ms; }
 .good[aria-pressed='true'] { border-color: var(--main); }
@@ -340,6 +346,12 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .yard .spot.locked { cursor: default; opacity: 0.5; }
 .yard .spot[aria-pressed='true'] .point { fill: var(--gold-a); stroke-width: 0.4; }
 .yard .spot[aria-pressed='true'] path { stroke: var(--on-gold); }
+.yard .spot path.kind { stroke: #1d5a63; stroke-width: 2.2; }
+.yard .spot[aria-pressed='true'] path.kind { stroke: var(--on-gold); }
+.yard .spot.full image { pointer-events: none; }
+.yard-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--text-2); }
+.yard-legend li { display: inline-flex; align-items: center; gap: 4px; }
+.yard-legend .icon { width: 14px; height: 14px; }
 .spot-panel { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: var(--bg-2); }
 
 /* tasdiq oynasi */
@@ -400,7 +412,7 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .invite-scale li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; background: var(--bg-2); text-align: center; font-size: 12px; position: relative; }
 .invite-scale li.done { outline: 2px solid var(--gold-a); }
 .invite-scale li img { width: 56px; height: 56px; object-fit: contain; }
-.invite-scale li svg:last-child { position: absolute; top: 6px; right: 6px; }
+.invite-scale li > svg:last-child { position: absolute; top: 6px; right: 6px; }
 /* 6d: do'kon — tanga / premium; panel ichidagi aylantirish chizig'i ingichka va to'q */
 .shop-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .shop-parts button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 2px solid transparent; border-radius: 16px; background: var(--bg-2); color: var(--text-2); font-weight: 800; cursor: pointer; }
@@ -491,3 +503,19 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .rank-me .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-me small { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .rank-me small .icon { width: 14px; height: 14px; }
+/* 23-qadam: taklif shkalasi — raqam ustida, ostida "25 do'st", tanga belgisi kichik; 360px da sig'adi */
+.invite-scale.coins { gap: 6px; }
+.invite-scale.coins li { padding: 8px 2px; min-width: 0; }
+.invite-scale.coins .cost { gap: 2px; font-size: 14px; white-space: nowrap; color: var(--gold-ink); }
+.invite-scale.coins .cost .icon { position: static; width: 12px; height: 12px; flex: none; }
+.invite-scale.coins small { font-size: 11px; color: var(--text-2); white-space: nowrap; }
+.invite-scale.coins li.done svg:last-child { width: 12px; height: 12px; top: 3px; right: 3px; }
+.invite-cta { gap: 8px; }
+.invite-cta .grow { flex: 1; }
+.facts span.gold { color: var(--gold-ink); background: color-mix(in srgb, var(--gold-a) 20%, var(--bg-2)); }
+.facts:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
+.list.earn li.done { color: var(--text-2); }
+.list.earn li.done .icon { width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
+.empty-state { display: grid; justify-items: center; gap: 8px; padding: 18px 8px; text-align: center; }
+.empty-state > .icon { width: 56px; height: 56px; color: var(--gold-b); }
+.project-card { padding: 12px; border-radius: 16px; background: var(--bg-2); gap: 6px; }

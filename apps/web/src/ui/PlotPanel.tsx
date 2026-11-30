@@ -1,8 +1,7 @@
 /** Uchastka oynasi: bo'sh joy, boshqaning uyi yoki o'z uyim. */
 import { useState, type FormEvent } from 'react';
-import { BADGES, TIERS, instagramUrl, isFreeType, parseBio, parseInstagram, type BadgeId, type Plot } from '../../../../packages/shared/src/index.ts';
-import { addressOf, goToPlot, openHousePhoto, shareStory, startConstruction, walkTo } from '../app/actions.ts';
-import { shareInvite } from '../app/share.ts';
+import { BADGES, MAX_TIER, TIERS, instagramUrl, isFreeType, parseInstagram, type BadgeId, type Plot } from '../../../../packages/shared/src/index.ts';
+import { addressOf, goToPlot, openHousePhoto, startConstruction, walkTo } from '../app/actions.ts';
 import { rpc, type MyPlot, type PlotInfo } from '../app/api.ts';
 import { money, useT } from '../app/i18n.ts';
 import { getApp, openAuth, openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
@@ -13,6 +12,7 @@ import { Icon } from './icons.tsx';
 import { Field, LoadState, RowLink, Sheet, useAction, useLoad } from './kit.tsx';
 import { listOf } from '../logic/safe.ts';
 import { canClaimFree } from '../logic/lively.ts';
+import { sinceDay } from '../logic/sinceDay.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
 
 interface InfoProps { readonly plot: PlotInfo }
@@ -22,7 +22,6 @@ function ClaimForm({ plot }: InfoProps): React.JSX.Element {
   const profile = useApp((s) => s.profile);
   const { isBusy, run } = useAction();
   const [nick, setNick] = useState(profile?.instagram ?? '');
-  const [bio, setBio] = useState('');
   const [isOpen, setOpen] = useState(false);
   const hasNick = Boolean(profile?.instagram);
   // Uyi bor (admin ham): faqat kichik izoh (uy qurish tugmasi yo'q).
@@ -36,9 +35,8 @@ function ClaimForm({ plot }: InfoProps): React.JSX.Element {
     void run(async () => {
       const ig = hasNick ? null : parseInstagram(nick);
       if (ig && !ig.ok) throw new Error(ig.code);
-      const text = parseBio(bio);
-      if (!text.ok) throw new Error(text.code);
-      await rpc('my_claim', { p_plot: plot.id, p_instagram: ig?.value ?? null, p_bio: text.value });
+      // 23-qadam: qurishda yozuv so'ralmaydi (keyin "Uy yozuvi"da).
+      await rpc('my_claim', { p_plot: plot.id, p_instagram: ig?.value ?? null, p_bio: null });
       const full = getApp().plotById.get(plot.id);
       if (full) startConstruction(full);
       await Promise.all([refreshHouses(), refreshProfile()]);
@@ -47,7 +45,6 @@ function ClaimForm({ plot }: InfoProps): React.JSX.Element {
   return (
     <form className="section" onSubmit={submit}>
       {hasNick ? <p className="nick">@{profile?.instagram}</p> : <Field label={t('igNick')}><input value={nick} onChange={(e) => setNick(e.target.value)} placeholder="@nik" autoCapitalize="none" required maxLength={80} /></Field>}
-      <Field label={t('bio')}><input value={bio} onChange={(e) => setBio(e.target.value)} maxLength={120} /></Field>
       <button type="submit" className="btn gold block big" disabled={isBusy}><Icon name="tools" />{t('claimBtn')}</button>
       <button type="button" className="link" onClick={() => openPanel({ kind: 'rules' })}>{t('rulesAgree')}</button>
     </form>
@@ -107,6 +104,8 @@ function FreePlot({ plot, full }: InfoProps & { readonly full: Plot }): React.JS
   const district = useApp((s) => s.boot?.districts.find((d) => d.id === full.districtId));
   const founders = useApp((s) => s.boot?.founders);
   const isFounder = founders !== undefined && founders.taken < founders.limit;
+  const founderCoins = setting<{ founder?: number }>('coins', {}).founder ?? 0;
+  const isFounderBonus = isFounder && isFreeType(plot.type) && founderCoins > 0;
   const isSale = plot.type !== 'kvartira' && (!isFreeType(plot.type) || setting('payments_enabled', false));
   const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
   return (
@@ -115,8 +114,10 @@ function FreePlot({ plot, full }: InfoProps & { readonly full: Plot }): React.JS
       <div className="facts">
         <span>{full.w}×{full.d} {t('meters')}</span>
         <span>{countNeighbours(full)} {t('neighbours')}</span>
-        <span>{isFounder && isFreeType(plot.type) ? t('founder') : t(`t_${plot.type}`)}</span>
+        {/* 23-qadam: "Asoschi" o'rniga tushunarli bonus (faqat joy qolgan bo'lsa). */}
+        {isFounderBonus ? <span className="gold">+{money(founderCoins)} {t('coinsWord')}</span> : !isFreeType(plot.type) && <span>{t(`t_${plot.type}`)}</span>}
       </div>
+      {isFounderBonus && founders && <p className="muted small with-icon"><Icon name="crown" />{t('founderLeft').replace('{n}', String(founders.limit - founders.taken)).replace('{limit}', String(founders.limit))}</p>}
       {!plot.open && !isAdmin && <p className="muted">{t('closed')}</p>}
       {(plot.open || isAdmin) && isFreeType(plot.type) && <ClaimForm plot={plot} />}
       {plot.open && plot.type === 'kvartira' && !isAdmin && <p className="muted">{t('e_apartments_closed')}</p>}
@@ -154,12 +155,12 @@ function Owner({ info, isMine }: { readonly info: PlotInfo; readonly isMine: boo
     <>
       <div className="row between"><p className="nick">{info.instagram ? `@${info.instagram}` : t(info.status)}</p>{info.instagram && !isMine && <a className="btn small" href={instagramUrl(info.instagram)} target="_blank" rel="noopener noreferrer"><Icon name="instagram" />Instagram</a>}</div>
       <div className="row tags">
-        {tier && info.type !== 'kvartira' && <span className="tag"><Icon name="star" />{tier.id} · {tier[lang]}</span>}
+        {tier && info.type !== 'kvartira' && <span className={`tag ${isMine && tier.id >= MAX_TIER ? 'gold' : ''}`}><Icon name="star" />L{tier.id} · {isMine && tier.id >= MAX_TIER ? t('maxShort') : tier[lang]}</span>}
         {listOf<string>(info.badges).filter((b): b is BadgeId => b in BADGES).map((b) => <span className="tag gold" key={b}><Icon name={BADGE_ICONS[b]} />{BADGES[b][lang]}</span>)}
         {listOf<PlotInfo['rare'][number]>(info.rare).map((r) => <span className="tag gold" key={`${r.id}${r.serial}`}><Icon name="diamond" />{catalog.find((c) => c.id === r.id)?.[lang].replace(/ \(.*\)$/, '') ?? r.id} №{r.serial} / {r.stock}</span>)}
       </div>
       {info.bio && <p className="quote">{info.bio}</p>}
-      {info.since && <p className="muted">{t('sinceDate')}: {new Date(info.since).toLocaleDateString('ru-RU')}</p>}
+      {info.since && <p className="muted">{t('sinceCity').replace('{d}', sinceDay(info.since, lang))}</p>}
     </>
   );
 }
@@ -167,17 +168,14 @@ function Owner({ info, isMine }: { readonly info: PlotInfo; readonly isMine: boo
 /** O'z uyim: ko'tarish, bezash, ranglar, stories, ulashish. */
 function MineActions({ mine, full }: { readonly mine: MyPlot; readonly full: Plot }): React.JSX.Element {
   const t = useT();
-  const { isBusy, run } = useAction();
   const hasYard = full.type !== 'kvartira' && mine.status === 'owned';
   return (
     <>
       {hasYard && <UpgradeButton plot={mine} />}
-      <button type="button" className="btn soft block house-photo" onClick={() => openHousePhoto(mine.plot)}><Icon name="photo" />{t('housePhoto')}</button>
       <div className="tiles">
         {hasYard && <button type="button" onClick={() => openPanel({ kind: 'yard', id: mine.plot })}><Icon name="plus" />{t('decorate')}</button>}
         <button type="button" onClick={() => openPanel({ kind: 'bio', id: mine.plot })}><Icon name="rules" />{t('bioTitle')}</button>
-        <button type="button" disabled={isBusy} onClick={() => run(() => shareStory(mine.plot, mine.instagram ?? ''))}><Icon name="story" />{t('stories')}</button>
-        <button type="button" disabled={isBusy} onClick={() => run(shareInvite)}><Icon name="share" />{t('share')}</button>
+        <button type="button" onClick={() => openHousePhoto(mine.plot)}><Icon name="photo" />{t('photoTile')}</button>
       </div>
       <RowLink icon="walk" text={t('closeLook')} onClick={() => walkTo(mine.plot)} />
     </>
@@ -220,9 +218,10 @@ export function PlotPanel({ id }: PlotPanelProps): React.JSX.Element | null {
       {info?.status === 'owned' && <Heart id={id} count={info.hearts} isDone={info.hearted} isMine={mine !== undefined} onDone={loaded.reload} />}
       {info && mine && <MineActions mine={mine} full={full} />}
       {info && !isFree && !mine && <VisitorActions info={info} />}
-      <div className="row links">
+      {/* 23-qadam: egasi bor uyda "O'sha yerga borish" yo'q — "Yaqindan ko'rish" o'sha ishni qiladi. */}
+      {(!info || isFree) && <div className="row links">
         <button type="button" className="link" onClick={() => goToPlot(id)}>{t('goThere')}</button>
-      </div>
+      </div>}
     </Sheet>
   );
 }
