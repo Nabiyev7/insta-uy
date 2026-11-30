@@ -4,7 +4,7 @@ import { isOwnerAdmin } from '../logic/admin.ts';
 import { useEffect, useRef, useState } from 'react';
 import { BUZZ, buzz, tryDecor } from '../app/actions.ts';
 import { rpc } from '../app/api.ts';
-import { money, useT, type Key } from '../app/i18n.ts';
+import { fmt, useT, type Key } from '../app/i18n.ts';
 import { car } from '../app/runtime.ts';
 import { openAuth, openPanel, openRoot, refreshCatalog, refreshProfile, setting, toast, useApp, write } from '../app/store.ts';
 import type { CatalogRow, SetRow } from '../logic/decorCatalog.ts';
@@ -27,7 +27,7 @@ const useBestPlot = (): BestPlot => {
 const refreshShop = async (): Promise<void> => { await Promise.all([refreshProfile(), refreshCatalog()]); };
 
 function Price({ coins, old }: { readonly coins: number; readonly old?: number }): React.JSX.Element {
-  return <span className="cost"><Icon name="coin" />{old !== undefined && old > coins && <s className="old">{money(old)}</s>}{money(coins)}</span>;
+  return <span className="cost"><Icon name="coin" />{old !== undefined && old > coins && <s className="old">{fmt(old)}</s>}{fmt(coins)}</span>;
 }
 /** Chegirma belgisi: "-30%" (rasm ustida). */
 function SaleTag({ row }: { readonly row: CatalogRow }): React.JSX.Element | null {
@@ -54,7 +54,7 @@ function Good({ row, level, isPicked, onPick }: GoodProps): React.JSX.Element {
       {isOnSale(row) ? <SaleTag row={row} /> : row.isNew && <i className="flag">{t('isNew')}</i>}
       {qty > 0 && <i className="flag mine">{t('have')}{qty > 1 ? `: ${qty}` : ''}</i>}
       <b>{row[lang]}</b>
-      <span className="row between"><Price coins={row.coins} old={isOnSale(row) ? row.oldCoins : undefined} />{row.left !== null && row.left > 0 ? <small>{row.left} {t('left')}</small> : row.from && <small>{t('seasonal')}</small>}</span>
+      <span className="row between"><Price coins={row.coins} old={isOnSale(row) ? row.oldCoins : undefined} />{row.left !== null && row.left > 0 ? <small>{fmt(row.left)} {t('left')}</small> : row.from && <small>{t('seasonal')}</small>}</span>
       <SaleLeft row={row} />
     </button>
   );
@@ -70,11 +70,11 @@ function SetCard({ set, rows, level, isPicked, onPick }: SetProps): React.JSX.El
   const isLocked = need > 1 && level < need && !useAdmin();
   return (
     <button type="button" className={`good set ${isLocked ? 'locked' : ''}`} aria-label={set[lang]} aria-pressed={isPicked} data-id={set.id} onClick={onPick}>
-      <span className="frame">{rows.map((c) => <DecorImage key={c.id} model={c.model} />)}{isLocked && <em><Icon name="lock" />{need}-{t('atLevel')}</em>}</span>
+      <span className="frame">{rows.map((c) => <DecorImage key={c.id} model={c.model} />)}{isLocked && <em><Icon name="lock" />{fmt(need)}-{t('atLevel')}</em>}</span>
       <i className="flag">−{set.discount}%</i>
       <b>{set[lang]}</b>
       <small>{rows.map((c) => c[lang]).join(', ')}</small>
-      <span className="row"><s>{money(full)}</s><Price coins={set.coins} /></span>
+      <span className="row"><s>{fmt(full)}</s><Price coins={set.coins} /></span>
     </button>
   );
 }
@@ -98,13 +98,13 @@ function BuyBar({ row, best }: { readonly row: CatalogRow; readonly best: BestPl
       await refreshShop();
     }, t('bought'));
   };
-  const offer = `${t(qty > 0 ? 'getMore' : 'get')} · ${money(row.coins)}`;
+  const offer = `${t(qty > 0 ? 'getMore' : 'get')} · ${fmt(row.coins)}`;
   // 23-qadam: qulflangan tovarda "Olish" o'rniga "N-levelda ochiladi" (mehmonga ham; mehmon bossa — kirish).
   const label = { free: offer, locked: `${row.min}-${t('opensAt')}`, soldOut: t('soldOut'), seasonOver: t('seasonOver') }[state];
   const isClosed = isBusy || state === 'soldOut' || state === 'seasonOver' || (state === 'locked' && profile !== null);
   return (
     <>
-    {short > 0 && <p className="need-coins">{t('needCoins').replace('{n}', money(short))}</p>}
+    {short > 0 && <p className="need-coins">{t('needCoins').replace('{n}', fmt(short))}</p>}
     {state === 'locked' && profile && <p className="need-coins locked-note">{label}</p>}
     <div className="row two">
       {qty > 0 && yard
@@ -131,7 +131,7 @@ function BuySetBar({ set, level, need }: { readonly set: SetRow; readonly level:
     if (!profile) { openAuth(); return; }
     void run(async () => { await rpc('my_buy_set_coins', { p_set: set.id }); buzz(BUZZ.coin); await refreshShop(); }, t('bought'));
   };
-  const label = isLocked && profile ? `${need}-${t('opensAt')}` : `${t('get')} · ${money(set.coins)}`;
+  const label = isLocked && profile ? `${fmt(need)}-${t('opensAt')}` : `${t('get')} · ${fmt(set.coins)}`;
   return <button type="button" className="btn block" disabled={isBusy || (isLocked && profile !== null)} aria-label={`${set[lang]}: ${label}`} onClick={buy}>{label}</button>;
 }
 
@@ -179,7 +179,7 @@ export function ShopPanel(): React.JSX.Element {
   const set = current?.sets.find((x) => x.id === picked) ?? current?.sets[0];
   const rowsOf = (x: SetRow): readonly CatalogRow[] => x.items.flatMap((id) => catalog.find((c) => c.id === id) ?? []);
   const footer = set ? <BuySetBar set={set} level={best.level} need={Math.max(...rowsOf(set).map((c) => c.min))} /> : row && <BuyBar row={row} best={best} />;
-  const wallet = coins !== undefined && <button type="button" className="pill coins flat" aria-label={`${t('coins')}: ${coins}`} onClick={() => openPanel({ kind: 'coins' })}><Icon name="coin" /><b>{money(coins)}</b></button>;
+  const wallet = coins !== undefined && <button type="button" className="pill coins flat" aria-label={`${t('coins')}: ${fmt(coins)}`} onClick={() => openPanel({ kind: 'coins' })}><Icon name="coin" /><b>{fmt(coins)}</b></button>;
   const parts = (
     <div className="shop-parts" role="tablist" aria-label={t('shop')}>
       <button type="button" role="tab" aria-selected={part === 'coins'} onClick={() => { setPart('coins'); setPicked(null); }}><Icon name="coin" />{t('shopCoins')}</button>

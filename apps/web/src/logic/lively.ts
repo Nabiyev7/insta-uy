@@ -1,5 +1,6 @@
 /** Bo'sh shahar jonliroq: markazga yaqin bo'sh joylar belgisi, "bugun N kishi uy oldi" va "@nik hozirgina uy oldi" xabari. Sof hisob. */
 import { isFreeType, type Plot } from '../../../../packages/shared/src/index.ts';
+import { fmt } from './fmt.ts';
 
 interface ClaimProfile { readonly free_used: boolean; readonly plots?: readonly unknown[] }
 /** Bo'sh joyda uy qura oladimi (mehmon ham)? Kamida 1 ta uyi bor (admin ham) yoki bepul uyini olgan — yo'q. */
@@ -21,9 +22,22 @@ export const waitingPlots = (plots: readonly Plot[], taken: ReadonlySet<string> 
     .map((p) => ({ p, d: Math.hypot(p.x, p.z) })).sort((a, b) => a.d - b.d).slice(0, max).map((x) => x.p);
 
 export interface HousesCount { readonly today: number; readonly total: number }
-/** Hisoblagich matni: 0 bo'lsa — "Birinchilardan bo'ling!". */
-export const countLine = (c: HousesCount | undefined, words: { readonly today: string; readonly first: string }): string =>
-  !c || c.total === 0 ? words.first : words.today.replace('{n}', String(c.today)).replace('{m}', String(c.total));
+export interface Founders { readonly taken: number; readonly limit: number }
+export interface CountWords { readonly today: string; readonly total: string; readonly first: string; readonly founders: string }
+/** Hisob shundan kam bo'lsa ko'rsatilmaydi (yangi odamga shahar bo'sh ko'rinmasin) — admin sozlamasi `lively_min_total`. */
+export const LIVELY_MIN_TOTAL = 50;
+/** Hisoblagich matni (25-qadam):
+ *  jami < chegara — asoschi joylari qolgan bo'lsa "Asoschi joylari: N ta qoldi · +C tanga", bo'lmasa "Birinchilardan bo'ling!";
+ *  jami ≥ chegara — bugun 0 bo'lsa "Shaharda M ta uy", aks holda "Bugun N kishi uy oldi · jami M". */
+export const countLine = (c: HousesCount | undefined, words: CountWords, opts: { readonly min?: number; readonly founders?: Founders; readonly founderCoins?: number } = {}): string => {
+  const min = opts.min ?? LIVELY_MIN_TOTAL;
+  if (!c || c.total < min) {
+    const f = opts.founders;
+    const left = f ? f.limit - f.taken : 0;
+    return left > 0 && (opts.founderCoins ?? 0) > 0 ? words.founders.replace('{n}', fmt(left)).replace('{c}', fmt(opts.founderCoins ?? 0)) : words.first;
+  }
+  return c.today === 0 ? words.total.replace('{m}', fmt(c.total)) : words.today.replace('{n}', fmt(c.today)).replace('{m}', fmt(c.total));
+};
 
 interface HouseLike { readonly nick: string | null }
 /** Oxirgi yangilanishda paydo bo'lgan (o'zimniki emas) uy egasining niki — xabar uchun; tez-tez bo'lsa null. */

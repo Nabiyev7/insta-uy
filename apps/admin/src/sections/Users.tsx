@@ -4,7 +4,7 @@ import { rpc } from '../api.ts';
 import { Btn, Table, useAction, useLoad, when } from '../ui.tsx';
 
 interface UserRow {
-  readonly id: string; readonly login: string; readonly instagram: string | null; readonly role: string; readonly perms: readonly string[]; readonly badges: readonly string[]; readonly coins: number; readonly banned: boolean; readonly last_seen: string; readonly plots: number;
+  readonly id: string; readonly login: string; readonly instagram: string | null; readonly role: string; readonly perms: readonly string[]; readonly badges: readonly string[]; readonly coins: number; readonly banned: boolean; readonly hide_rank?: boolean; readonly last_seen: string; readonly plots: number;
 }
 const PERMS = 'plots, reports, streets, ads, orders, users, map, video, settings';
 
@@ -38,6 +38,8 @@ export function Users(): React.JSX.Element {
       {/* Moderator roli hozircha ishlatilmaydi — rol berish tugmasi yashirin (kod qoladi). */}
       {SHOW_ROLES && <Btn disabled={isBusy} onClick={() => setRole(u)}>Rol</Btn>}
       <Btn disabled={isBusy} onClick={() => setNick(u)}>Nik</Btn>
+      {/* 25-qadam: sinov/shaxsiy akkaunt reytingda ko'rinmasin (audit jurnaliga yoziladi). */}
+      <label className="check"><input type="checkbox" checked={u.hide_rank === true} disabled={isBusy} onChange={(e) => act(u.id, 'hide_rank', { hide: e.target.checked })} /> Reytingda ko‘rsatmaslik</label>
       <Btn kind="danger" disabled={isBusy} onClick={() => { if (confirm(u.banned ? 'Blokdan chiqarilsinmi?' : 'Bloklansinmi?')) act(u.id, u.banned ? 'unban' : 'ban'); }}>{u.banned ? 'Blokdan chiqarish' : 'Bloklash'}</Btn>
     </>
   );

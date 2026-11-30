@@ -7,13 +7,13 @@ import { sinceDay } from '../src/logic/sinceDay.ts';
 describe('yordam', () => {
   test('narxlar sozlamadan: qo‘lda yozilgan 300 / 1 000 / 2 000 / 3 500 yo‘q; uz va ru', () => {
     const tier = { 2: 150, 3: 450, 4: 1000, 5: 1500 };
-    expect(tierPricesText(tier, 'uz')).toBe('2-level — 150, 3 — 450, 4 — 1 000, 5 — 1 500');
-    expect(tierPricesText(tier, 'ru')).toBe('2-й — 150, 3-й — 450, 4-й — 1 000, 5-й — 1 500');
+    expect(tierPricesText(tier, 'uz')).toBe('2-level — 150, 3 — 450, 4 — 1\u00a0000, 5 — 1\u00a0500');
+    expect(tierPricesText(tier, 'ru')).toBe('2-й — 150, 3-й — 450, 4-й — 1\u00a0000, 5-й — 1\u00a0500');
     for (const lang of ['uz', 'ru'] as const) {
       const text = JSON.stringify(fillHelp(FAQ, lang, tier, 700));
-      expect(text).toContain('1 500');
+      expect(text).toContain('1 500');
       expect(text).toContain('700');
-      expect(text).not.toMatch(/\{tiers\}|\{referral\}|3 500/);
+      expect(text).not.toMatch(/\{tiers\}|\{referral\}|3[  ]500/);
     }
   });
   test('6–8 savol, har javob 1–2 jumla; pullik narsalar qoidasi bor', () => {

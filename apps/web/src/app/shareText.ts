@@ -3,7 +3,7 @@
 import type { Lang } from '../../../../packages/shared/src/index.ts';
 
 const SHARE: Readonly<Record<Lang, string>> = {
-  uz: "Men CityLand UZ'da uy oldim 🏡 Sen ham bepul ol 👉 {link}",
+  uz: "Men CityLand UZ’da uy oldim 🏡 Sen ham bepul ol 👉 {link}",
   ru: 'Я получил дом в CityLand UZ 🏡 Получи и ты бесплатно 👉 {link}',
 };
 /** Havola bilan to'liq ulashish matni. */

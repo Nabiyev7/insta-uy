@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { BUZZ, buzz, goToPlot, nearestFree } from '../app/actions.ts';
 import { rpc } from '../app/api.ts';
-import { useT } from '../app/i18n.ts';
+import { fmt, useT } from '../app/i18n.ts';
 import { markNewSeen, openPanel, openRoot, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
 import { DAILY, nextCard, type CardKind } from '../logic/cards.ts';
 import { Icon, type IconName } from './icons.tsx';
@@ -37,8 +37,8 @@ function FreeCard(): React.JSX.Element {
   const hasPlace = founders !== undefined && founders.taken < founders.limit;
   return (
     <Card icon={pic('home')} title={t('freeTitle')} button={t('begin')} isGold onClick={start}>
-      <small>{hasPlace ? `${t('freeFirst')} ${founders.limit} ${t('freeFirst2')}` : t('freePick')}</small>
-      {hasPlace && <><div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={founders.limit} aria-valuenow={founders.taken}><i style={{ width: `${(founders.taken / founders.limit) * 100}%` }} /></div><small>{founders.taken} / {founders.limit} {t('taken2')}</small></>}
+      <small>{hasPlace ? `${t('freeFirst')} ${fmt(founders.limit)} ${t('freeFirst2')}` : t('freePick')}</small>
+      {hasPlace && <><div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={founders.limit} aria-valuenow={founders.taken}><i style={{ width: `${(founders.taken / founders.limit) * 100}%` }} /></div><small>{fmt(founders.taken)} / {fmt(founders.limit)} {t('taken2')}</small></>}
     </Card>
   );
 }

@@ -5,7 +5,7 @@ export type Lang = 'uz' | 'ru';
 
 /** Ko'cha nomi: berilmagan bo'lsa "12-ko'cha". */
 export const streetLabel = (streetId: number, name: string | null | undefined, lang: Lang): string =>
-  name || (lang === 'uz' ? `${streetId}-ko'cha` : `${streetId}-я улица`);
+  name || (lang === 'uz' ? `${streetId}-ko‘cha` : `${streetId}-я улица`);
 
 /** "<Ko'cha nomi>, <raqam>-uy" (PLAN.md §3). */
 export const plotAddress = (p: Pick<Plot, 'streetId' | 'number' | 'unit'>, name: string | null | undefined, lang: Lang): string => {

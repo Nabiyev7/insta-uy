@@ -82,7 +82,7 @@ export const exposeVideoApi = (): void => {
   window.__video = {
     setup: async (ids, next) => {
       plots = ids.filter((id) => getApp().plotById.has(id));
-      if (plots.length === 0) throw new Error("uy yo'q");
+      if (plots.length === 0) throw new Error("uy yo‘q");
       style = next;
       total = next.seconds ?? plots.length * PER_HOUSE;
       director.dayFraction = next.time ?? 0.42;

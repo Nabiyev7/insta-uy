@@ -43,7 +43,7 @@ export const loadCoins = async (root) => {
       if (coins && typeof coins.referral === 'number') return { coins: { ...DEFAULT_COINS, ...coins }, source: url };
       throw new Error('settings.coins yo‘q');
     } catch (e) {
-      console.warn(`Ogohlantirish: tanga sozlamasi saytdan olinmadi (${e instanceof Error ? e.message : e}) — boshlang'ich qiymatlar ishlatiladi.`);
+      console.warn(`Ogohlantirish: tanga sozlamasi saytdan olinmadi (${e instanceof Error ? e.message : e}) — boshlang‘ich qiymatlar ishlatiladi.`);
     }
   }
   return { coins: DEFAULT_COINS, source: 'boshlang‘ich qiymatlar' };

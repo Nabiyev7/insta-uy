@@ -56,10 +56,10 @@ export function DecorForm({ row, models, onDone, onCancel }: FormProps): React.J
               <button type="button" key={m} role="radio" aria-checked={f.model_id === m} title={m} disabled={!isNew} onClick={() => set({ model_id: m })}><DecorImage model={m} isLazy /><small>{m}</small></button>
             ))}
           </div>
-          <p className="muted small">Yangi 3D model Blender'dan <code>npm run models</code> bilan qo'shiladi.</p>
+          <p className="muted small">Yangi 3D model Blender’dan <code>npm run models</code> bilan qo‘shiladi.</p>
           <p className="step">2. Nomi</p>
           <div className="row">
-            <label className="field">O'zbekcha<input className="input" value={f.name_uz} maxLength={40} onChange={(e) => set({ name_uz: e.target.value })} required /></label>
+            <label className="field">O‘zbekcha<input className="input" value={f.name_uz} maxLength={40} onChange={(e) => set({ name_uz: e.target.value })} required /></label>
             <label className="field">Ruscha<input className="input" value={f.name_ru} maxLength={40} onChange={(e) => set({ name_ru: e.target.value })} required /></label>
           </div>
           <p className="step">3. Kategoriya</p>
@@ -71,24 +71,24 @@ export function DecorForm({ row, models, onDone, onCancel }: FormProps): React.J
               <option value="auto">Avto ({hint}-level)</option>{[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{l}-level</option>)}
             </select></label>
           </div>
-          <button type="button" className="link" aria-expanded={isMore} onClick={() => setMore(!isMore)}>{isMore ? '▾' : '▸'} Qo'shimcha (ixtiyoriy)</button>
+          <button type="button" className="link" aria-expanded={isMore} onClick={() => setMore(!isMore)}>{isMore ? '▾' : '▸'} Qo‘shimcha (ixtiyoriy)</button>
           {isMore && (
             <div className="row more">
               {isNew && <label className="field">ID<input className="input" value={f.id} placeholder={idOf(f.name_uz)} pattern="[a-z0-9_]{3,40}" onChange={(e) => set({ id: e.target.value })} /></label>}
-              <label className="field">Jami soni (bo'sh = cheksiz)<input className="input" type="number" min={1} value={f.stock ?? ''} onChange={(e) => set({ stock: e.target.value ? Number(e.target.value) : null })} /></label>
+              <label className="field">Jami soni (bo‘sh = cheksiz)<input className="input" type="number" min={1} value={f.stock ?? ''} onChange={(e) => set({ stock: e.target.value ? Number(e.target.value) : null })} /></label>
               <label className="field">Mavsum boshi<input className="input" type="date" value={f.season_from ?? ''} onChange={(e) => set({ season_from: e.target.value || null })} /></label>
               <label className="field">Mavsum oxiri<input className="input" type="date" value={f.season_to ?? ''} onChange={(e) => set({ season_to: e.target.value || null })} /></label>
-              <label className="field">To'plam ID<input className="input" value={f.set_id ?? ''} onChange={(e) => set({ set_id: e.target.value || null })} /></label>
-              <label className="field">Rang (bo'sh = asl)<input className="input" value={f.tint ?? ''} placeholder="#c98f6b" pattern="#[0-9a-fA-F]{6}" onChange={(e) => set({ tint: e.target.value || null })} /></label>
+              <label className="field">To‘plam ID<input className="input" value={f.set_id ?? ''} onChange={(e) => set({ set_id: e.target.value || null })} /></label>
+              <label className="field">Rang (bo‘sh = asl)<input className="input" value={f.tint ?? ''} placeholder="#c98f6b" pattern="#[0-9a-fA-F]{6}" onChange={(e) => set({ tint: e.target.value || null })} /></label>
               <label className="field">Tartib raqami<input className="input" type="number" value={f.sort} onChange={(e) => set({ sort: Number(e.target.value) })} /></label>
               <label><input type="checkbox" checked={f.is_new} onChange={(e) => set({ is_new: e.target.checked })} /> «Yangi» belgisi</label>
               <label><input type="checkbox" checked={f.is_premium} onChange={(e) => set({ is_premium: e.target.checked })} /> Premium (faqat Stars bilan)</label>
-              {f.is_premium && <label className="field">Premium narxi (so'm, Stars shundan)<input className="input" type="number" min={0} value={f.price_uzs} onChange={(e) => set({ price_uzs: Number(e.target.value) })} /></label>}
+              {f.is_premium && <label className="field">Premium narxi (so‘m, Stars shundan)<input className="input" type="number" min={0} value={f.price_uzs} onChange={(e) => set({ price_uzs: Number(e.target.value) })} /></label>}
             </div>
           )}
         </div>
-        <aside className="decor-preview" aria-label="Do'konda shunday ko'rinadi">
-          <p className="step">5. Do'konda shunday ko'rinadi</p>
+        <aside className="decor-preview" aria-label="Do‘konda shunday ko‘rinadi">
+          <p className="step">5. Do‘konda shunday ko‘rinadi</p>
           <div className="shop-card">
             {f.is_new && <i>YANGI</i>}
             <span className="frame">{f.model_id ? <DecorImage key={f.model_id} model={f.model_id} /> : <span className="muted">model tanlang</span>}</span>

@@ -57,7 +57,7 @@ describe('taklif havolasi', () => {
     expect(refLink('Citylanduz_bot', null, 'https://sayt.uz')).toBe('https://t.me/Citylanduz_bot?start=from_share');
   });
   test('ulashish matni (uz/ru) havola bilan — egasining so‘zlari', () => {
-    expect(shareMessage('uz', 'https://t.me/b?start=r_x')).toBe("Men CityLand UZ'da uy oldim 🏡 Sen ham bepul ol 👉 https://t.me/b?start=r_x");
+    expect(shareMessage('uz', 'https://t.me/b?start=r_x')).toBe("Men CityLand UZ’da uy oldim 🏡 Sen ham bepul ol 👉 https://t.me/b?start=r_x");
     expect(shareMessage('ru', 'L')).toContain('CityLand UZ');
     expect(shareMessage('ru', 'L').endsWith('L')).toBe(true);
     expect(shareLead('uz')).not.toContain('{link}');

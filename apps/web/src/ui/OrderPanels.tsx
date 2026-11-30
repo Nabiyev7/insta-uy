@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { rpc, uploadAd } from '../app/api.ts';
-import { hasKey, money, useT, type Key } from '../app/i18n.ts';
+import { hasKey, fmt, useT, type Key } from '../app/i18n.ts';
 import { refreshHouses, useApp } from '../app/store.ts';
 import { Field, LoadState, Sheet, useAction, useLoad } from './kit.tsx';
 
@@ -19,7 +19,7 @@ export function OrdersPanel(): React.JSX.Element {
         return (
           <div className="pay" key={o.id}>
             <span>{t('payTitle')} · {o.kind}</span>
-            <strong>{money(o.amount)} {t('som')}</strong>
+            <strong>{fmt(o.amount)} {t('som')}</strong>
             <small>{t('payUntil')}: {new Date(o.expires).toLocaleTimeString('ru-RU')}</small>
             <button type="button" className="btn small soft" disabled={isBusy} onClick={() => run(async () => { await rpc('my_order_cancel', { p_id: o.id }); reload(); await refreshHouses(); })}>{t('cancel')}</button>
           </div>
@@ -28,7 +28,7 @@ export function OrdersPanel(): React.JSX.Element {
       <ul className="list">
         {data?.filter((o) => !open.includes(o)).map((o) => {
           const key = `st_${o.status}`;
-          return <li key={o.id}><span className="grow">{o.kind}<br /><span className="muted">{new Date(o.at).toLocaleString('ru-RU')}</span></span><b>{money(o.amount)}</b><span className="tag">{hasKey(key) ? t(key as Key) : o.status}</span></li>;
+          return <li key={o.id}><span className="grow">{o.kind}<br /><span className="muted">{new Date(o.at).toLocaleString('ru-RU')}</span></span><b>{fmt(o.amount)}</b><span className="tag">{hasKey(key) ? t(key as Key) : o.status}</span></li>;
         })}
       </ul>
       <LoadState of={loaded} isEmpty={data?.length === 0} />

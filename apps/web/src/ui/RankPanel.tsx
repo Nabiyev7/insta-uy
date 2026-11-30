@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { goToPlot } from '../app/actions.ts';
 import { rpc } from '../app/api.ts';
-import { money, useT, type Key } from '../app/i18n.ts';
+import { fmt, useT, type Key } from '../app/i18n.ts';
 import { read, setting, useApp, write } from '../app/store.ts';
 import { listOf } from '../logic/safe.ts';
 import { RANK_LIMIT, isInList, parseTab, podiumOrder, rankFooter, type MyRank, type RankTab } from '../logic/rank.ts';
@@ -29,7 +29,7 @@ const rowsOf = (data: Rankings | null, tab: RankTab): readonly RankRow[] => {
 };
 
 function Metric({ tab, value }: { readonly tab: RankTab; readonly value: number }): React.JSX.Element {
-  return <span className="rank-metric"><Icon name={TAB_ICON[tab]} />{money(value)}</span>;
+  return <span className="rank-metric"><Icon name={TAB_ICON[tab]} />{fmt(value)}</span>;
 }
 
 function Nick({ row }: { readonly row: RankRow }): React.JSX.Element {
@@ -48,7 +48,7 @@ function YardCard(): React.JSX.Element {
       <div className="grow">
         <small>{t('yardWeek')}</small>
         {winner ? <button type="button" className="plain rank-nick" onClick={() => goToPlot(winner.plot)}>{`@${winner.instagram}`}</button> : <b>{t('yardFirst')}</b>}
-        <p className="muted">{t('yardEvery').replace('{n}', money(prize))}</p>
+        <p className="muted">{t('yardEvery').replace('{n}', fmt(prize))}</p>
       </div>
     </div>
   );
@@ -59,11 +59,12 @@ function Footer({ me, tab }: { readonly me: MyRank | null; readonly tab: RankTab
   const f = rankFooter(me, tab);
   if (f.kind === 'none') return null;
   if (f.kind === 'noHouse') return <p className="rank-me">{t('rankNoHouse')}</p>;
-  if (f.kind === 'firstInvite') return <p className="rank-me">{t('rankFirstInvite').replace('{n}', money(setting<{ referral?: number }>('coins', {}).referral ?? 0))}</p>;
+  if (f.kind === 'hidden') return <p className="rank-me">{t('rankHidden')}</p>;
+  if (f.kind === 'firstInvite') return <p className="rank-me">{t('rankFirstInvite').replace('{n}', fmt(setting<{ referral?: number }>('coins', {}).referral ?? 0))}</p>;
   return (
     <p className="rank-me">
       <b>{f.place ?? '—'}</b><span className="grow">{t('rankYou')} · @{me?.nick ?? ''}</span>
-      {f.need !== null && <small className="muted">{t(f.place === null ? 'rankNeedEnter' : 'rankNeed').replace('{n}', String(f.need)).replace('{place}', String(RANK_LIMIT))}<Icon name={TAB_ICON[tab]} /></small>}
+      {f.need !== null && <small className="muted">{t(f.place === null ? 'rankNeedEnter' : 'rankNeed').replace('{n}', fmt(f.need)).replace('{place}', fmt(RANK_LIMIT))}<Icon name={TAB_ICON[tab]} /></small>}
     </p>
   );
 }
@@ -86,7 +87,7 @@ export function RankPanel(): React.JSX.Element {
         {(['popular', 'houses', 'inviters'] as const).map((k) => <button type="button" role="tab" key={k} aria-pressed={k === tab} aria-selected={k === tab} onClick={() => pick(k)}><Icon name={TAB_ICON[k]} />{t(TAB_TEXT[k])}</button>)}
       </div>
       <LoadState of={loaded} />
-      {loaded.data && rows.length === 0 && <p className="state muted">{t(empty).replace('{n}', money(setting<{ referral?: number }>('coins', {}).referral ?? 0))}</p>}
+      {loaded.data && rows.length === 0 && <p className="state muted">{t(empty).replace('{n}', fmt(setting<{ referral?: number }>('coins', {}).referral ?? 0))}</p>}
       {rows.length > 0 && (
         <div className="podium">
           {podiumOrder(rows.slice(0, 3)).map(({ item, place }) => (

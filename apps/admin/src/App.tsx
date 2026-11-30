@@ -18,7 +18,7 @@ import { Errors } from './sections/Errors.tsx';
 type SectionDef = readonly [id: string, title: string, perm: string | null, view: () => React.JSX.Element];
 const SECTIONS: readonly SectionDef[] = [
   ['stats', 'Statistika', null, Stats], ['houses', 'Uylar', 'plots', Houses], ['mod', 'Moderatsiya', null, Moderation], ['districts', 'Tumanlar', 'settings', Districts], ['map', 'Xarita', 'map', MapEditor],
-  ['orders', "Buyurtma va to'lov", 'orders', Orders], ['video', 'Video', 'video', Videos], ['users', 'Foydalanuvchilar', 'users', Users], ['catalog', 'Bezaklar', 'settings', Catalog], ['economy', 'Iqtisod', 'admin', Economy], ['messages', 'Xabarlar', 'admin', Messages], ['tickets', 'Murojaatlar', 'admin', Tickets], ['disputes', 'Nik nizolari', 'admin', Disputes],
+  ['orders', "Buyurtma va to‘lov", 'orders', Orders], ['video', 'Video', 'video', Videos], ['users', 'Foydalanuvchilar', 'users', Users], ['catalog', 'Bezaklar', 'settings', Catalog], ['economy', 'Iqtisod', 'admin', Economy], ['messages', 'Xabarlar', 'admin', Messages], ['tickets', 'Murojaatlar', 'admin', Tickets], ['disputes', 'Nik nizolari', 'admin', Disputes],
   ['projects', 'Loyihalar', 'settings', Projects], ['settings', 'Sozlamalar', 'settings', Settings], ['errors', 'Xatolar', 'admin', Errors], ['audit', 'Jurnal', 'admin', Audit],
 ];
 
@@ -70,7 +70,7 @@ export function App(): React.JSX.Element {
     } catch {
       await supabase.auth.signOut();
       setMe(null);
-      notify("Bu akkauntda admin huquqi yo'q", true);
+      notify("Bu akkauntda admin huquqi yo‘q", true);
     }
     setReady(true);
   }, [notify]);
@@ -88,7 +88,7 @@ export function App(): React.JSX.Element {
       {isReady && !me && <Login onDone={() => void loadMe()} />}
       {me && current && View && (
         <div className="app">
-          <nav className="side" aria-label="Bo'limlar">
+          <nav className="side" aria-label="Bo‘limlar">
             <h1>CityLand UZ — admin</h1>
             {allowed.map(([id, title]) => <button type="button" key={id} aria-current={id === current[0] ? 'page' : undefined} onClick={() => go(id)}>{title}</button>)}
             <button type="button" onClick={() => void supabase.auth.signOut().then(() => setMe(null))}>Chiqish ({me.login})</button>

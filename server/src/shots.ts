@@ -9,8 +9,8 @@ export const SHOTS_ALERT_PCT = 80;
 interface ShotsStats { readonly files: number; readonly bytes: number; readonly quotaMb: number; readonly percent: number; readonly ttlDays: number }
 
 export const shotsAlertText = (s: ShotsStats): string =>
-  `⚠️ Foto ombori (shots) ${s.percent}% to'ldi: ${(s.bytes / 1024 / 1024).toFixed(1)} MB / ${s.quotaMb} MB, ${s.files} ta rasm.\n` +
-  `Eski rasmlar ${s.ttlDays} kundan keyin o'chiriladi. Joy tez to'layotgan bo'lsa — admin → Sozlamalar → shots_ttl_days ni kamaytiring.`;
+  `⚠️ Foto ombori (shots) ${s.percent}% to‘ldi: ${(s.bytes / 1024 / 1024).toFixed(1)} MB / ${s.quotaMb} MB, ${s.files} ta rasm.\n` +
+  `Eski rasmlar ${s.ttlDays} kundan keyin o‘chiriladi. Joy tez to‘layotgan bo‘lsa — admin → Sozlamalar → shots_ttl_days ni kamaytiring.`;
 
 export const cleanShots = async (ctx: Ctx): Promise<{ readonly deleted: number; readonly stats: ShotsStats }> => {
   let deleted = 0;

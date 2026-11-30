@@ -49,14 +49,14 @@ export function Catalog(): React.JSX.Element {
     <>
       <div className="row">
         <Btn kind="main" onClick={() => setEditing('new')}>+ Yangi tovar</Btn>
-        <div className="seg" role="tablist" aria-label="Bo'lim">{TABS.map(([k, v]) => <button type="button" role="tab" key={k} aria-selected={tab === k} onClick={() => { setTab(k); setPicked(new Set()); }}>{v} <span className="muted">{visibleRows(all, k, NO_FILTER).length}</span></button>)}</div>
+        <div className="seg" role="tablist" aria-label="Bo‘lim">{TABS.map(([k, v]) => <button type="button" role="tab" key={k} aria-selected={tab === k} onClick={() => { setTab(k); setPicked(new Set()); }}>{v} <span className="muted">{visibleRows(all, k, NO_FILTER).length}</span></button>)}</div>
       </div>
       <div className="row filters">
         <input className="input" placeholder="Qidirish: nom yoki ID" aria-label="Qidirish" value={filter.q} onChange={(e) => set({ q: e.target.value })} />
         <select className="input" aria-label="Kategoriya" value={filter.slot} onChange={(e) => set({ slot: e.target.value })}><option value="">Hamma kategoriya</option>{Object.entries(SLOT_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         <select className="input" aria-label="Level" value={filter.level} onChange={(e) => set({ level: e.target.value })}><option value="">Hamma level</option>{[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>{l}-level</option>)}</select>
         <select className="input" aria-label="Holat" value={filter.state} onChange={(e) => set({ state: e.target.value as Filter['state'] })}><option value="">Hamma holat</option><option value="on">Sotuvda</option><option value="off">Yashirin</option></select>
-        <select className="input" aria-label="Tartib" value={filter.sort} onChange={(e) => set({ sort: e.target.value as Sort })}><option value="sort">Tartib: do'kondagidek</option><option value="price">Narx</option><option value="level">Level</option><option value="sold">Sotilgan</option></select>
+        <select className="input" aria-label="Tartib" value={filter.sort} onChange={(e) => set({ sort: e.target.value as Sort })}><option value="sort">Tartib: do‘kondagidek</option><option value="price">Narx</option><option value="level">Level</option><option value="sold">Sotilgan</option></select>
       </div>
       {picked.size > 0 && (
         <div className="row bulk" role="toolbar" aria-label="Belgilanganlar bilan">
@@ -65,7 +65,7 @@ export function Catalog(): React.JSX.Element {
           <Btn disabled={isBusy} onClick={() => bulk('level_auto')}>Levelni avtomatik</Btn>
           <Btn disabled={isBusy} onClick={() => setDiscountFor([...picked])}>Chegirma…</Btn>
           <Btn disabled={isBusy} onClick={() => bulk('hide')}>Yashirish</Btn>
-          <Btn disabled={isBusy} onClick={() => bulk('show')}>Ko'rsatish</Btn>
+          <Btn disabled={isBusy} onClick={() => bulk('show')}>Ko‘rsatish</Btn>
           {tab !== 'archive' && <Btn kind="danger" disabled={isBusy} onClick={() => { if (confirm('Arxivga o‘tkazilsinmi? Egalarida qoladi, do‘konda ko‘rinmaydi.')) bulk('archive'); }}>Arxivga</Btn>}
         </div>
       )}

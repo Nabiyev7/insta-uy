@@ -38,6 +38,7 @@
     "insta": "node insta/build.mjs"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.15",
     "@electric-sql/pglite": "^0.6.0",
     "@fontsource/montserrat": "^5.3.0",
     "@gltf-transform/cli": "^4.5.1",

@@ -1,12 +1,12 @@
 /** Uyim: uy kartasi va bo'limlar; avatar. */
-import { openHousePhoto } from '../app/actions.ts';
+import { addressOf, openHousePhoto } from '../app/actions.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
 import { useState } from 'react';
 import { MAX_TIER, TIERS, sanitizeAvatar, type AvatarLook } from '../../../../packages/shared/src/index.ts';
 import { copyText, goToPlot, nearestFree } from '../app/actions.ts';
 import { myRefLink, shareInvite } from '../app/share.ts';
 import { post, rpc, signOut, type MyPlot } from '../app/api.ts';
-import { money, useT } from '../app/i18n.ts';
+import { fmt, useT } from '../app/i18n.ts';
 import { forgetMe } from '../app/multiplayer.ts';
 import { openAuth, openPanel, openRoot, refreshProfile, setting, toast, useApp } from '../app/store.ts';
 import { UpgradeButton } from './HousePanels.tsx';
@@ -17,14 +17,17 @@ import { coinSteps } from '../logic/growth.ts';
 function HouseCard({ plot }: { readonly plot: MyPlot }): React.JSX.Element {
   const t = useT();
   const lang = useApp((s) => s.lang);
-  const isYard = useApp((s) => s.plotById.get(plot.plot)?.type !== 'kvartira');
+  const full = useApp((s) => s.plotById.get(plot.plot));
+  const isYard = full?.type !== 'kvartira';
+  // Manzil tanlangan tilda (server matni faqat o'zbekcha edi — 25-qadam).
+  const address = full ? addressOf(full) : plot.address;
   const tier = TIERS.find((x) => x.id === plot.tier)?.[lang] ?? '';
   const isOwned = plot.status === 'owned';
   return (
     <section className="house-card">
       <div className="row between"><span className={`tag ${plot.tier >= MAX_TIER ? 'gold' : ''}`}><Icon name="star" />L{plot.tier} · {plot.tier >= MAX_TIER ? t('maxShort') : tier}</span><span className="tag free">{t('owned')}</span></div>
       {plot.instagram && <p className="nick">@{plot.instagram}</p>}
-      <p className="muted with-icon"><Icon name="pin" />{plot.address}</p>
+      <p className="muted with-icon"><Icon name="pin" />{address}</p>
       <button type="button" className="btn block" onClick={() => goToPlot(plot.plot)}><Icon name="home" />{t('goHome')}</button>
       {isYard && isOwned && <UpgradeButton plot={plot} />}
       <div className="tiles">
@@ -61,11 +64,11 @@ function InviteScale({ invited }: { readonly invited: number }): React.JSX.Eleme
   const { steps, left } = coinSteps(invited, coins.referralSteps ?? STEPS);
   return (
     <>
-      <p className="muted with-icon"><Icon name="coin" />{t('perFriend').replace('{n}', money(coins.referral ?? 500))}</p>
+      <p className="muted with-icon"><Icon name="coin" />{t('perFriend').replace('{n}', fmt(coins.referral ?? 500))}</p>
       <ol className="invite-scale coins">{steps.map((s) => (
-        <li key={s.at} className={s.isDone ? 'done' : ''}><span className="cost">+{money(s.coins)}<Icon name="coin" /></span><small>{s.at} {t('friendsWord')}</small>{s.isDone && <Icon name="check" />}</li>
+        <li key={s.at} className={s.isDone ? 'done' : ''}><span className="cost">+{fmt(s.coins)}<Icon name="coin" /></span><small>{s.at} {t('friendsWord')}</small>{s.isDone && <Icon name="check" />}</li>
       ))}</ol>
-      <p className="muted">{left === null ? t('inviteAll') : t('inviteLeft').replace('{n}', String(left))}</p>
+      <p className="muted">{left === null ? t('inviteAll') : t('inviteLeft').replace('{n}', fmt(left))}</p>
     </>
   );
 }

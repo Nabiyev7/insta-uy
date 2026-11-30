@@ -6,6 +6,8 @@ export const RANK_LIMIT = 20;
 export interface MyPlace { readonly place: number | null; readonly value: number; readonly need?: number | null }
 export interface MyRank {
   readonly staff?: boolean;
+  /** Admin "Reytingda ko'rsatmaslik" belgisini qo'ygan (25-qadam). */
+  readonly hidden?: boolean;
   readonly nick?: string;
   readonly hasHouse?: boolean;
   readonly popular?: MyPlace | null;
@@ -17,6 +19,7 @@ export interface MyRank {
 export type RankFooter =
   | { readonly kind: 'none' }
   | { readonly kind: 'noHouse' }
+  | { readonly kind: 'hidden' }
   | { readonly kind: 'firstInvite' }
   | { readonly kind: 'place'; readonly place: number | null; readonly need: number | null };
 
@@ -25,6 +28,7 @@ export const isInList = (p: MyPlace | null | undefined, tab: RankTab): boolean =
 
 export const rankFooter = (me: MyRank | null | undefined, tab: RankTab): RankFooter => {
   if (!me || me.staff) return { kind: 'none' };
+  if (me.hidden) return { kind: 'hidden' };
   if (tab !== 'inviters' && !me.hasHouse) return { kind: 'noHouse' };
   const p = me[tab];
   if (!p) return tab === 'inviters' ? { kind: 'firstInvite' } : { kind: 'none' };

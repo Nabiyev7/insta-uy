@@ -3,13 +3,13 @@ import { PhotoPanel } from './PhotoPanel.tsx';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { inPlaza, streetLabel, zoneAt } from '../../../../packages/shared/src/index.ts';
 import { BUZZ, buzz } from '../app/actions.ts';
-import { money, useT, type Key } from '../app/i18n.ts';
+import { fmt, useT, type Key } from '../app/i18n.ts';
 import { setMode } from '../app/modes.ts';
 import { here, input, player, type Mode } from '../app/runtime.ts';
 import { backPanel, openAuth, openPanel, openRoot, setApp, useApp, type Panel } from '../app/store.ts';
 import { snap } from '../app/api.ts';
 import { goToPlot, nearestFree } from '../app/actions.ts';
-import { countLine, showClaimMarks } from '../logic/lively.ts';
+import { LIVELY_MIN_TOTAL, countLine, showClaimMarks } from '../logic/lively.ts';
 import { getApp, setting } from '../app/store.ts';
 import { BottomCard, PreviewBar } from './BottomCard.tsx';
 import { CoinFly } from './CoinFly.tsx';
@@ -92,12 +92,13 @@ function PlacePill(): React.JSX.Element {
   return <button type="button" className="pill place glass" aria-label={`${place}, ${districtName}`} title={districtName} onClick={open}><Icon name="pin" /><b>{place}</b></button>;
 }
 
-/** Mehmon va hali uyi yo'q odamga: "Bugun N kishi uy oldi · jami M". Bosilsa — eng yaqin bo'sh joyga. */
+/** Mehmon va hali uyi yo'q odamga: hisob (yoki kam bo'lsa — asoschi joylari). Bosilsa — eng yaqin bo'sh joyga. */
 function HousesCount(): React.JSX.Element | null {
   const t = useT();
   const count = useApp((s) => s.boot?.houses);
   const hasHouse = useApp((s) => (s.profile?.plots.length ?? 0) > 0);
   const mode = useApp((s) => s.mode);
+  const founders = useApp((s) => s.boot?.founders);
   if (hasHouse || mode !== 'city' || !setting('lively_start', true)) return null;
   const go = (): void => {
     const { profile: p, authState } = getApp();
@@ -105,7 +106,8 @@ function HousesCount(): React.JSX.Element | null {
     const id = showClaimMarks(authState, p) ? nearestFree() : p?.plots[0]?.plot ?? null;
     if (id) goToPlot(id);
   };
-  return <button type="button" className="pill glass lively-count" onClick={go}><Icon name="home" /><b>{countLine(count, { today: t('housesToday'), first: t('beFirst') })}</b></button>;
+  const words = { today: t('housesToday'), total: t('housesTotal'), first: t('beFirst'), founders: t('foundersLeft') };
+  return <button type="button" className="pill glass lively-count" onClick={go}><Icon name="home" /><b>{countLine(count, words, { min: setting('lively_min_total', LIVELY_MIN_TOTAL), founders, founderCoins: setting<{ founder?: number }>('coins', {}).founder ?? 0 })}</b></button>;
 }
 
 function TopRow(): React.JSX.Element {
@@ -116,7 +118,7 @@ function TopRow(): React.JSX.Element {
     <header className="topbar">
       <PlacePill />
       {profile && <>
-        <button type="button" className="pill coins glass" aria-label={`${t('coins')}: ${profile.coins}`} title={t('addCoins')} onClick={() => openRoot({ kind: 'coins' })}><Icon name="coin" /><b>{money(profile.coins)}</b><Icon name="plus" className="add" /></button>
+        <button type="button" className="pill coins glass" aria-label={`${t('coins')}: ${fmt(profile.coins)}`} title={t('addCoins')} onClick={() => openRoot({ kind: 'coins' })}><Icon name="coin" /><b>{fmt(profile.coins)}</b><Icon name="plus" className="add" /></button>
         <button type="button" className="round glass bell" aria-label={`${t('notes')}${notes > 0 ? `: ${notes}` : ''}`} onClick={() => openRoot({ kind: 'notes' })}><Icon name="bell" />{notes > 0 && <i className="dot">{notes > 99 ? '99+' : notes}</i>}</button>
       </>}
       <button type="button" className="round glass" aria-label={t('menu')} onClick={() => openRoot({ kind: 'menu' })}><Icon name="menu" /></button>
@@ -148,8 +150,9 @@ function BottomBar(): React.JSX.Element {
   const t = useT();
   const { panel, profile, online, unread } = useApp();
   const toggle = (p: Panel) => (): void => openRoot(panel?.kind === p.kind ? null : p);
-  const item = (p: Panel, icon: IconName, label: string, extra?: React.ReactNode): React.JSX.Element => (
-    <button type="button" aria-current={panel?.kind === p.kind ? 'page' : undefined} onClick={toggle(p)}><Icon name={icon} /><span>{label}</span>{extra}</button>
+  // aria-label aniq: aks holda o'qish dasturi nishon raqamlarini ham nomga qo'shib o'qiydi (25-qadam).
+  const item = (p: Panel, icon: IconName, label: string, extra?: React.ReactNode, aria = label): React.JSX.Element => (
+    <button type="button" aria-label={aria} aria-current={panel?.kind === p.kind ? 'page' : undefined} onClick={toggle(p)}><Icon name={icon} /><span>{label}</span>{extra}</button>
   );
   const isMe = panel?.kind === 'me' || panel?.kind === 'auth';
   const openMe = (): void => {
@@ -161,7 +164,7 @@ function BottomBar(): React.JSX.Element {
   return (
     <nav className="nav5 glass" aria-label={t('menu')}>
       {item({ kind: 'map' }, 'map', t('map'))}
-      {item({ kind: 'chat' }, 'chat', t('chatShort'), <>{online > 0 && <i className="online"><em aria-hidden="true" />{online}</i>}{unread > 0 && <i className="dot">{unread > 99 ? '99+' : unread}</i>}</>)}
+      {item({ kind: 'chat' }, 'chat', t('chatShort'), <>{online > 0 && <i className="online"><em aria-hidden="true" />{online}</i>}{unread > 0 && <i className="dot">{unread > 99 ? '99+' : unread}</i>}</>, unread > 0 ? `${t('chatShort')}: ${t('unreadN').replace('{n}', fmt(unread))}` : t('chatShort'))}
       <button type="button" className="main" aria-label={t(profile ? 'myHouse' : 'login')} aria-current={isMe ? 'page' : undefined} onClick={openMe}><i><Icon name={profile ? 'home' : 'telegram'} /></i><span>{t(profile ? 'myHouse' : 'login')}</span></button>
       {item({ kind: 'shop' }, 'shop', t('shop'))}
       {item({ kind: 'rank' }, 'rank', t('rankShort'))}

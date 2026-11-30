@@ -6,7 +6,7 @@ import { Btn, Table, useAction, useLoad, when } from '../ui.tsx';
 const SHOW_TRANSFERS = false;
 const FIELDS: readonly (readonly [key: string, label: string])[] = [
   ['founder', 'Birinchi 100 kishi (bir marta)'], ['daily', 'Kunlik kirish'], ['streakBonus', '7 kun ketma-ket (bonus)'], ['channel', 'Telegram kanalga obuna (bir marta)'],
-  ['referral', "Do'st taklifi (do'st uy olsa)"], ['yardWinner', '"Haftaning hovlisi" g‘olibi'], ['treasure', 'Xazina (bitta topilma)'], ['treasurePerDay', 'Xazina: kuniga nechta'],
+  ['referral', "Do‘st taklifi (do‘st uy olsa)"], ['yardWinner', '"Haftaning hovlisi" g‘olibi'], ['treasure', 'Xazina (bitta topilma)'], ['treasurePerDay', 'Xazina: kuniga nechta'],
   ['sendDay', 'Kuniga yuborish chegarasi'], ['receiveDay', 'Kuniga qabul chegarasi'],
 ];
 const TIERS = [2, 3, 4, 5] as const;
@@ -37,7 +37,7 @@ function CoinSettings(): React.JSX.Element {
         <label key={t}>{t}-level narxi<input className="input" type="number" min={0} max={1_000_000} value={num(draft.tier?.[t])} onChange={(e) => setTier(t, Number(e.target.value))} /></label>
       ))}
       {REF_STEPS.map((n) => (
-        <label key={`ref${n}`}>{n} do'st — bosqich bonusi (bir marta)<input className="input" type="number" min={0} max={1_000_000} value={num(draft.referralSteps?.[n])} onChange={(e) => setStep(n, Number(e.target.value))} /></label>
+        <label key={`ref${n}`}>{n} do‘st — bosqich bonusi (bir marta)<input className="input" type="number" min={0} max={1_000_000} value={num(draft.referralSteps?.[n])} onChange={(e) => setStep(n, Number(e.target.value))} /></label>
       ))}
       <Btn kind="main" type="submit" disabled={isBusy}>Saqlash</Btn>
     </form>
@@ -63,10 +63,10 @@ function Packs(): React.JSX.Element {
           <b>{i + 1}.</b>
           <label>Tanga<input className="input" type="number" min={1} value={p.coins} onChange={(e) => edit(i, { coins: num(e.target.value) })} /></label>
           <label>Bonus<input className="input" type="number" min={0} value={p.bonus} onChange={(e) => edit(i, { bonus: num(e.target.value) })} /></label>
-          <label>So'm<input className="input" type="number" min={1} value={p.uzs} onChange={(e) => edit(i, { uzs: num(e.target.value) })} /></label>
-          <label>Stars (bo'sh — faqat karta)<input className="input" type="number" min={50} value={p.stars ?? ''} onChange={(e) => edit(i, { stars: e.target.value === '' ? null : num(e.target.value) })} /></label>
+          <label>So‘m<input className="input" type="number" min={1} value={p.uzs} onChange={(e) => edit(i, { uzs: num(e.target.value) })} /></label>
+          <label>Stars (bo‘sh — faqat karta)<input className="input" type="number" min={50} value={p.stars ?? ''} onChange={(e) => edit(i, { stars: e.target.value === '' ? null : num(e.target.value) })} /></label>
           <label>Belgi<select className="input" value={p.tag ?? ''} onChange={(e) => edit(i, { tag: e.target.value || undefined })}><option value="">—</option><option value="popular">Ommabop</option><option value="best">Eng foydali</option></select></label>
-          <Btn kind="danger" onClick={() => setPacks(packs.filter((_, k) => k !== i))}>O'chirish</Btn>
+          <Btn kind="danger" onClick={() => setPacks(packs.filter((_, k) => k !== i))}>O‘chirish</Btn>
         </div>
       ))}
       <Btn onClick={() => setPacks([...packs, { coins: 1000, bonus: 0, uzs: 5000, stars: null }])}>+ Paket</Btn>
@@ -85,14 +85,14 @@ export function Economy(): React.JSX.Element {
       <CoinSettings />
       <h3>Tanga paketlari</h3>
       <Packs />
-      <h3>So'nggi 7 kun</h3>
+      <h3>So‘nggi 7 kun</h3>
       {stats.data && <p>Hammada jami: <b>{stats.data.total.toLocaleString('ru-RU')}</b> tanga · asoschilar: <b>{stats.data.founders}</b></p>}
       <Table rows={stats.data?.reasons ?? null} error={stats.error} rowKey={(r) => r.reason} columns={[
         { head: 'Qayerdan / qayerga', cell: (r) => r.reason }, { head: 'Kirdi', cell: (r) => `+${r.plus}` }, { head: 'Sarflandi', cell: (r) => `−${r.minus}` },
       ]} />
       {/* Tanga o'tkazish olib tashlangan (coins_transfer_enabled=false) — bo'lim yashirin, kod qoladi. */}
       {SHOW_TRANSFERS && <>
-      <h3>Tanga o'tkazmalari</h3>
+      <h3>Tanga o‘tkazmalari</h3>
       <div className="row"><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nik" aria-label="O‘tkazmani qidirish" /></div>
       <Table rows={transfers.data} error={transfers.error} rowKey={(t) => String(t.id)} columns={[
         { head: 'Kimdan', cell: (t) => t.from_nick ?? '—' }, { head: 'Kimga', cell: (t) => t.to_nick ?? '—' }, { head: 'Tanga', cell: (t) => t.amount }, { head: 'Vaqt', cell: (t) => when(t.at) },

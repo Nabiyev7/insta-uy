@@ -14,7 +14,7 @@ function Spark({ title, values, days }: SparkProps): React.JSX.Element {
   const w = 300 / values.length;
   return (
     <figure className="card" style={{ margin: 0 }}>
-      <figcaption className="row" style={{ justifyContent: 'space-between', margin: 0 }}><b>{title}</b><span className="muted">bugun {values.at(-1)} · eng ko'p {max}</span></figcaption>
+      <figcaption className="row" style={{ justifyContent: 'space-between', margin: 0 }}><b>{title}</b><span className="muted">bugun {values.at(-1)} · eng ko‘p {max}</span></figcaption>
       <svg viewBox="0 0 300 84" role="img" aria-label={`${title}: ${values.join(', ')}`}>
         {values.map((v, i) => (
           <rect key={days[i]} x={i * w + 2} y={80 - (v / max) * 74} width={w - 4} height={Math.max(1.5, (v / max) * 74)} rx="2" fill={i === values.length - 1 ? 'var(--clay)' : 'var(--tile)'}>
@@ -46,16 +46,16 @@ export function Stats(): React.JSX.Element {
   if (!s) return <p className="muted">Yuklanmoqda…</p>;
   const days = s.days.map((d) => d.day);
   const kpis: readonly (readonly [string, string | number])[] = [
-    ['Uy egalari', s.owned], ['Foydalanuvchi', s.users], ['Telegram ulagan', s.telegram], ["Ko'cha nomi", s.streets], ['Reklama', s.ads], ["Kutish ro'yxati", s.waitlist],
+    ['Uy egalari', s.owned], ['Foydalanuvchi', s.users], ['Telegram ulagan', s.telegram], ["Ko‘cha nomi", s.streets], ['Reklama', s.ads], ["Kutish ro‘yxati", s.waitlist],
     ...(s.revenue === null ? [] : [['Tushum', money(s.revenue)] as const]),
   ];
   return (
     <>
       <div className="kpis">{kpis.map(([k, v]) => <div key={k}><b>{v}</b>{k}</div>)}</div>
-      <h3>So'nggi 14 kun</h3>
+      <h3>So‘nggi 14 kun</h3>
       <div className="cards">
         <Spark title="Faol odamlar" days={days} values={s.days.map((d) => d.active)} />
-        <Spark title="Ro'yxatdan o'tgan" days={days} values={s.days.map((d) => d.signups)} />
+        <Spark title="Ro‘yxatdan o‘tgan" days={days} values={s.days.map((d) => d.signups)} />
         <Spark title="Olingan uylar" days={days} values={s.days.map((d) => d.claims)} />
       </div>
       <Sources />

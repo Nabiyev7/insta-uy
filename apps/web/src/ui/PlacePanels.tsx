@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { TOWERS, TOWER_NAMES, civicById, type Commerce } from '../../../../packages/shared/src/index.ts';
 import { addressOf } from '../app/actions.ts';
 import { rpc } from '../app/api.ts';
-import { money, useT, type Key } from '../app/i18n.ts';
+import { fmt, useT, type Key } from '../app/i18n.ts';
 import { openAuth, openPanel, setting, useApp } from '../app/store.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { LoadState, RowLink, Section, Sheet, useAction, useLoad } from './kit.tsx';
@@ -45,7 +45,7 @@ function CityHint(): React.JSX.Element {
   return (
     <>
       <p className="muted">{t('civicCityHint')}</p>
-      {project && <div className="field project-card"><b>{lang === 'uz' ? project.uz : project.ru}</b><div className="bar"><i style={{ width: `${Math.min(100, (project.raised / project.goal) * 100)}%` }} /></div><small className="muted">{money(project.raised)} / {money(project.goal)} {t('coinsWord')}</small></div>}
+      {project && <div className="field project-card"><b>{lang === 'uz' ? project.uz : project.ru}</b><div className="bar"><i style={{ width: `${Math.min(100, (project.raised / project.goal) * 100)}%` }} /></div><small className="muted">{fmt(project.raised)} / {fmt(project.goal)} {t('coinsWord')}</small></div>}
       <button type="button" className="btn gold block" onClick={() => openPanel({ kind: 'city' })}><Icon name="coin" />{t('addCoinsProject')}</button>
     </>
   );
@@ -86,7 +86,7 @@ export function CommercePanel({ id }: IdProps): React.JSX.Element {
       {data?.link?.startsWith('https://') && <a className="btn" href={data.link} target="_blank" rel="noopener noreferrer nofollow">{t('open')}</a>}
       {isShut && <p className="muted">{t('e_not_for_sale')}</p>}
       {isSale && <>
-        <div className="row between"><span className="tag free">{t('free')}</span><b>{money(data.price)} {t('som')} / {t('perMonth')}</b></div>
+        <div className="row between"><span className="tag free">{t('free')}</span><b>{fmt(data.price)} {t('som')} / {t('perMonth')}</b></div>
         <p className="muted">{t('paidSoon')}</p>
       </>}
     </Sheet>
@@ -121,7 +121,7 @@ export function StreetPanel({ id }: { readonly id: number }): React.JSX.Element 
       {data?.pending && <span className="tag gold">{t('streetPending')}</span>}
       {data?.vote && <Section title={`${t('vote')} · ${new Date(data.vote.closes).toLocaleDateString('ru-RU')} ${t('until')}`}>
         <ul className="list">{listOf<NonNullable<StreetInfo['vote']>['proposals'][number]>(data.vote?.proposals).map((p) => (
-          <li key={p.id}><b className="grow">{p.name}</b><span className="muted">{p.votes} {t('votes')}</span>
+          <li key={p.id}><b className="grow">{p.name}</b><span className="muted">{fmt(p.votes)} {t('votes')}</span>
             {data.vote?.mine === p.id ? <span className="tag">{t('voted')}</span> : data.lives && <button type="button" className="btn small soft" disabled={isBusy} onClick={() => act(() => rpc('my_street_vote', { p_proposal: p.id }))}>{t('vote')}</button>}
           </li>))}</ul>
         {data.lives && nameForm(t('propose'), (v) => rpc('my_street_propose', { p_vote: data.vote?.id, p_name: v }))}
@@ -131,7 +131,7 @@ export function StreetPanel({ id }: { readonly id: number }): React.JSX.Element 
         {data.owners >= setting('street_vote_min', 5) ? <button type="button" className="btn" disabled={isBusy} onClick={() => act(() => rpc('my_street_open_vote', { p_street: id }))}>{t('streetVote')}</button> : <p className="muted">{t('streetNeed')}</p>}
       </Section>}
       {data?.central && !data.pending && <Section title={t('streetBuy')}>
-        <p><b>{money(data.price)} {t('som')}</b></p>
+        <p><b>{fmt(data.price)} {t('som')}</b></p>
         <p className="muted">{t('paidSoon')}</p>
       </Section>}
     </Sheet>

@@ -18,7 +18,7 @@ const hideScreen = (): void => {
   setApp({ isClean: true });
 };
 
-const LANGS = [['uz', "O'zbekcha"], ['ru', 'Русский']] as const;
+const LANGS = [['uz', "O‘zbekcha"], ['ru', 'Русский']] as const;
 /** Sayt tili = bot tili (profilda bitta maydon). */
 const pickLang = (v: Lang): void => {
   write('lang', v);

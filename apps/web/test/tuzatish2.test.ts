@@ -16,10 +16,10 @@ describe('bo‘sh shahar', () => {
     expect(list.some((p) => ['C', 'D', 'E'].includes(p.id))).toBe(false);
   });
   test('hisoblagich: 0 bo‘lsa — "Birinchilardan bo‘ling!"', () => {
-    const words = { today: 'Bugun {n} kishi uy oldi · jami {m}', first: 'Birinchilardan bo‘ling!' };
+    const words = { today: 'Bugun {n} kishi uy oldi · jami {m}', total: 'Shaharda {m} ta uy', first: 'Birinchilardan bo‘ling!', founders: 'Asoschi joylari: {n} ta qoldi · +{c} tanga' };
     expect(countLine({ today: 0, total: 0 }, words)).toBe('Birinchilardan bo‘ling!');
     expect(countLine(undefined, words)).toBe('Birinchilardan bo‘ling!');
-    expect(countLine({ today: 3, total: 12 }, words)).toBe('Bugun 3 kishi uy oldi · jami 12');
+    expect(countLine({ today: 3, total: 12 }, words, { min: 10 })).toBe('Bugun 3 kishi uy oldi · jami 12');
   });
   test('"@nik hozirgina uy oldi": yangi va o‘zimniki emas; daqiqasiga ko‘pi bilan 1', () => {
     const before = new Map([['A', { nick: 'eski' }]]);

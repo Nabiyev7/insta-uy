@@ -33,7 +33,7 @@ export const frameAt = (plots: readonly Plot[], seconds: number, total: number):
   const index = Math.min(n - 1, Math.max(0, Math.floor(seconds / per)));
   const local = clamp01((seconds - index * per) / per);
   const plot = plots[index];
-  if (!plot) throw new Error("Video uchun uy yo'q");
+  if (!plot) throw new Error("Video uchun uy yo‘q");
   const prev = plots[index - 1];
   const start = prev ? orbit(prev, 1) : aerial(plot);
   const pose = local < FLY_SHARE ? lerpPose(start, orbit(plot, 0), ease(local / FLY_SHARE)) : orbit(plot, (local - FLY_SHARE) / (1 - FLY_SHARE));

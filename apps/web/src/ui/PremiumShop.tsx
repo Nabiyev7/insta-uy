@@ -1,6 +1,6 @@
 /** Do‘konning "Premium" bo‘limi: faqat pulga (karta so'm yoki Telegram Stars), tangaga sotilmaydi. Uylar · Bezaklar · Mashinalar · Tanga paketlari. */
 import { tryDecor } from '../app/actions.ts';
-import { money, useT, type Key } from '../app/i18n.ts';
+import { fmt, useT, type Key } from '../app/i18n.ts';
 import { setting, toast, useApp } from '../app/store.ts';
 import type { CatalogRow } from '../logic/decorCatalog.ts';
 import { premiumTabs, type PremiumTab } from '../logic/shopTabs.ts';
@@ -26,9 +26,9 @@ function CoinPacks(): React.JSX.Element {
       {/* Karta: tepada tanga soni, ostida bonus, keyin Stars narxi, belgi (matn ustiga tushmaydi), pastda to'liq enli tugma. */}
       <ul className="pack-cards">{packs.map((p, i) => p.stars ? (
         <li key={p.uzs} className={`pack-card ${p.tag ?? ''}`}>
-          <b className="pack-coins"><Icon name="coin" />{money(p.coins)}</b>
-          {p.bonus > 0 && <span className="pack-bonus">+{money(p.bonus)} {t('bonusWord')}</span>}
-          <span className="pack-price"><Icon name="star" />{p.stars}</span>
+          <b className="pack-coins"><Icon name="coin" />{fmt(p.coins)}</b>
+          {p.bonus > 0 && <span className="pack-bonus">+{fmt(p.bonus)} {t('bonusWord')}</span>}
+          <span className="pack-price"><Icon name="star" />{fmt(p.stars)}</span>
           {p.tag && <span className={`pack-tag ${p.tag}`}>{t(p.tag === 'best' ? 'packBest' : 'packPopular')}</span>}
           {/* Kod — sozlamadagi tartib raqami (bot shu bo'yicha topadi). */}
           <BotBuy code={`pack${i + 1}`} />
@@ -63,7 +63,7 @@ function PremiumGood({ row, isPicked, onPick }: { readonly row: CatalogRow; read
     <button type="button" className="good premium" aria-label={row[lang]} aria-pressed={isPicked} data-id={row.id} onClick={onPick}>
       <span className="frame"><DecorImage model={row.model} /></span>
       <b>{row[lang]}</b>
-      <span className="row between"><span className="cost">{money(row.uzs)} {t('som')}</span>{stars >= starsMin && <small><Icon name="star" />{stars}</small>}</span>
+      <span className="row between"><span className="cost">{fmt(row.uzs)} {t('som')}</span>{stars >= starsMin && <small><Icon name="star" />{fmt(stars)}</small>}</span>
     </button>
   );
 }

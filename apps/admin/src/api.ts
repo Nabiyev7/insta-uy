@@ -14,7 +14,7 @@ export const rpc = async <T,>(fn: string, args: Readonly<Record<string, unknown>
 };
 export const signIn = async (login: string, password: string): Promise<void> => {
   const { error } = await supabase.auth.signInWithPassword({ email: loginEmail(login.trim().toLowerCase()), password });
-  if (error) throw new Error("Login yoki parol noto'g'ri");
+  if (error) throw new Error("Login yoki parol noto‘g‘ri");
 };
 /** Botning /admin havolasi (?kirish=...): bir martalik, manzildan darhol olib tashlanadi. */
 export const signInFromLink = async (): Promise<boolean> => {

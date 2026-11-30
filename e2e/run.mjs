@@ -99,13 +99,13 @@ try {
     await desk.locator('.sheet').getByRole('button', { name: 'Sozlamalar', exact: true }).click();
     await desk.getByRole('button', { name: 'Русский' }).click();
     await desk.getByRole('heading', { name: 'Настройки' }).waitFor();
-    await desk.getByRole('button', { name: "O'zbekcha" }).click();
+    await desk.getByRole('button', { name: "O‘zbekcha" }).click();
     await desk.keyboard.press('Escape');
   });
   await step("ro'yxatdan o'tish va bo'sh joyga bepul uy qurish", async () => {
     await desk.locator('.nav5').getByRole('button', { name: 'Kirish' }).click();
     await register(desk, ODAM, '@Sinov.Nik');
-    await desk.getByRole('button', { name: /Bo'sh joy topish/ }).click();
+    await desk.getByRole('button', { name: /Bo‘sh joy topish/ }).click();
     await desk.getByRole('button', { name: 'Shu yerda bepul uy qurish' }).click();
     await desk.locator('.sheet form button[type=submit]').click();
     await desk.waitForFunction(() => window.__app.getState().building !== null);
@@ -167,7 +167,7 @@ try {
 
   const shop = async (tab, id) => {
     await desk.keyboard.press('Escape');
-    await desk.locator('.nav5').getByRole('button', { name: "Do'kon" }).click();
+    await desk.locator('.nav5').getByRole('button', { name: "Do‘kon" }).click();
     await desk.getByRole('tab', { name: tab, exact: true }).click();
     if (id) await desk.locator(`.good[data-id="${id}"]`).click();
   };
@@ -192,7 +192,7 @@ try {
     await desk.getByText(/Sotib olindi/).first().waitFor();
     await desk.getByRole('button', { name: 'Hovliga qo‘yish' }).click();
     await desk.getByRole('button', { name: 'Old burchak, chapda' }).click();
-    await desk.locator('.spot-panel').getByRole('button', { name: "Qo'yish" }).click();
+    await desk.locator('.spot-panel').getByRole('button', { name: "Qo‘yish" }).click();
     await waitFor(() => desk.evaluate(() => [...window.__app.getState().houses.values()].some((h) => h.nick === 'sinov.nik' && h.decor.includes('burchak_1:daraxt_olma'))), 'bezak qo‘yildi');
     await desk.locator('.spot-panel select').selectOption('burchak_2');
     await waitFor(() => desk.evaluate(() => [...window.__app.getState().houses.values()].some((h) => h.nick === 'sinov.nik' && h.decor.includes('burchak_2:daraxt_olma'))), 'bezak ko‘chdi');
@@ -201,7 +201,7 @@ try {
   });
   await step("sinab ko'rish, sovg'a, haftaning hovlisiga ovoz, ekranni tozalash", async () => {
     await shop('Hovli', 'yard_bike');
-    await desk.getByRole('button', { name: "Velosiped: Sinab ko'rish" }).click();
+    await desk.getByRole('button', { name: "Velosiped: Sinab ko‘rish" }).click();
     await desk.locator('.preview').waitFor();
     assert.ok(await desk.evaluate(() => window.__app.getState().preview.decor === 'yard_bike' && ![...window.__app.getState().houses.values()].some((h) => h.nick === 'sinov.nik' && h.decor.some((d) => d.includes('yard_bike')))), 'sinov saqlanib qolmasin');
     await desk.waitForTimeout(1500);
@@ -236,7 +236,7 @@ try {
     const table = admin.locator('table').first();
     await table.getByText("Tosh yo'lak").waitFor();
     // So'm ustuni yo'q; eski tovarlar faqat "Arxiv"da.
-    assert.equal(await admin.locator('th', { hasText: "So'm" }).count(), 0, "so'm ustuni yo'q");
+    assert.equal(await admin.locator('th', { hasText: "So‘m" }).count(), 0, "so'm ustuni yo'q");
     assert.equal(await table.getByText('car_sedan', { exact: true }).count(), 0, 'eski sedan asosiy ro‘yxatda yo‘q');
     await admin.screenshot({ path: path.join(docs, 'admin-bezaklar.png') });
     await admin.getByRole('tab', { name: /Arxiv/ }).click();
@@ -253,7 +253,7 @@ try {
     // Yangi tovar: model → nom → kategoriya → narx (level taklifi) → oldindan ko'rish → Saqlash.
     await admin.getByRole('button', { name: '+ Yangi tovar' }).click();
     await admin.getByRole('radio', { name: 'tree_anor' }).click();
-    await admin.getByLabel("O'zbekcha").fill('Yosh anor');
+    await admin.getByLabel("O‘zbekcha").fill('Yosh anor');
     await admin.getByLabel('Ruscha').fill('Молодой гранат');
     await admin.getByLabel('Kategoriya (joy nuqtalari shundan)').selectOption('tree');
     await admin.getByLabel('Tanga narxi').fill('300');
@@ -267,7 +267,7 @@ try {
     await admin.getByLabel('Yosh anor: belgilash').check();
     await admin.getByRole('button', { name: 'Chegirma…' }).click();
     await admin.getByLabel('Chegirma, %').fill('30');
-    await admin.getByRole('button', { name: "Qo'yish" }).click();
+    await admin.getByRole('button', { name: "Qo‘yish" }).click();
     await table.getByText('−30%').waitFor();
     assert.equal((await call('api_catalog', {}, null)).find((c) => c.id === 'yosh_anor').coins, 210);
     await shot(admin, 'admin-decor');

@@ -263,9 +263,12 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 :root[data-theme='dark'] .tiles .icon { color: #7fd0dc; }
 .btn.upgrade .icon { width: 18px; height: 18px; }
 .btn.upgrade .price { margin-left: auto; }
+/* 25-qadam: tor ekranda "4-level" bo‘linmasin, uzun ruscha matn kartani kengaytirmasin. */
+.btn .lvl, .btn .price { white-space: nowrap; }
+.btn.upgrade { flex-wrap: wrap; row-gap: 2px; }
 .upgrade-need { display: grid; gap: 8px; padding: 10px; border-radius: 18px; background: var(--bg-2); }
 .max-level { justify-content: center; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--gold-a) 22%, var(--bg)); color: var(--gold-ink); font-weight: 800; }
-.house-card { display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: color-mix(in srgb, var(--main) 8%, var(--bg)); }
+.house-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 20px; background: color-mix(in srgb, var(--main) 8%, var(--bg)); }
 .house-card .tiles button { background: var(--bg); }
 .list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .list > li { display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--line); }
@@ -498,9 +501,9 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .rank-list .n { flex: none; width: 24px; color: var(--text-2); font-weight: 800; }
 .rank-list .rank-nick { flex: 1; text-align: start; }
 .tag.lvl { padding: 3px 8px; font-size: 12px; }
-.rank-me { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--gold-a); font-weight: 700; min-width: 0; }
+.rank-me { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; padding: 10px 14px; border-radius: 16px; border: 1.5px solid var(--gold-a); font-weight: 700; min-width: 0; }
 .rank-me b { color: var(--gold-ink); font-size: 18px; }
-.rank-me .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-me .grow { min-width: 0; overflow-wrap: anywhere; }
 .rank-me small { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .rank-me small .icon { width: 14px; height: 14px; }
 /* 23-qadam: taklif shkalasi — raqam ustida, ostida "25 do'st", tanga belgisi kichik; 360px da sig'adi */

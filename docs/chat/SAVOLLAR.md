@@ -365,3 +365,10 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 4. **7-post, 2-slayd: katta yozuv "ASOS"** — "Asoschi" bir qatorga sig'madi. Boshqa so'z kerak bo'lsa, `matnlar.md` da `soz1` ni o'zgartirish kifoya.
 5. **8-post sarlavhasi va izohi** jadvalga moslab "Do'st — qo'shni" ga o'zgartirildi (birinchi slayd shu mavzuda).
 6. **Belgi koordinatalari** namunadagi kodan olindi; ikki belgi yozuvi sarlavhaga yaqin bo'lgani uchun biroz pastga surildi (y ≥ 600 qoidasi).
+
+## 25-qadam: Tuzatish 11 — saytdagi kamchiliklar (2026-11-30)
+1. **`THREE.Clock` ogohlantirishi qoldi.** Uni o'yin kodi emas, `@react-three/fiber` 9.8.2 (oxirgi barqaror versiya) ichida o'zi yaratadi. `THREE.Timer`ga o'tish uchun fiber'ning 10-alfa versiyasi kerak — bu xavfsiz emas, tegmadim. Ogohlantirish faqat konsolda, saytga ta'siri yo'q; fiber'ning barqaror yangi versiyasi chiqqanda yangilanadi.
+2. **Tutuq belgisi — faqat koddagi matnlar.** Bazada saqlangan matnlar (bezak nomlari, mahalla nomlari, server manzili "12-ko'cha, 3-uy", ba'zi bildirishnomalar) promtga ko'ra SQL'ga tegilmagani uchun hozircha oddiy `'` bilan qoldi. Bosh reja (masterplan) nomlari ham qulf sababli o'zgarmadi. Kerak bo'lsa — alohida qadamda bazadagi matnlarni bitta migratsiya bilan almashtirish mumkin.
+3. **Raqam formati — bo'linmas bo'sh joy** (`50 000`, U+00A0): raqam qator oxirida ikkiga bo'linib ketmaydi. Admin paneli (ichki) formatlanmadi — promt saytni so'ragan.
+4. **Joy nomi tugmasi ("Markaz…")** tor ekranda ataylab qisqartiriladi — tanga, qo'ng'iroq va menyu bilan bitta qatorda; to'liq nomi bosilganda xaritada ko'rinadi. O'zgartirmadim.
+5. **Mening uyim oynasidagi manzil** endi tanlangan tilda (avval ruscha oynada ham "36-ko'cha, 15-uy" edi — server matni faqat o'zbekcha).

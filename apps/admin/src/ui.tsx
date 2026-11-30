@@ -4,8 +4,8 @@ export type Notify = (text: string, isError?: boolean) => void;
 export const NotifyContext = createContext<Notify>(() => undefined);
 
 const CODES: Readonly<Record<string, string>> = {
-  forbidden: "Huquq yo'q", not_found: 'Topilmadi', not_free: 'Joy band', bad_format: "Noto'g'ri qiymat", open_inner_first: 'Avval ichki (oldingi) tumanlarni oching', district_not_empty: "Tumanda uylar bor, yopib bo'lmaydi",
-  spot_not_free: "Obyekt uchastka yoki yo'l ustida", not_draft: 'Nashr qilingan versiya tahrirlanmaydi — nusxa oling', user_not_found: 'Foydalanuvchi topilmadi', not_enough_coins: 'Tanga yetmaydi',
+  forbidden: "Huquq yo‘q", not_found: 'Topilmadi', not_free: 'Joy band', bad_format: "Noto‘g‘ri qiymat", open_inner_first: 'Avval ichki (oldingi) tumanlarni oching', district_not_empty: "Tumanda uylar bor, yopib bo‘lmaydi",
+  spot_not_free: "Obyekt uchastka yoki yo‘l ustida", not_draft: 'Nashr qilingan versiya tahrirlanmaydi — nusxa oling', user_not_found: 'Foydalanuvchi topilmadi', not_enough_coins: 'Tanga yetmaydi',
 };
 export const errorText = (e: unknown): string => (e instanceof Error ? CODES[e.message] ?? e.message : 'Xatolik');
 
@@ -50,7 +50,7 @@ interface TableProps<T> { readonly rows: readonly T[] | null; readonly columns: 
 export function Table<T>({ rows, columns, rowKey, error }: TableProps<T>): React.JSX.Element {
   if (error) return <p className="error">{error}</p>;
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
-  if (rows.length === 0) return <p className="muted">Bo'sh</p>;
+  if (rows.length === 0) return <p className="muted">Bo‘sh</p>;
   return (
     <div className="scroll"><table>
       <thead><tr>{columns.map((c) => <th key={c.head}>{c.head}</th>)}</tr></thead>
@@ -63,5 +63,5 @@ interface BtnProps { readonly children: ReactNode; readonly onClick?: () => void
 export function Btn({ children, onClick, kind = 'soft', disabled, type = 'button' }: BtnProps): React.JSX.Element {
   return <button type={type} className={`btn ${kind}`} disabled={disabled} onClick={onClick}>{children}</button>;
 }
-export const money = (n: number): string => `${n.toLocaleString('ru-RU')} so'm`;
+export const money = (n: number): string => `${n.toLocaleString('ru-RU')} so‘m`;
 export const when = (iso: string | null): string => (iso ? new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '—');

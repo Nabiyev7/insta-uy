@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { BADGES, MAX_TIER, TIERS, instagramUrl, isFreeType, parseInstagram, type BadgeId, type Plot } from '../../../../packages/shared/src/index.ts';
 import { addressOf, goToPlot, openHousePhoto, startConstruction, walkTo } from '../app/actions.ts';
 import { rpc, type MyPlot, type PlotInfo } from '../app/api.ts';
-import { money, useT } from '../app/i18n.ts';
+import { fmt, useT } from '../app/i18n.ts';
 import { getApp, openAuth, openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
 import { UpgradeButton } from './HousePanels.tsx';
 import { BotBuy } from './BotBuy.tsx';
@@ -65,7 +65,7 @@ function BuyPlot({ plot }: InfoProps): React.JSX.Element {
     <div className="section">
       <p className="muted">{t('premiumHouse')}</p>
       <div className="seg" role="group" aria-label={t('levelWord')}>{TIERS.map((x) => <button type="button" key={x.id} aria-pressed={x.id === tier} title={x[lang]} onClick={() => setTier(x.id)}>{x.id}</button>)}</div>
-      <BotBuy code={`h_${plot.id}_${tier}`} label={`${tier}-${t('levelWord')} · ${money(uzs)} ${t('som')}`} />
+      <BotBuy code={`h_${plot.id}_${tier}`} label={`${tier}-${t('levelWord')} · ${fmt(uzs)} ${t('som')}`} />
     </div>
   );
 }
@@ -115,9 +115,9 @@ function FreePlot({ plot, full }: InfoProps & { readonly full: Plot }): React.JS
         <span>{full.w}×{full.d} {t('meters')}</span>
         <span>{countNeighbours(full)} {t('neighbours')}</span>
         {/* 23-qadam: "Asoschi" o'rniga tushunarli bonus (faqat joy qolgan bo'lsa). */}
-        {isFounderBonus ? <span className="gold">+{money(founderCoins)} {t('coinsWord')}</span> : !isFreeType(plot.type) && <span>{t(`t_${plot.type}`)}</span>}
+        {isFounderBonus ? <span className="gold">+{fmt(founderCoins)} {t('coinsWord')}</span> : !isFreeType(plot.type) && <span>{t(`t_${plot.type}`)}</span>}
       </div>
-      {isFounderBonus && founders && <p className="muted small with-icon"><Icon name="crown" />{t('founderLeft').replace('{n}', String(founders.limit - founders.taken)).replace('{limit}', String(founders.limit))}</p>}
+      {isFounderBonus && founders && <p className="muted small with-icon"><Icon name="crown" />{t('founderLeft').replace('{n}', fmt(founders.limit - founders.taken)).replace('{limit}', fmt(founders.limit))}</p>}
       {!plot.open && !isAdmin && <p className="muted">{t('closed')}</p>}
       {(plot.open || isAdmin) && isFreeType(plot.type) && <ClaimForm plot={plot} />}
       {plot.open && plot.type === 'kvartira' && !isAdmin && <p className="muted">{t('e_apartments_closed')}</p>}
@@ -140,7 +140,7 @@ function Heart({ id, count, isDone, isMine, onDone }: { readonly id: string; rea
   // Bitta tugma: ichida son; bosilgandan keyin yurak to'ldiriladi.
   return (
     <div className="row heart">
-      <button type="button" className={`btn small ${isDone ? 'gold' : 'soft'}`} disabled={isBusy || isDone || isMine} aria-pressed={isDone} aria-label={`${t(isDone ? 'hearted' : 'heartIt')}: ${count}`} onClick={press}><Icon name="heart" />{count}</button>
+      <button type="button" className={`btn small ${isDone ? 'gold' : 'soft'}`} disabled={isBusy || isDone || isMine} aria-pressed={isDone} aria-label={`${t(isDone ? 'hearted' : 'heartIt')}: ${fmt(count)}`} onClick={press}><Icon name="heart" />{fmt(count)}</button>
     </div>
   );
 }

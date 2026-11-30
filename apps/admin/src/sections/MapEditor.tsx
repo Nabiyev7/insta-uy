@@ -10,8 +10,8 @@ interface Solid { readonly x: number; readonly z: number; readonly hx: number; r
 interface View { readonly cx: number; readonly cz: number; readonly span: number }
 
 const MODELS: readonly (readonly [string, string])[] = [
-  ['tree_round', 'Yumaloq daraxt'], ['tree_wide', 'Keng daraxt'], ['tree_tall', 'Baland daraxt'], ['tree_chinor', 'Chinor'], ['tree_terak', 'Terak'], ['hedge', 'Buta qatori'], ['flower_ring', 'Doira gulzor'], ['tree_archa', 'Archa'], ['tree_anor', 'Anor'], ['bench', "O'rindiq"], ['street_lamp', 'Chiroq'], ['yard_flowers', 'Gulzor'], ['yard_sori', "So'ri"], ['yard_tok', 'Ishkom'], ['water_fountain', 'Favvora'],
-  ['special_statue', 'Haykal'], ['special_yurt', "O'tov"], ['choyxona', 'Choyxona'], ['bozor_stall', 'Bozor rastasi'], ['maktab', 'Maktab'], ['billboard', 'Bilbord'], ['car_van', 'Furgon'], ['car_sedan', 'Sedan'], ['crane', 'Kran'], ['foundation', 'Poydevor'], ['barrier', "To'siq"],
+  ['tree_round', 'Yumaloq daraxt'], ['tree_wide', 'Keng daraxt'], ['tree_tall', 'Baland daraxt'], ['tree_chinor', 'Chinor'], ['tree_terak', 'Terak'], ['hedge', 'Buta qatori'], ['flower_ring', 'Doira gulzor'], ['tree_archa', 'Archa'], ['tree_anor', 'Anor'], ['bench', "O‘rindiq"], ['street_lamp', 'Chiroq'], ['yard_flowers', 'Gulzor'], ['yard_sori', "So‘ri"], ['yard_tok', 'Ishkom'], ['water_fountain', 'Favvora'],
+  ['special_statue', 'Haykal'], ['special_yurt', "O‘tov"], ['choyxona', 'Choyxona'], ['bozor_stall', 'Bozor rastasi'], ['maktab', 'Maktab'], ['billboard', 'Bilbord'], ['car_van', 'Furgon'], ['car_sedan', 'Sedan'], ['crane', 'Kran'], ['foundation', 'Poydevor'], ['barrier', "To‘siq"],
 ];
 const SIZE = 900;
 const MIN_SPAN = 60;
@@ -137,14 +137,14 @@ function Editor({ plan, version, onSaved }: EditorProps): React.JSX.Element {
       <div className="row">
         <b>{version.name}</b><span className={`tag ${version.status}`}>{version.status}</span><span className="muted">{objs.length} obyekt</span>
         {isDraft && <Btn kind="main" disabled={isBusy} onClick={() => void run(() => rpc('admin_map_save', { p_version: version.id, p_objects: objs }), 'Saqlandi').then(onSaved)}>Saqlash</Btn>}
-        <a className="btn" href={`${SITE_URL}/?xarita=${version.id}`} target="_blank" rel="noopener noreferrer">3D da ko'rish</a>
+        <a className="btn" href={`${SITE_URL}/?xarita=${version.id}`} target="_blank" rel="noopener noreferrer">3D da ko‘rish</a>
         <Btn onClick={() => zoom(1 / 1.4)}>＋</Btn><Btn onClick={() => zoom(1.4)}>－</Btn>
-        {cur && isDraft && <><Btn onClick={() => patch({ r: cur.r + Math.PI / 8 })}>⟳</Btn><Btn onClick={() => patch({ s: Math.min(4, cur.s * 1.15) })}>Kattaroq</Btn><Btn onClick={() => patch({ s: Math.max(0.3, cur.s / 1.15) })}>Kichikroq</Btn><Btn kind="danger" onClick={remove}>O'chirish</Btn></>}
+        {cur && isDraft && <><Btn onClick={() => patch({ r: cur.r + Math.PI / 8 })}>⟳</Btn><Btn onClick={() => patch({ s: Math.min(4, cur.s * 1.15) })}>Kattaroq</Btn><Btn onClick={() => patch({ s: Math.max(0.3, cur.s / 1.15) })}>Kichikroq</Btn><Btn kind="danger" onClick={remove}>O‘chirish</Btn></>}
       </div>
-      <p className="muted">Bosish — qo'yish · obyektni sudrash — ko'chirish · Shift+sudrash yoki «Qo'l» — xaritani surish.</p>
+      <p className="muted">Bosish — qo‘yish · obyektni sudrash — ko‘chirish · Shift+sudrash yoki «Qo‘l» — xaritani surish.</p>
       <div className="map-wrap">
         <div className="palette">
-          <button type="button" className="btn" aria-pressed={model === null} onClick={() => setModel(null)}>✋ Qo'l</button>
+          <button type="button" className="btn" aria-pressed={model === null} onClick={() => setModel(null)}>✋ Qo‘l</button>
           {MODELS.map(([m, t]) => <button type="button" key={m} className="btn" aria-pressed={m === model} onClick={() => setModel(m)}>{t}</button>)}
         </div>
         <canvas ref={ref} width={SIZE} height={SIZE} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onWheel={(e) => zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15)} aria-label="Xarita" />

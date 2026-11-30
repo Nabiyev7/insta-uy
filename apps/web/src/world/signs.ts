@@ -60,7 +60,7 @@ export class Signs {
   }
 }
 
-const BOARD_TEXT: Readonly<Record<Lang, readonly [string, string]>> = { uz: ["Bo'sh joy —", 'oling!'], ru: ['Свободно —', 'забирайте!'] };
+const BOARD_TEXT: Readonly<Record<Lang, readonly [string, string]>> = { uz: ["Bo‘sh joy —", 'oling!'], ru: ['Свободно —', 'забирайте!'] };
 const BOARD = { w: 1.7, h: 0.72, y: 1.15, out: 0.075, max: 400, pxW: 512, pxH: 216 } as const;
 const boardTexture = (lang: Lang): CanvasTexture => {
   const c = document.createElement('canvas');

@@ -16,13 +16,13 @@ export function Disputes(): React.JSX.Element {
   const act = (id: number, action: string, ask: string): void => { if (confirm(ask)) void run(() => rpc('admin_dispute', { p_id: id, p_action: action }), 'Saqlandi').then(reload); };
   return (
     <Table rows={data} error={error} rowKey={(d) => String(d.id)} columns={[
-      { head: '№', cell: (d) => d.id }, { head: 'Nik', cell: (d) => <b>@{d.nick}</b> }, { head: 'Da‘vogar (Telegram)', cell: (d) => d.claimant }, { head: 'Hozirgi egasi', cell: (d) => d.owner ?? '—' },
+      { head: '№', cell: (d) => d.id }, { head: 'Nik', cell: (d) => <b>@{d.nick}</b> }, { head: 'Da’vogar (Telegram)', cell: (d) => d.claimant }, { head: 'Hozirgi egasi', cell: (d) => d.owner ?? '—' },
       { head: 'Holat', cell: (d) => <span className={`tag ${d.status}`}>{d.status}{d.owner_gave ? ' · berdi' : ''}</span> }, { head: 'Sana', cell: (d) => when(d.created_at) },
-      { head: 'Da‘vogar dalili', cell: (d) => (d.claim_proof ? <Proof id={d.id} side="claimant" /> : '—') }, { head: 'Egasi dalili', cell: (d) => (d.owner_proof ? <Proof id={d.id} side="owner" /> : '—') },
+      { head: 'Da’vogar dalili', cell: (d) => (d.claim_proof ? <Proof id={d.id} side="claimant" /> : '—') }, { head: 'Egasi dalili', cell: (d) => (d.owner_proof ? <Proof id={d.id} side="owner" /> : '—') },
       { head: '', cell: (d) => (
         <>
           {d.status === 'new' && <Btn disabled={isBusy} onClick={() => act(d.id, 'send', 'Hozirgi egasiga tekshirish xabari yuborilsinmi (7 kun)?')}>Tekshirishga yuborish</Btn>}
-          {(d.status === 'new' || d.status === 'sent') && <Btn kind="main" disabled={isBusy} onClick={() => act(d.id, 'grant', `@${d.nick} da‘vogarga o‘tsinmi? Eski egasining uyi va tangalari o‘zida qoladi.`)}>Da‘vogar haq</Btn>}
+          {(d.status === 'new' || d.status === 'sent') && <Btn kind="main" disabled={isBusy} onClick={() => act(d.id, 'grant', `@${d.nick} da’vogarga o‘tsinmi? Eski egasining uyi va tangalari o‘zida qoladi.`)}>Da’vogar haq</Btn>}
           {(d.status === 'new' || d.status === 'sent') && <Btn kind="danger" disabled={isBusy} onClick={() => act(d.id, 'reject', 'Ariza rad etilsinmi (egasi haq)?')}>Rad etish</Btn>}
         </>
       ) },

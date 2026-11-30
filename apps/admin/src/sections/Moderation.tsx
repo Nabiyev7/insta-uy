@@ -14,12 +14,12 @@ export function Moderation(): React.JSX.Element {
   if (error) return <p className="error">{error}</p>;
   return (
     <>
-      {data?.streets && <><h3>Ko'cha nomlari</h3><Table rows={data.streets} rowKey={(r) => r.id} columns={[
-        { head: "Ko'cha", cell: (r) => r.old ?? `${r.id}-ko'cha` }, { head: 'Yangi nom', cell: (r) => <b>{r.name}</b> }, { head: 'Turi', cell: (r) => KINDS[r.kind] ?? r.kind }, { head: 'Kim', cell: (r) => r.by },
+      {data?.streets && <><h3>Ko‘cha nomlari</h3><Table rows={data.streets} rowKey={(r) => r.id} columns={[
+        { head: "Ko‘cha", cell: (r) => r.old ?? `${r.id}-ko‘cha` }, { head: 'Yangi nom', cell: (r) => <b>{r.name}</b> }, { head: 'Turi', cell: (r) => KINDS[r.kind] ?? r.kind }, { head: 'Kim', cell: (r) => r.by },
         { head: '', cell: (r) => <><Btn kind="main" disabled={isBusy} onClick={() => act('admin_street', { p_id: r.id, p_approve: true })}>Tasdiqlash</Btn><Btn kind="danger" disabled={isBusy} onClick={() => act('admin_street', { p_id: r.id, p_approve: false })}>Rad</Btn></> },
       ]} /></>}
       {data?.ads && <><h3>Reklama</h3>
-        {data.ads.length === 0 && <p className="muted">Bo'sh</p>}
+        {data.ads.length === 0 && <p className="muted">Bo‘sh</p>}
         <div className="cards">{data.ads.map((a) => (
           <div className="card" key={a.id}>
             <b>{a.id} — {a.title}</b>

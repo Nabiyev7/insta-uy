@@ -5,7 +5,7 @@ import { Btn, Table, useAction, useLoad, when } from '../ui.tsx';
 interface HouseRow {
   readonly id: string; readonly type: string; readonly address: string; readonly status: string; readonly instagram: string | null; readonly bio: string | null; readonly claimed_at: string | null; readonly login: string | null;
 }
-const STATUSES = [['owned', 'Egali'], ['reserved', 'Band'], ['free', "Bo'sh"], ['', 'Hammasi']] as const;
+const STATUSES = [['owned', 'Egali'], ['reserved', 'Band'], ['free', "Bo‘sh"], ['', 'Hammasi']] as const;
 const PAGE = 50;
 
 export function Houses(): React.JSX.Element {
@@ -30,7 +30,7 @@ export function Houses(): React.JSX.Element {
   const actions = (r: HouseRow): React.JSX.Element => (
     <>
       {r.status !== 'owned' && <Btn kind="main" disabled={isBusy} onClick={() => give(r.id)}>Uy berish</Btn>}
-      {r.status === 'owned' && <><Btn disabled={isBusy} onClick={() => act(r.id, 'clear_bio')}>Yozuvni o'chirish</Btn><Btn kind="danger" disabled={isBusy} onClick={() => { if (confirm(`${r.id} bo'shatilsinmi?`)) act(r.id, 'release'); }}>Bo'shatish</Btn></>}
+      {r.status === 'owned' && <><Btn disabled={isBusy} onClick={() => act(r.id, 'clear_bio')}>Yozuvni o‘chirish</Btn><Btn kind="danger" disabled={isBusy} onClick={() => { if (confirm(`${r.id} bo‘shatilsinmi?`)) act(r.id, 'release'); }}>Bo‘shatish</Btn></>}
       <Btn disabled={isBusy} onClick={() => assign(r.id)}>Egasi…</Btn>
       {r.status === 'owned' && <Btn disabled={isBusy} onClick={() => { const n = Number(prompt('Level (1–5):')); if (n >= 1 && n <= 5) act(r.id, 'tier', { tier: n }); }}>Level…</Btn>}
     </>

@@ -150,10 +150,10 @@ h1 { font-weight: 800; font-size: 54px; line-height: 1.14; letter-spacing: 1px; 
 `;
 const CHATS = {
   start: `<div class="msg me">/start</div>
-    <div class="msg bot">Xush kelibsiz! CityLand UZ — Instagram obunachilari shahri.<br><br>Instagram nikingizni Instagram'dagidek to'liq va aniq yozing.</div>`,
+    <div class="msg bot">Xush kelibsiz! CityLand UZ — Instagram obunachilari shahri.<br><br>Instagram nikingizni Instagram’dagidek to‘liq va aniq yozing.</div>`,
   nik: `<div class="msg me">sening_niking</div>
-    <div class="msg bot">Shu to'g'rimi? instagram.com/sening_niking</div>
-    <div class="buttons"><span>Ha, to'g'ri</span><span>Qayta yozish</span></div>
+    <div class="msg bot">Shu to‘g‘rimi? instagram.com/sening_niking</div>
+    <div class="buttons"><span>Ha, to‘g‘ri</span><span>Qayta yozish</span></div>
     <div class="msg bot">Tayyor! Akkaunt ochildi. Pastdagi «Shahar» tugmasini bosing.</div>`,
 };
 const phoneSlide = (s, frame) => `<style>${PHONE_CSS}</style><div class="ph" style="background-image:url('${frame}')"></div>`
@@ -165,7 +165,7 @@ export const CTA_DEFAULT = {
   kadr: 'tepa-oltin', shift: '330', pin: '720,800,Bosh maydon',
   belgilar: '300,900,70,Uchastkalar; 960,690,40,Yangi mahalla,dim',
   yollar: 'M720 800 C 600 790, 450 840, 300 900; M720 800 C 820 760, 900 720, 960 690; M720 800 C 740 920, 760 1100, 800 1400',
-  sarlavha: 'Uyingiz / sizni kutmoqda', matn: "Bio'dagi havola → **@Citylanduz_bot** / Ro'yxatdan o'tish — 10 soniya.",
+  sarlavha: 'Uyingiz / sizni kutmoqda', matn: "Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya.",
 };
 const ctaSlide = (s, frame) => mapSlide({ ...CTA_DEFAULT, ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== '')) }, frame);
 
@@ -174,7 +174,7 @@ export const STYLES = ['xarita', 'open', 'telefon', 'chaqiriq'];
 /** Bitta slayd HTML. `s` — matnlar.md qatori (raqamlar allaqachon sozlamadan to'ldirilgan), `frame` — kadr (file:// URL). */
 export const slideHtml = (s, { frame }) => {
   const body = { xarita: mapSlide, open: openSlide, telefon: phoneSlide, chaqiriq: ctaSlide }[s.tur];
-  if (!body) throw new Error(`Noma'lum slayd turi: ${s.tur}`);
+  if (!body) throw new Error(`Noma’lum slayd turi: ${s.tur}`);
   return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}</style></head><body>${body(s, frame)}</body></html>`;
 };
 

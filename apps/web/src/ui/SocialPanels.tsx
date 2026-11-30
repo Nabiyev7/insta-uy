@@ -2,7 +2,7 @@ import { openCoinShop } from './ShopPanel.tsx';
 import { useState } from 'react';
 import { BUZZ, buzz, goToPlot } from '../app/actions.ts';
 import { post, rpc } from '../app/api.ts';
-import { money, useT, type Key } from '../app/i18n.ts';
+import { fmt, useT, type Key } from '../app/i18n.ts';
 import { player } from '../app/runtime.ts';
 import { getApp, openAuth, refreshBoot, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
 import { Icon } from './icons.tsx';
@@ -55,7 +55,7 @@ function Salute({ rules }: { readonly rules: CoinRules }): React.JSX.Element {
       <p className="muted">{t('saluteHint')}</p>
       <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={80} placeholder={t('saluteText')} aria-label={t('saluteText')} />
       <div className="row">
-        {rules.daily > 0 && <button type="button" className="btn" disabled={isBusy || text.trim() === ''} onClick={byCoins}><Icon name="coin" />{money(premium.coins)}</button>}
+        {rules.daily > 0 && <button type="button" className="btn" disabled={isBusy || text.trim() === ''} onClick={byCoins}><Icon name="coin" />{fmt(premium.coins)}</button>}
         <BotBuy code="salute" />
       </div>
     </Section>
@@ -95,15 +95,15 @@ export function CoinsPanel(): React.JSX.Element {
   };
   return (
     <Sheet title={t('coins')}>
-      <p className="big-coins"><Icon name="coin" />{money(profile.coins)}</p>
+      <p className="big-coins"><Icon name="coin" />{fmt(profile.coins)}</p>
       <button type="button" className="btn gold" disabled={isBusy || profile.daily_done} onClick={daily}><Icon name="gift" />{profile.daily_done ? t('dailyDone') : `${t('daily')} · ${profile.daily_next}-${t('dayRow')}`}</button>
       <ChannelBonus gain={rules.channel} />
       {hasTreasure &&       <Section title={t('treasure')}>
         <button type="button" className="btn" disabled={isBusy || !isWalking || isTreasureDone} onClick={dig}><Icon name="dig" />{t('treasureCheck')}</button>
-        <p className="muted">{t('treasureLeft')}: {profile.treasures_today} / {rules.treasurePerDay}{isWalking ? '' : ` · ${t('walkFirst')}`}</p>
+        <p className="muted">{t('treasureLeft')}: {fmt(profile.treasures_today)} / {fmt(rules.treasurePerDay)}{isWalking ? '' : ` · ${t('walkFirst')}`}</p>
       </Section>}
       <Section title={t('earn')}>
-        <ul className="list earn">{earn.map(([key, n]) => { const done = doneOf(key); return <li key={key} className={done ? 'done' : ''}><span className="grow">{done && <Icon name="check" />}{t(key)}</span>{done ? <span className="tag">{t(done)}</span> : <span className="tag gold">+{money(n)}</span>}</li>; })}</ul>
+        <ul className="list earn">{earn.map(([key, n]) => { const done = doneOf(key); return <li key={key} className={done ? 'done' : ''}><span className="grow">{done && <Icon name="check" />}{t(key)}</span>{done ? <span className="tag">{t(done)}</span> : <span className="tag gold">+{fmt(n)}</span>}</li>; })}</ul>
       </Section>
       <button type="button" className="btn block buy-coins" onClick={() => openCoinShop()}><Icon name="coin" />{t('buyCoins')}</button>
       <Salute rules={rules} />
@@ -121,7 +121,7 @@ function ElectionCard({ e, onChange }: { readonly e: Election; readonly onChange
     <details className="section">
       <summary><b>{t(e.kind)}</b>{e.district ? ` — ${name(e.district)}` : ''} · {new Date(e.ends).toLocaleDateString('ru-RU')} {t('until')}</summary>
       <ul className="list">{listOf<Election['candidates'][number]>(e.candidates).map((c) => (
-        <li key={c.id}><span className="grow"><b>{c.nick}</b><br /><span className="muted">{c.slogan}</span></span><span className="muted">{c.votes} {t('votes')}</span>
+        <li key={c.id}><span className="grow"><b>{c.nick}</b><br /><span className="muted">{c.slogan}</span></span><span className="muted">{fmt(c.votes)} {t('votes')}</span>
           {e.mine === c.id ? <span className="tag">{t('voted')}</span> : <button type="button" className="btn small soft" disabled={isBusy} onClick={() => run(async () => { await rpc('my_vote', { p_election: e.id, p_candidate: c.id }); onChange(); }, t('saved'))}>{t('vote')}</button>}
         </li>))}</ul>
       <form className="row" onSubmit={(ev) => { ev.preventDefault(); void run(async () => { await rpc('my_run', { p_election: e.id, p_slogan: slogan }); onChange(); }, t('saved')); }}>
@@ -149,18 +149,18 @@ export function CityPanel(): React.JSX.Element {
         {boot?.projects.length === 0 && <p className="muted">{t('listEmpty')}</p>}
         {listOf<NonNullable<typeof boot>['projects'][number]>(boot?.projects).map((p) => (
           <div key={p.id} className="field">
-            <div className="row between"><b>{lang === 'uz' ? p.uz : p.ru}</b><span className="muted">{p.raised} / {p.goal}</span></div>
+            <div className="row between"><b>{lang === 'uz' ? p.uz : p.ru}</b><span className="muted">{fmt(p.raised)} / {fmt(p.goal)}</span></div>
             <div className="bar"><i style={{ width: `${Math.min(100, (p.raised / p.goal) * 100)}%` }} /></div>
-            {(tops?.[p.id]?.length ?? 0) > 0 && <p className="muted">{t('projTop')}: {tops?.[p.id]?.map((x) => `${x.nick} (${x.total})`).join(', ')}</p>}
-            {p.status === 'done' ? <span className="tag free">{t('projDone')}</span> : <div className="row">{[10, 50, 200].map((n) => <button type="button" key={n} className="btn small soft" disabled={isBusy} onClick={() => (isGuest ? openAuth() : void run(async () => { await rpc('my_contribute', { p_project: p.id, p_amount: n }); await Promise.all([refreshBoot(), refreshProfile()]); }, t('saved')))}><Icon name="coin" />+{n}</button>)}</div>}
+            {(tops?.[p.id]?.length ?? 0) > 0 && <p className="muted">{t('projTop')}: {tops?.[p.id]?.map((x) => `${x.nick} (${fmt(x.total)})`).join(', ')}</p>}
+            {p.status === 'done' ? <span className="tag free">{t('projDone')}</span> : <div className="row">{[10, 50, 200].map((n) => <button type="button" key={n} className="btn small soft" disabled={isBusy} onClick={() => (isGuest ? openAuth() : void run(async () => { await rpc('my_contribute', { p_project: p.id, p_amount: n }); await Promise.all([refreshBoot(), refreshProfile()]); }, t('saved')))}><Icon name="coin" />+{fmt(n)}</button>)}</div>}
           </div>
         ))}
-        {boot?.hero && <p className="with-icon"><Icon name="rank" />{boot.hero.nick} — {boot.hero.total}</p>}
+        {boot?.hero && <p className="with-icon"><Icon name="rank" />{boot.hero.nick} — {fmt(boot.hero.total)}</p>}
       </Section>
-      <Section title={t('elections')}>
-        <LoadState of={loaded} isEmpty={data?.length === 0} empty={t('noElections')} />
+      {/* Saylov bo'lmasa — bo'lim umuman ko'rinmaydi (25-qadam). */}
+      {(data?.length ?? 0) > 0 && <Section title={t('elections')}>
         {data?.map((e) => <ElectionCard key={e.id} e={e} onChange={reload} />)}
-      </Section>
+      </Section>}
     </Sheet>
   );
 }
@@ -175,10 +175,10 @@ export function GazettePanel(): React.JSX.Element {
       <LoadState of={loaded} isEmpty={data?.length === 0} />
       {data?.map(({ week, content: c }) => (
         <Section key={week} title={new Date(week).toLocaleDateString('ru-RU')}>
-          <p><b>{t('gNew')}:</b> {c.new_count} — {listOf<string>(c.new).map((n) => `@${n}`).join(', ')}</p>
+          <p><b>{t('gNew')}:</b> {fmt(c.new_count)} — {listOf<string>(c.new).map((nick) => `@${nick}`).join(', ')}</p>
           {c.top && <p><b>{t('gTop')}:</b> <button type="button" className="link" onClick={() => c.top && goToPlot(c.top.plot)}>@{c.top.instagram}</button></p>}
           {c.streets.length > 0 && <p><b>{t('gStreets')}:</b> {c.streets.join(', ')}</p>}
-          <p className="muted">{t('gTotal')}: {c.total}</p>
+          <p className="muted">{t('gTotal')}: {fmt(c.total)}</p>
         </Section>
       ))}
     </Sheet>

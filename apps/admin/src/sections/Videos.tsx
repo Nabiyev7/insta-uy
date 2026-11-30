@@ -27,7 +27,7 @@ function StyleForm({ initial, plots, canEditPlots, isBusy, button, onSubmit }: S
       {canEditPlots && <><textarea value={ids} onChange={(e) => setIds(e.target.value)} placeholder="P0001, P0002 … (30 tagacha)" aria-label="Uylar" /><span className="muted">{list.length} ta uy</span></>}
       <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Sarlavha" aria-label="Sarlavha" maxLength={40} />
       <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Pastdagi matn" aria-label="Matn" maxLength={60} />
-      <textarea value={voice} onChange={(e) => setVoice(e.target.value)} placeholder="«Bekzod» ovozi matni (bo'sh = ovozsiz)" aria-label="Ovoz matni" maxLength={600} />
+      <textarea value={voice} onChange={(e) => setVoice(e.target.value)} placeholder="«Bekzod» ovozi matni (bo‘sh = ovozsiz)" aria-label="Ovoz matni" maxLength={600} />
       <div className="row" style={{ margin: 0 }}>
         <input className="input" style={{ width: 100 }} value={seconds} onChange={(e) => setSeconds(e.target.value)} placeholder="Soniya" aria-label="Davomiylik" type="number" min={3} max={180} />
         <select value={time} onChange={(e) => setTime(e.target.value)} aria-label="Kun vaqti">{TIMES.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
@@ -48,9 +48,9 @@ function JobCard({ job: j, isBusy, onAct }: JobCardProps): React.JSX.Element {
       {j.file && <video src={j.file.startsWith('https://') ? j.file : FILES + j.file} controls preload="metadata" />}
       {j.error && <p className="error">{j.error}</p>}
       <div>
-        {j.status === 'ready' && <Btn kind="main" disabled={isBusy} onClick={() => onAct(j.id, 'send')}>Telegram'ga yuborish</Btn>}
+        {j.status === 'ready' && <Btn kind="main" disabled={isBusy} onClick={() => onAct(j.id, 'send')}>Telegram’ga yuborish</Btn>}
         {j.status !== 'rendering' && <Btn disabled={isBusy} onClick={() => setEditing(!isEditing)}>Tahrirlash</Btn>}
-        <Btn kind="danger" disabled={isBusy} onClick={() => { if (confirm("O'chirilsinmi?")) onAct(j.id, 'delete'); }}>O'chirish</Btn>
+        <Btn kind="danger" disabled={isBusy} onClick={() => { if (confirm("O‘chirilsinmi?")) onAct(j.id, 'delete'); }}>O‘chirish</Btn>
       </div>
       {isEditing && <StyleForm initial={j.style} plots={j.plots.join(', ')} canEditPlots={false} isBusy={isBusy} button="Qayta yasash" onSubmit={(_plots, style) => { setEditing(false); onAct(j.id, 'rerender', style); }} />}
     </div>
@@ -65,7 +65,7 @@ export function Videos(): React.JSX.Element {
   const create = (plots: string[], style: Style): void => { void run(() => rpc('admin_video_create', { p_kind: 'houses', p_plots: plots, p_style: style })).then(reload); };
   return (
     <>
-      <p className="muted">Render o'z kompyuteringizda: <code>npm run video</code> navbatni kuzatib turadi.</p>
+      <p className="muted">Render o‘z kompyuteringizda: <code>npm run video</code> navbatni kuzatib turadi.</p>
       <div className="row"><Btn onClick={reload}>Yangilash</Btn></div>
       {error && <p className="error">{error}</p>}
       <div className="cards">

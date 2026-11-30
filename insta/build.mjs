@@ -97,7 +97,7 @@ const shootFrames = async (browser, ids) => {
   const base = await page.evaluate((id) => window.__named.get(id), c.house.id);
   for (const id of ids) {
     const k = KADRLAR[id];
-    if (!k) throw new Error(`Noma'lum kadr: ${id}`);
+    if (!k) throw new Error(`Noma’lum kadr: ${id}`);
     const prep = k.prep ? { ...base, ...k.prep, decor: k.prep.decor === 'full' ? FULL_DECOR : k.prep.decor ?? base.decor } : base;
     await page.evaluate(([hid, h, mode]) => {
       const m = new Map([...window.__named].map(([id, x]) => [id, mode === 'all' ? x : { ...x, nick: null }]));

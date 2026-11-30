@@ -68,7 +68,7 @@ describe('katalog', () => {
 
 describe('shahar yordamchilari', () => {
   test('manzil', () => {
-    expect(plotAddress({ streetId: 1, number: 7, unit: 0 }, null, 'uz')).toBe("1-ko'cha, 7-uy");
+    expect(plotAddress({ streetId: 1, number: 7, unit: 0 }, null, 'uz')).toBe('1-ko‘cha, 7-uy');
     expect(plotAddress({ streetId: 1, number: 7, unit: 3 }, 'Navoiy', 'ru')).toBe('Navoiy, дом 7, кв. 3');
   });
   test('vaqt, fasl, bayram', () => {

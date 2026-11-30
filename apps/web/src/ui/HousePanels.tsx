@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { MAX_TIER, TIERS, TIER_COINS, parseBio, type TierId } from '../../../../packages/shared/src/index.ts';
 import { startConstruction } from '../app/actions.ts';
 import { rpc, type MyPlot } from '../app/api.ts';
-import { money, useT } from '../app/i18n.ts';
+import { fmt, useT } from '../app/i18n.ts';
 import { openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
 import { GiftDecor, YardEditor } from './YardEditor.tsx';
 import { BotBuy } from './BotBuy.tsx';
@@ -71,9 +71,9 @@ export function UpgradeButton({ plot }: PlotProps): React.JSX.Element | null {
   const name = TIERS.find((x) => x.id === next)?.[lang] ?? '';
   const price = coins.tier?.[next] ?? TIER_COINS[next] ?? 0;
   const canCoins = plot.tier < Math.min(MAX_TIER, coins.maxTier ?? MAX_TIER) && setting('coins_enabled', true);
-  const label = <>{t('raise')}<Icon name="next" />{next}-{t('levelWord')}<span className="price"><Icon name="coin" />{money(price)}</span></>;
+  const label = <>{t('raise')}<Icon name="next" /><span className="lvl">{next}-{t('levelWord')}</span><span className="price"><Icon name="coin" />{fmt(price)}</span></>;
   const raise = async (): Promise<void> => {
-    if (!(await askConfirm(`${next}. ${name} — ${money(price)} ${t('coinsWord')}`))) return;
+    if (!(await askConfirm(`${next}. ${name} — ${fmt(price)} ${t('coinsWord')}`))) return;
     await run(async () => {
       await rpc('my_tier_coins', { p_plot: plot.plot });
       await refreshMine();
@@ -86,9 +86,9 @@ export function UpgradeButton({ plot }: PlotProps): React.JSX.Element | null {
       {canCoins && balance >= price && <button type="button" className="btn gold block big upgrade" disabled={isBusy} onClick={() => void raise()}>{label}</button>}
       {canCoins && balance < price && <div className="upgrade-need">
         <button type="button" className="btn block big upgrade" disabled>{label}</button>
-        <div className="row between"><span className="muted">{t('needMore').replace('{n}', money(price - balance))}</span><button type="button" className="btn small gold" onClick={() => openPanel({ kind: 'coins' })}><Icon name="coin" />{t('addCoins')}</button></div>
+        <div className="row between"><span className="muted">{t('needMore').replace('{n}', fmt(price - balance))}</span><button type="button" className="btn small gold" onClick={() => openPanel({ kind: 'coins' })}><Icon name="coin" />{t('addCoins')}</button></div>
       </div>}
-      {prices && <BotBuy code={`t_${plot.plot}_${next}`} label={`${next}. ${name} · ${money(prices.tierUp[next] ?? 0)} ${t('som')}`} />}
+      {prices && <BotBuy code={`t_${plot.plot}_${next}`} label={`${next}. ${name} · ${fmt(prices.tierUp[next] ?? 0)} ${t('som')}`} />}
     </>
   );
 }

@@ -33,7 +33,7 @@ describe('matnlar.md', () => {
       const lines = p.izoh.split('\n').filter(Boolean);
       expect(lines.length, p.id).toBeGreaterThanOrEqual(2);
       expect(lines.length, p.id).toBeLessThanOrEqual(4);
-      expect(lines.at(-1), p.id).toBe("Bio'dagi havola orqali bepul uyingni ol.");
+      expect(lines.at(-1), p.id).toBe('Bio’dagi havola orqali bepul uyingni ol.');
       const tags = p.xeshteglar.split(/\s+/).filter((t) => t.startsWith('#'));
       expect(tags.length, p.id).toBeGreaterThanOrEqual(5);
       expect(tags.length, p.id).toBeLessThanOrEqual(8);
@@ -82,7 +82,7 @@ describe('matnlar.md', () => {
   });
   test('uzun so‘zda harflar oralig‘i kamayadi (1080 px ga sig‘sin)', () => {
     expect(wordSpacing('Bepul')).toBe(38);
-    expect(wordSpacing("Qo'shni")).toBeLessThan(38);
+    expect(wordSpacing('Qo‘shni')).toBeLessThan(38);
     expect(wordSpacing('Juda-uzun-soz')).toBeGreaterThanOrEqual(4);
   });
 });

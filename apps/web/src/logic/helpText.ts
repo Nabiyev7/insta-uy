@@ -1,8 +1,8 @@
 /** Yordam matnidagi narxlar sozlamadan (23-qadam: qo'lda yozilgan "300 / 1 000 / …" eskirgan edi). */
 import type { Lang } from '../../../../packages/shared/src/index.ts';
+import { fmt } from './fmt.ts';
 
 type Doc = Readonly<Record<Lang, readonly (readonly [string, readonly string[]])[]>>;
-const fmt = (n: number): string => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /** "2-level — 150, 3 — 450, 4 — 1 000, 5 — 1 500" / "2-й — 150, 3-й — 450, …". */
 export const tierPricesText = (tier: Readonly<Record<string, number>>, lang: Lang): string => {

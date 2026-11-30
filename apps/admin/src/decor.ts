@@ -8,7 +8,7 @@ export interface DecorRow {
   readonly discount: { readonly id: number; readonly pct: number; readonly starts: string; readonly ends: string; readonly live: boolean } | null;
 }
 export const SLOT_NAMES: Readonly<Record<DecorSlot, string>> = {
-  fence: 'Panjara', gate: 'Darvoza', path: "Yo'lak", tree: 'Daraxt', yard: 'Hovli', water: 'Suv', car: 'Mashina', light: 'Chiroq', pet: 'Hayvon', special: 'Maxsus', sign: 'Lavha', roof: 'Tom',
+  fence: 'Panjara', gate: 'Darvoza', path: "Yo‘lak", tree: 'Daraxt', yard: 'Hovli', water: 'Suv', car: 'Mashina', light: 'Chiroq', pet: 'Hayvon', special: 'Maxsus', sign: 'Lavha', roof: 'Tom',
 };
 
 /** Level taklifi (server ham shu qoidada hisoblaydi): narx bo'yicha va nuqtalari ochiladigan leveldan past emas. */

@@ -6,7 +6,7 @@ export type Doc = Readonly<Record<Lang, readonly (readonly [string, readonly str
 /** Yordam (23-qadam: 6–8 savol, har javob 1–2 jumla). `{tiers}`, `{referral}` — sozlamadan (HelpPanel to'ldiradi), qo'lda yozilmaydi. */
 export const FAQ: Doc = {
   uz: [
-    ['Uyni qanday olaman?', ["Bio'dagi havola → Telegram bot → Instagram nikingiz → «Shu yerda uy qurish». 1 kishiga 1 ta bepul uy."]],
+    ['Uyni qanday olaman?', ["Bio’dagi havola → Telegram bot → Instagram nikingiz → «Shu yerda uy qurish». 1 kishiga 1 ta bepul uy."]],
     ['Uyni qanday kuchaytiraman?', ['Tanga bilan: {tiers}. Bezaklar uy levelga qarab ochiladi.']],
     ['Pullik narsalar', ['Pulga olingan bezak va premium uylarda level cheklovi yo‘q. Bir nechta uy olish mumkin.']],
     ['Uyim joyi o‘zgaradimi?', ['Yo‘q — joy, ko‘cha va raqam doimiy.']],
