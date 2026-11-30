@@ -1,3 +1,4 @@
+import { SCENERY } from '../../../../packages/shared/src/sceneryData.ts';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera } from 'three';
@@ -103,10 +104,10 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const caches = useRef({ full: new Map<string, readonly Item[]>(), simple: new Map<string, Item>() });
 
   const open = useMemo(() => new Set(boot?.districts.filter((d) => d.open).map((d) => d.id) ?? [1]), [boot]);
-  /** Dinamik (bazadan) narsalar: yopiq tumanlar, loyihalar, admin xaritasi, kengaytirish, bayram. */
+  /** Dinamik narsalar: yopiq tumanlar, loyihalar, Blender manzarasi (scenery.json), kengaytirish, bayram. */
   const extras = useMemo(() => {
     const closed = plan.districts.filter((d) => !open.has(d.id)).flatMap((d) => closedDistrictItems(plan, d.id));
-    const custom = (boot?.objects ?? []).map((o): Item => ({ model: o.m, x: Number(o.x), y: 0, z: Number(o.z), yaw: Number(o.r), sx: Number(o.s), sy: Number(o.s), sz: Number(o.s), wall: '#ffffff', roof: '#ffffff', glow: 0, seed: 0.5 }));
+    const custom = SCENERY.map((o): Item => ({ model: o.m, x: Number(o.x), y: 0, z: Number(o.z), yaw: Number(o.r), sx: Number(o.s), sy: Number(o.s), sz: Number(o.s), wall: '#ffffff', roof: '#ffffff', glow: 0, seed: 0.5 }));
     const expanded = plan.expansions.filter((e) => houses.get(e.plotId)?.expanded).flatMap(expansionItems);
     return new SpatialIndex([...closed, ...custom, ...expanded, ...projectItems(boot?.projects ?? []), ...holidayItems(holidayOf(Date.now()))]);
   }, [plan, open, boot, houses]);

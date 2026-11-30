@@ -102,7 +102,6 @@ export interface Boot {
   readonly districts: readonly { readonly id: number; readonly open: boolean; readonly name_uz: string; readonly name_ru: string; readonly taken: number }[];
   readonly streets: Readonly<Record<string, string>>;
   readonly commerce: readonly { readonly id: string; readonly title: string; readonly image: string | null; readonly link: string | null }[];
-  readonly objects: readonly { readonly id: number; readonly m: string; readonly x: number; readonly z: number; readonly r: number; readonly s: number }[];
   readonly projects: readonly { readonly id: number; readonly kind: 'bog' | 'stadion' | 'koprik'; readonly uz: string; readonly ru: string; readonly goal: number; readonly raised: number; readonly status: string }[];
   readonly hero: { readonly nick: string; readonly total: number } | null;
   /** Bugun va jami olingan uylar. */

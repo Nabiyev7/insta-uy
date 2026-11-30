@@ -112,6 +112,16 @@ Bo'laklar bo'lsa avval birlashtiring: `cat cityland-<sana>.json.gz.part* > cityl
 
 Diqqat: kirish akkauntlari (`auth.users`) bu zaxirada yo'q — ular Supabase'ning o'z zaxirasidan (pullik tarif) tiklanadi; aks holda profillar tiklanadi, lekin odamlar botda `/start` bilan qayta kiradi. Avval sinov bazasida sinab ko'ring.
 
+## Shahar manzarasi (Blender, 26-qadam)
+
+Admin paneldagi "Xarita" muharriri olib tashlandi. Daraxt, haykal, choyxona kabi manzara endi Blender'da joylashtiriladi:
+
+1. `blender/shahar.blend` (yoki boshqa sahna) ichida `scenery` nomli kolleksiya yarating.
+2. Unga obyektlarni qo'ying: **obyekt nomi = model id** (`tree_chinor`, `bench`, `special_statue`…; ro'yxat — `packages/shared/src/scenery.ts` → `SCENERY_MODELS`). Joy, Z atrofidagi burilish va o'lcham (0.3–4) olinadi.
+3. Eksport: `blender blender/shahar.blend -b -P blender/scripts/scenery_export.py` → `packages/shared/data/scenery.json`.
+4. Eksport o'zi tekshiradi (`node packages/shared/scripts/check-scenery.ts`): obyekt uchastka, yo'l yoki markaziy bino ustiga tushsa yoki model noma'lum bo'lsa — fayl o'zgarmaydi, xato chiqadi.
+5. `npm test` (`packages/shared/test/scenery.test.ts`) → commit → sayt yangi manzarani chizadi.
+
 ## Instagram postlari
 `npm run insta` — 9 ta ochilish posti (1080 × 1350) lokal demo shahardan, saytning Foto rejimi grafikasi bilan. Batafsil: [docs/insta/README.md](docs/insta/README.md).
 

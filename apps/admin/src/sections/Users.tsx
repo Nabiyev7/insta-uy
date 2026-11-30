@@ -6,7 +6,7 @@ import { Btn, Table, useAction, useLoad, when } from '../ui.tsx';
 interface UserRow {
   readonly id: string; readonly login: string; readonly instagram: string | null; readonly role: string; readonly perms: readonly string[]; readonly badges: readonly string[]; readonly coins: number; readonly banned: boolean; readonly hide_rank?: boolean; readonly last_seen: string; readonly plots: number;
 }
-const PERMS = 'plots, reports, streets, ads, orders, users, map, video, settings';
+const PERMS = 'plots, reports, streets, ads, orders, users, video, settings';
 
 const SHOW_ROLES = false;
 export function Users(): React.JSX.Element {

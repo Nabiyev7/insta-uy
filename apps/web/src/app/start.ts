@@ -75,15 +75,6 @@ const applyLink = (): void => {
   rememberSource(params.get('from'));
 };
 
-/** Qoralama xarita: admin uni 3D da ko'radi (?xarita=ID). */
-const applyDraftMap = async (): Promise<void> => {
-  const draft = Number(params.get('xarita'));
-  const boot = getApp().boot;
-  if (!Number.isInteger(draft) || draft <= 0 || !boot) return;
-  const objects = await rpc<NonNullable<typeof boot>['objects']>('admin_map_objects', { p_version: draft });
-  setApp({ boot: { ...boot, objects } });
-};
-
 export const start = async (): Promise<void> => {
   document.documentElement.lang = getApp().lang;
   setApp({ stage: 'loading', progress: 0, error: '' });
@@ -154,7 +145,7 @@ const runBackground = async (): Promise<void> => {
     // Supabase qulfi ichida so'rov yubormaslik uchun navbatga qo'yiladi.
     setTimeout(() => {
       // Kirgan odamga uylar bir marta bazadan to'g'ridan-to'g'ri (o'z uyi darhol ko'rinsin); mehmon — snapshotdan.
-      void (s ? refreshProfile().then(sendSource).then(() => refreshHouses('live')) : Promise.resolve(setApp({ profile: null, authState: miniSignIn ? 'unknown' : 'guest' }))).then(() => applyDraftMap().catch(() => undefined));
+      void (s ? refreshProfile().then(sendSource).then(() => refreshHouses('live')) : Promise.resolve(setApp({ profile: null, authState: miniSignIn ? 'unknown' : 'guest' })));
       void connectMultiplayer().catch(() => undefined);
     }, 0);
   });
@@ -163,7 +154,7 @@ const runBackground = async (): Promise<void> => {
       refreshLoop();
       if (document.hidden) return;
       ticks += 1;
-      void Promise.allSettled([refreshCity(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot().then(applyDraftMap)] : [])]);
+      void Promise.allSettled([refreshCity(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot()] : [])]);
     }, jittered(REFRESH_MS, REFRESH_JITTER_MS));
   };
   refreshLoop();

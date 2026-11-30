@@ -407,19 +407,13 @@ describe('admin', () => {
     expect(await as(a, 'admin_settings')).toMatchObject({ discount_pct: 0 });
   });
 
-  test('xarita muharriri: band joyga qo‘yilmaydi, nashr va orqaga qaytish', async () => {
+  test('26-qadam: xarita muharriri yo‘q (admin_map* o‘chirilgan), jadvallar zaxira sifatida qoladi, api_boot.objects doim bo‘sh', async () => {
     const a = await admin();
-    const v1 = await as(a, 'admin_map_create', { p_name: 'v1' });
-    const p = (await sql("select x, z from plots where id = 'P0001'"))[0]!;
-    await expect(as(a, 'admin_map_save', { p_version: v1, p_objects: [{ m: 'bench', x: Number(p.x), z: Number(p.z), r: 0, s: 1 }] })).rejects.toThrow('spot_not_free');
-    await as(a, 'admin_map_save', { p_version: v1, p_objects: [{ m: 'bench', x: 30, z: 30, r: 0, s: 1 }] });
-    await as(a, 'admin_map_publish', { p_version: v1 });
-    await expect(as(a, 'admin_map_save', { p_version: v1, p_objects: [] })).rejects.toThrow('not_draft');
-    const v2 = await as(a, 'admin_map_create', { p_name: 'v2', p_from: v1 });
-    await as(a, 'admin_map_publish', { p_version: v2 });
-    await as(a, 'admin_map_publish', { p_version: v1 });
-    expect(((await anon('api_boot')) as { objects: Row[] }).objects).toMatchObject([{ m: 'bench' }]);
-    expect((await as(a, 'admin_map') as Row[]).filter((v) => v.status === 'published')).toHaveLength(1);
+    for (const fn of ['admin_map', 'admin_map_create', 'admin_map_save', 'admin_map_publish', 'admin_map_objects']) await expect(as(a, fn, {})).rejects.toThrow();
+    const v = (await sql("insert into map_versions (name, status) values ('eski', 'archived') returning id"))[0]!.id;
+    await sql("insert into map_objects (version_id, model, x, z) values ($1, 'bench', 30, 30)", [v]);
+    expect(((await anon('api_boot')) as { objects: Row[] }).objects).toEqual([]);
+    expect((await sql('select count(*)::int as n from map_objects'))[0]!.n).toBeGreaterThan(0);
   });
 
   test('video navbati', async () => {

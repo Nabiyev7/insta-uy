@@ -8,7 +8,6 @@ import { Orders } from './sections/Orders.tsx';
 import { Users } from './sections/Users.tsx';
 import { Catalog } from './sections/Catalog.tsx';
 import { Audit, Projects, Settings } from './sections/Settings.tsx';
-import { MapEditor } from './sections/MapEditor.tsx';
 import { Videos } from './sections/Videos.tsx';
 import { Economy } from './sections/Economy.tsx';
 import { Messages } from './sections/Messages.tsx';
@@ -17,7 +16,7 @@ import { Errors } from './sections/Errors.tsx';
 
 type SectionDef = readonly [id: string, title: string, perm: string | null, view: () => React.JSX.Element];
 const SECTIONS: readonly SectionDef[] = [
-  ['stats', 'Statistika', null, Stats], ['houses', 'Uylar', 'plots', Houses], ['mod', 'Moderatsiya', null, Moderation], ['districts', 'Tumanlar', 'settings', Districts], ['map', 'Xarita', 'map', MapEditor],
+  ['stats', 'Statistika', null, Stats], ['houses', 'Uylar', 'plots', Houses], ['mod', 'Moderatsiya', null, Moderation], ['districts', 'Tumanlar', 'settings', Districts],
   ['orders', "Buyurtma va to‘lov", 'orders', Orders], ['video', 'Video', 'video', Videos], ['users', 'Foydalanuvchilar', 'users', Users], ['catalog', 'Bezaklar', 'settings', Catalog], ['economy', 'Iqtisod', 'admin', Economy], ['messages', 'Xabarlar', 'admin', Messages], ['tickets', 'Murojaatlar', 'admin', Tickets], ['disputes', 'Nik nizolari', 'admin', Disputes],
   ['projects', 'Loyihalar', 'settings', Projects], ['settings', 'Sozlamalar', 'settings', Settings], ['errors', 'Xatolar', 'admin', Errors], ['audit', 'Jurnal', 'admin', Audit],
 ];
