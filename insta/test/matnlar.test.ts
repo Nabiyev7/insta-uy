@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 // @ts-expect-error — .mjs skript (turlarsiz)
-import { KADRLAR, fillPosts, parsePosts } from '../build.mjs';
+import { KADRLAR, fillPosts, parsePosts, postingOrder } from '../build.mjs';
 // @ts-expect-error — .mjs skript (turlarsiz)
 import { DEFAULT_COINS, coinSteps, fillCoins, fmt } from '../coins.mjs';
 // @ts-expect-error — .mjs skript (turlarsiz)
@@ -11,25 +11,30 @@ import { OPEN, glueMarks, markLabel, parseMarks, parsePin, parseRoutes, parseSta
 interface Slide { readonly tur: string; readonly sarlavha: string; readonly matn?: string; readonly kadr: string; readonly ekran?: string; readonly raqam?: string; readonly soz1?: string; readonly soz2?: string; readonly pin?: string; readonly belgilar?: string; readonly raqamlar?: string; readonly yollar?: string }
 interface Post { readonly id: string; readonly title: string; readonly izoh: string; readonly xeshteglar: string; readonly slides: readonly Slide[] }
 const posts = parsePosts(readFileSync(new URL('../../docs/insta/matnlar.md', import.meta.url), 'utf8')) as readonly Post[];
+/** Oddiy postlar (01–12) va 29-qadam karusellari (31–33). */
+const regular = posts.filter((p) => Number(p.id) < 31);
+const carousels = posts.filter((p) => Number(p.id) >= 31);
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
 describe('matnlar.md', () => {
   test('12 post (01–12; 10–12 — 27-qadam "birga o‘yna"), har birida 3–5 slayd', () => {
-    expect(posts.map((p) => p.id)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']);
-    for (const p of posts) expect(p.slides.length, p.id).toBeGreaterThanOrEqual(3);
-    for (const p of posts) expect(p.slides.length, p.id).toBeLessThanOrEqual(5);
+    expect(regular.map((p) => p.id)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']);
+    for (const p of regular) expect(p.slides.length, p.id).toBeGreaterThanOrEqual(3);
+    for (const p of regular) expect(p.slides.length, p.id).toBeLessThanOrEqual(5);
   });
   test('har slaydda sarlavha (2–6 so‘z) va mavjud kadr; turlar ma‘lum', () => {
     for (const p of posts) for (const s of p.slides) {
       expect(Object.keys(KADRLAR), `${p.id}: ${s.kadr}`).toContain(s.kadr);
-      expect(['xarita', 'open', 'telefon', 'chaqiriq'], `${p.id}: ${s.tur}`).toContain(s.tur);
+      const kadr2 = (s as { kadr2?: string }).kadr2;
+      if (kadr2) expect(Object.keys(KADRLAR), `${p.id}: ${kadr2}`).toContain(kadr2);
+      expect(['xarita', 'open', 'telefon', 'chaqiriq', 'juft'], `${p.id}: ${s.tur}`).toContain(s.tur);
       const words = s.sarlavha.replace(/\*/g, '').split(/\s+/).filter((w) => w !== '—' && w !== '–' && w !== '/');
       expect(words.length, `${p.id}: ${s.sarlavha}`).toBeGreaterThanOrEqual(1);
       expect(words.length, `${p.id}: ${s.sarlavha}`).toBeLessThanOrEqual(6);
     }
   });
   test('izoh 2–4 qator, oxirida chaqiriq; 5–8 xeshteg, #citylanduz bor', () => {
-    for (const p of posts) {
+    for (const p of regular) {
       const lines = p.izoh.split('\n').filter(Boolean);
       expect(lines.length, p.id).toBeGreaterThanOrEqual(2);
       expect(lines.length, p.id).toBeLessThanOrEqual(4);
@@ -47,7 +52,7 @@ describe('matnlar.md', () => {
     expect(all).not.toMatch(/[Ѐ-ӿ]/);
   });
   test('21-qadam: profil to‘ri shaxmat — 01 xarita, 02 open, … 09 xarita, 10 open, 11 xarita, 12 open; oxirgi slayd hamma postda chaqiriq', () => {
-    expect(posts.map((p) => p.slides[0]!.tur)).toEqual(['xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open']);
+    expect(regular.map((p) => p.slides[0]!.tur)).toEqual(['xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open']);
     for (const p of posts) {
       expect(p.slides.at(-1)!.tur, p.id).toBe('chaqiriq');
       const look = (tur: string): string => (tur === 'chaqiriq' ? 'xarita' : tur);
@@ -98,6 +103,40 @@ describe('matnlar.md', () => {
     const html = slideHtml({ tur: 'open', sarlavha: 'Birga o‘yna', soz1: 'Birga', soz2: 'O‘yna', oltin: 'x', matn: 'y', raqamlar: 'Jonli Onlayn; 12 Mahalla; Bepul Uy', kadr: 'birga-hovli' }, { frame: 'file:///x.jpg' }) as string;
     expect(html).toContain('<span class="ap">O</span>‘yna');
     expect(html).toContain('font-size: 104px');
+  });
+  test('29-qadam: 3 karusel (31–33) — aniq 6 slayd, oxiri chaqiriq, sarlavha 2–5 so‘z, izoh ≤ 2 qator, alt bor; caption: ilmoq + qatorlar + chaqiriq, 6–10 xeshteg, ruscha bor', () => {
+    expect(carousels.map((p) => p.id)).toEqual(['31', '32', '33']);
+    const look = (tur: string): string => (tur === 'chaqiriq' ? 'xarita' : tur);
+    for (const p of carousels) {
+      expect(p.slides, p.id).toHaveLength(6);
+      expect(p.slides[5]!.tur, p.id).toBe('chaqiriq');
+      for (const [i, s] of p.slides.entries()) {
+        const where = `${p.id}/${i + 1}`;
+        const words = s.sarlavha.replace(/\*/g, '').split(/\s+/).filter((w) => !['—', '–', '/'].includes(w));
+        expect(words.length, where).toBeGreaterThanOrEqual(2);
+        expect(words.length, where).toBeLessThanOrEqual(5);
+        expect((s as { alt?: string }).alt, where).toBeTruthy();
+        expect((s.matn ?? '').split(' / ').length, where).toBeLessThanOrEqual(2);
+        if (i > 0) expect(look(s.tur), `${where}: ketma-ket bir xil uslub`).not.toBe(look(p.slides[i - 1]!.tur));
+      }
+      const lines = p.izoh.split('\n').filter(Boolean);
+      expect(lines.length, p.id).toBeGreaterThanOrEqual(5);
+      expect(lines.length, p.id).toBeLessThanOrEqual(7);
+      expect(lines.at(-1), p.id).toBe('Bio’dagi havola orqali bepul uyingni ol.');
+      const tags = p.xeshteglar.split(/\s+/).filter((t) => t.startsWith('#'));
+      expect(tags.length, p.id).toBeGreaterThanOrEqual(6);
+      expect(tags.length, p.id).toBeLessThanOrEqual(10);
+      expect((p as { ruscha?: string }).ruscha ?? '', p.id).toMatch(/[Ѐ-ӿ]/);
+    }
+  });
+  test('29-qadam: saytda o‘chiq imkoniyat (xazina ovi, tanga yuborish) karusellarda yo‘q', () => {
+    const text = carousels.map((p) => [p.izoh, ...p.slides.flatMap((s) => [s.sarlavha, s.matn ?? ''])].join(' ')).join(' ');
+    expect(text).not.toMatch(/xazina|tanga yubor/i);
+  });
+  test('29-qadam: joylash tartibi C → B → A, keyin 01 … 12', () => {
+    const order = postingOrder(posts).map((x: { folder: string }) => x.folder);
+    expect(order.slice(0, 4)).toEqual(['01-karusel-C', '02-karusel-B', '03-karusel-A', '04-post-01']);
+    expect(order.at(-1)).toBe('15-post-12');
   });
 });
 

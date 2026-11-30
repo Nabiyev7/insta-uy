@@ -107,3 +107,66 @@ xeshteglar: #citylanduz #dostlar #mehmon #3dshahar #uzbekistan #sovga
 - tur: xarita | sarlavha: Do‘stingiz / uyi | matn: Hovlini yaqindan ko‘ring — **yurak bosing, sovg‘a qiling.** | kadr: birga-mehmon-2 | shift: 290 | belgilar: 700,1130,170,Do‘stingiz uyi; 930,830,100,Yurak; 220,1140,120,Sovg‘a
 - tur: open | sarlavha: Taklif | soz1: Taklif | soz2: +{coins.referral} | oltin: Har bir do‘st uchun | matn: Do‘stingizni chaqiring — / qo‘shni bo‘ling | raqamlar: 1 Havola; 4 Bosqich; +{coins.referralSteps.50} Bonus | kadr: fon-oltin-2
 - tur: chaqiriq | sarlavha: Do‘stlaringiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: tepa-oltin
+
+## 31 · Shahar va sening uying
+izoh: Instagram obunachilari uchun 3D shahar bormi? Ha — CityLand UZ.
+Bepul uy 10 soniyada: bot orqali nikingni yozasan, joyni tanlaysan.
+Uy ustida — sening niking, 1 dan 5-levelgacha o‘sadi.
+Hovlingni basseyn, besedka, mashina va uy hayvonlari bilan bezaysan.
+Uyingni oltin soatda yoki tunda suratga olib, Stories’ga qo‘yasan.
+Bio’dagi havola orqali bepul uyingni ol.
+ruscha: Есть ли 3D-город для подписчиков Instagram? Да — CityLand UZ.
+Бесплатный дом за 10 секунд: пишешь свой ник в боте и выбираешь место.
+Над домом — твой ник, дом растёт с 1 до 5 уровня.
+Двор украшаешь бассейном, беседкой, машиной и питомцами.
+Снимай свой дом в золотой час или ночью — сразу в Stories.
+Бесплатный дом — по ссылке в профиле.
+xeshteglar: #citylanduz #3dshahar #obunachilarshahri #bepuluy #dostlar #oyin #uzbekistan #3dгород
+- tur: xarita | sarlavha: Obunachilar shahri | matn: 3D shahar · **bepul uy** · do‘stlar bilan | kadr: shahar-kech | shift: 260 | pin: 715,1010,Sizning uyingiz | alt: Kechki 3D shahar tepadan: markaz, mahallalar va uylar ustida niklar.
+- tur: telefon | sarlavha: Bepul uy — 10 soniyada | matn: Bio’dagi havola → bot → nik → uy. / Birinchi 100 kishiga **+{coins.founder} tanga** | kadr: bosh-joy | ekran: nik | alt: Telegram botda nik yozib, bepul uy olish suhbati.
+- tur: xarita | sarlavha: Uy ustida — sening nik | matn: Level 1 dan 5 gacha: / kichik hovlidan **ikki qavatli uygacha.** | kadr: levellar | shift: 300 | alt: Bitta ko‘chada yonma-yon 1, 3 va 5-level uylar, har birida egasining niki.
+- tur: open | sarlavha: Hovlingni beza | soz1: Hovli | soz2: Bezak | oltin: 5-leveldan · tangaga | matn: Basseyn, besedka, gulzor / Mashina va uy hayvonlari | raqamlar: 60+ Bezak; 10 Mashina; 5 Level | kadr: bezakli | fokus: 55 | alt: 5-level uy hovlisi: basseyn, besedka, gulzor, garaj oldida mashina va kuchuk.
+- tur: juft | sarlavha: Uyingni suratga ol | matn: Oltin soat, tun, maket effekti — / **Stories’ga tayyor.** | kadr: nik-oltin | kadr2: nik-tun | yozuv1: Oltin soat | yozuv2: Tun | alt: Bitta uyning ikki surati yonma-yon: oltin soatda va tunda.
+- tur: chaqiriq | sarlavha: Uyingiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: bosh-joy | shift: 220 | pin: 538,870,Sizning joyingiz | belgilar: 804,720,80,Bo‘sh uchastka; 250,720,60,Mahalla | yollar: M538 870 C 640 820, 720 760, 804 720; M538 870 C 400 830, 320 770, 250 720 | alt: Shahar tepadan, bo‘sh uchastkalar va “Sizning joyingiz” belgisi.
+
+## 32 · Do‘stlar bilan birga
+izoh: Bu shahar jonli — hamma real vaqtda o‘ynaydi.
+Ko‘chada yurasan, do‘stingni uchratib salom berasan, mashinada aylanasan.
+Mahalla chatida qo‘shnilar bilan gaplashasan.
+Do‘stingning uyiga yurak bosib, bezak sovg‘a qilasan.
+Haftaning hovlisi g‘olibiga {coins.yardWinner} tanga, birgalikda bog‘, stadion va ko‘prik qurasizlar.
+Bio’dagi havola orqali bepul uyingni ol.
+ruscha: Этот город живой — все играют в реальном времени.
+Гуляешь по улице, встречаешь друга, катаешься на машине.
+Общаешься с соседями в чате махалли.
+Ставишь сердце другу и даришь украшение для двора.
+Победителю «Двора недели» — {coins.yardWinner} монет, а вместе строите парк, стадион и мост.
+Бесплатный дом — по ссылке в профиле.
+xeshteglar: #citylanduz #dostlar #birgaoyna #3dshahar #obunachilarshahri #onlayn #uzbekistan #друзья
+- tur: open | sarlavha: Birga o‘yna | soz1: Birga | soz2: O‘yna | oltin: Shahar jonli — hamma real vaqtda | matn: Do‘stlaringiz bilan yuring / Bir mahallada yashang | raqamlar: Jonli Onlayn; {plan.mahallalar} Mahalla; Bepul Uy | kadr: birga-hovli | fokus: 50 | alt: Do‘stning hovlisida uch kishi: biri o‘tirgan, biri raqsda, biri salom bermoqda.
+- tur: xarita | sarlavha: Piyoda va mashinada | matn: Ko‘chada yur, do‘stingni uchrat, / **mashinada shaharni aylan.** | kadr: birga-mashina | shift: 300 | alt: Ko‘chada ikki piyoda va yonidan o‘tayotgan ikki mashina, ustida niklar.
+- tur: telefon | sarlavha: Chatda gaplash | matn: Umumiy chat va **mahalla chati** | kadr: fon-oltin | ekran: oyna-chat | alt: Saytdagi mahalla chati: qo‘shnilarning yoqimli xabarlari.
+- tur: xarita | sarlavha: Mehmonga bor, sovg‘a qil | matn: Do‘stingning uyiga **yurak bos,** / bezak sovg‘a qil. | kadr: birga-mehmon-2 | shift: 290 | belgilar: 700,1130,170,Do‘stingiz uyi; 930,830,100,Yurak; 220,1140,120,Sovg‘a | alt: Do‘stning 5-level uyi: ustida nik va yuraklar soni, hovlida bezaklar.
+- tur: telefon | sarlavha: Reyting va shahar ishlari | matn: Haftaning hovlisi g‘olibiga **{coins.yardWinner} tanga** / Birgalikda bog‘, stadion, ko‘prik | kadr: fon-oltin-2 | ekran: oyna-reyting | alt: Saytdagi reyting oynasi: haftaning hovlisi va eng hashamatli uylar shohsupasi.
+- tur: chaqiriq | sarlavha: Do‘stlaringiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: birga-tun | shift: 300 | pin: - | belgilar: - | yollar: - | alt: Kechki mahalla: ko‘chada to‘rt kishi, ustida niklar.
+
+## 33 · Tanga va bonuslar
+izoh: Tangani qayerdan olasan? Hammasi oddiy.
+Har kuni kir — +{coins.daily}, 7 kun ketma-ket — yana +{coins.streakBonus}.
+Do‘st chaqir — har do‘st uy olsa +{coins.referral}, 3/10/25/50 do‘stda katta bonus.
+Haftaning hovlisi g‘olibiga — {coins.yardWinner} tanga.
+Tangaga uyni kuchaytirasan, bezak, mashina va salyut olasan.
+Bio’dagi havola orqali bepul uyingni ol.
+ruscha: Откуда брать монеты? Всё просто.
+Заходи каждый день — +{coins.daily}, 7 дней подряд — ещё +{coins.streakBonus}.
+Зови друзей — +{coins.referral} за каждого с домом, большие бонусы на 3/10/25/50 друзей.
+Победителю «Двора недели» — {coins.yardWinner} монет.
+На монеты улучшаешь дом, покупаешь украшения, машины и салют.
+Бесплатный дом — по ссылке в профиле.
+xeshteglar: #citylanduz #tanga #bonus #3dshahar #obunachilarshahri #bepuluy #uzbekistan #монеты
+- tur: open | sarlavha: Tanga top | soz1: Tanga | soz2: Top | oltin: Har kuni bonus · do‘st uchun +{coins.referral} | matn: Har kuni kiring, / do‘st chaqiring | raqamlar: +{coins.daily} Har kuni; +{coins.streakBonus} 7 kun; +{coins.channel} Kanal | kadr: nik-oltin | fokus: 40 | alt: Oltin soatdagi 5-level uy, ustida oltin nik yorlig‘i.
+- tur: telefon | sarlavha: Har kuni kir | matn: **+{coins.daily}** har kuni · 7 kun ketma-ket **+{coins.streakBonus}** / Kanalga obuna **+{coins.channel}** | kadr: fon-oltin | ekran: oyna-tanga | alt: Saytdagi Tanga oynasi: kunlik bonus tugmasi va “Qanday topiladi” ro‘yxati.
+- tur: xarita | sarlavha: Do‘st chaqir | matn: Har do‘st uy olganda **+{coins.referral} tanga.** / 3 · 10 · 25 · 50 do‘stda katta bonus | kadr: tun-2 | shift: 250 | pin: 650,960,Siz | belgilar: 810,830,70,10 do‘st / +{coins.referralSteps.10}; 160,770,70,3 do‘st / +{coins.referralSteps.3}; 470,700,60,25 do‘st / +{coins.referralSteps.25}; 960,1050,60,50 do‘st / +{coins.referralSteps.50} | yollar: M650 960 C 700 900, 760 860, 810 830; M650 960 C 500 920, 300 850, 160 770; M650 960 C 600 860, 520 760, 470 700; M650 960 C 780 1000, 880 1030, 960 1050 | alt: Kechki mahalla: do‘st bosqichlari 3, 10, 25 va 50 belgilari bilan.
+- tur: open | sarlavha: Haftaning hovlisi | soz1: Hafta | soz2: Hovlisi | oltin: G‘olibga +{coins.yardWinner} tanga | matn: Eng chiroyli hovli — / har dushanba aniqlanadi | raqamlar: 1 G‘olib; +{coins.yardWinner} Tanga; 7 Kun | kadr: bezakli-2 | alt: Bezakli 5-level hovli: basseyn, daraxtlar va mashina.
+- tur: telefon | sarlavha: Tangaga nima olasan | matn: Uyni kuchaytirish, bezaklar, / mashinalar, hayvonlar, salyut | kadr: fon-oltin-2 | ekran: oyna-dokon | alt: Saytdagi do‘kon oynasi: kategoriyalar qatori va tovarlar.
+- tur: chaqiriq | sarlavha: Birinchi 100 kishi — / asoschi | matn: Qolgan joylar: **{founders.left}** / Bio’dagi havola → **@Citylanduz_bot** | kadr: tepa-oltin | alt: Markazga yaqin uchastkalar va “Bosh maydon” belgisi.

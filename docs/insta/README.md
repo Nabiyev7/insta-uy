@@ -20,3 +20,9 @@ Promo video va reels (INSTAGRAM-PROMT 2–3-bo'limlar) — hozircha qilinmagan.
 - `telefon` slaydida `ekran: oyna-chat` — saytning haqiqiy chat oynasi (umumiy niklar, soxta xabarlar) skrinshoti (`kadrlar/oyna-*.png`).
 - `{plan.mahallalar}` — mahallalar soni bosh rejadan.
 - Joylash tartibi: 10 → 11 → 12; **11-postni profil tepasiga qadab qo‘ying.**
+
+## 29-qadam: 3 ta karusel (31–33) va joylash
+- `korinish-karusel.png` — 3 muqova yonma-yon, ostida har karuselning 6 slaydi. Slaydlarda o'ng pastda "2/6".
+- **`docs/insta/joylash/`** — faqat joylashga tayyor postlar, joylash tartibida: `01-karusel-C`, `02-karusel-B`, `03-karusel-A`, keyin `04-post-01` … `15-post-12`. Har papkada `1.jpg …` (JPG 92) va `izoh.txt` (karusellarda `izoh-ru.txt` ham). Alt matnlar — `izohlar.md` da.
+- **Telegram'ga yuborish:** `npm run insta:telegram` (hammasi) yoki `npm run insta:telegram -- 03-karusel-A`. Bot tokeni `TELEGRAM_TOKEN` va egasi ID `ADMIN_TELEGRAM_ID` — `server/.dev.vars` da (gitga kirmaydi).
+- Karusel oynalari (`oyna-tanga`, `oyna-dokon`, `oyna-reyting`) — saytning haqiqiy oynalari; raqamlar ishlab turgan saytdagi tanga sozlamasidan, `demo_…` niklar umumiy so'zlarga almashtiriladi.

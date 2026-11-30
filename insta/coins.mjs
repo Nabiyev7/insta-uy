@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /** `0021_coins.sql` va `0043_referal.sql` dagi boshlang'ich qiymatlar — faqat zaxira (adminda o'zgargan bo'lishi mumkin). */
-export const DEFAULT_COINS = Object.freeze({ daily: 100, streakBonus: 300, channel: 300, founder: 1000, referral: 500, tier: { 2: 150, 3: 500, 4: 1000, 5: 1750 }, referralSteps: { 3: 2000, 10: 6000, 25: 15000, 50: 40000 } });
+export const DEFAULT_COINS = Object.freeze({ yardWinner: 1000, treasure: 50, treasurePerDay: 3, sendDay: 500, daily: 100, streakBonus: 300, channel: 300, founder: 1000, referral: 500, tier: { 2: 150, 3: 500, 4: 1000, 5: 1750 }, referralSteps: { 3: 2000, 10: 6000, 25: 15000, 50: 40000 } });
 
 /** 2000 → "2 000" (Instagram'da o'zbekcha yozilishi). */
 export const fmt = (n) => String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -39,12 +39,16 @@ export const loadCoins = async (root) => {
     try {
       const res = await fetch(`${url}/snap/boot`, { signal: AbortSignal.timeout(15_000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const coins = (await res.json())?.settings?.coins;
-      if (coins && typeof coins.referral === 'number') return { coins: { ...DEFAULT_COINS, ...coins }, source: url };
+      const boot = await res.json();
+      const coins = boot?.settings?.coins;
+      // Asoschi joylari (29-qadam, C karusel oxiri): saytdan olinmasa — yozilmaydi.
+      const f = boot?.founders;
+      const founders = f && Number.isFinite(f.limit) && Number.isFinite(f.taken) ? { limit: f.limit, taken: f.taken } : null;
+      if (coins && typeof coins.referral === 'number') return { coins: { ...DEFAULT_COINS, ...coins }, source: url, founders };
       throw new Error('settings.coins yo‘q');
     } catch (e) {
       console.warn(`Ogohlantirish: tanga sozlamasi saytdan olinmadi (${e instanceof Error ? e.message : e}) — boshlang‘ich qiymatlar ishlatiladi.`);
     }
   }
-  return { coins: DEFAULT_COINS, source: 'boshlang‘ich qiymatlar' };
+  return { coins: DEFAULT_COINS, source: 'boshlang‘ich qiymatlar', founders: null };
 };

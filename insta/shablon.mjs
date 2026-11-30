@@ -164,7 +164,7 @@ const CHATS = {
     <div class="msg bot">Tayyor! Akkaunt ochildi. Pastdagi «Shahar» tugmasini bosing.</div>`,
 };
 /** `ekran: oyna-…` — saytning haqiqiy oynasi skrinshoti (build.mjs → OYNALAR) telefon ichida; aks holda bot suhbati. */
-const phoneScreen = (s, screen) => (screen ? `<img class="scr" src="${screen}" alt="">` : `<header><i>CL</i><div>CityLand UZ<small>bot</small></div></header><div class="chat">${CHATS[s.ekran] ?? ''}</div>`);
+const phoneScreen = (s, screen) => (screen ? `<img class="scr" src="${screen}" alt="" style="object-position:${s.ekranjoy === 'tepa' ? 'top' : 'bottom'}">` : `<header><i>CL</i><div>CityLand UZ<small>bot</small></div></header><div class="chat">${CHATS[s.ekran] ?? ''}</div>`);
 const phoneSlide = (s, frame, screen) => `<style>${PHONE_CSS}</style><div class="ph" style="background-image:url('${frame}')"></div>`
   + `<div class="hd"><h1>${rich(s.sarlavha)}</h1><div class="div"></div><p class="sub">${rich(s.matn)}</p></div>`
   + `<div class="phone">${phoneScreen(s, screen)}</div>`;
@@ -176,15 +176,30 @@ export const CTA_DEFAULT = {
   yollar: 'M720 800 C 600 790, 450 840, 300 900; M720 800 C 820 760, 900 720, 960 690; M720 800 C 740 920, 760 1100, 800 1400',
   sarlavha: 'Uyingiz / sizni kutmoqda', matn: "Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya.",
 };
-const ctaSlide = (s, frame) => mapSlide({ ...CTA_DEFAULT, ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== '')) }, frame);
+/** Bo'sh qiymat — sukutdagisi qoladi; `-` — shu maydon yo'q (masalan `pin: -`, boshqa kadrda sukutdagi belgilar noto'g'ri joyga tushmasin). */
+const ctaSlide = (s, frame) => mapSlide(Object.fromEntries(Object.entries({ ...CTA_DEFAULT, ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== '')) }).map(([k, v]) => [k, v === '-' ? '' : v])), frame);
 
-export const STYLES = ['xarita', 'open', 'telefon', 'chaqiriq'];
+// ---------- Juft (29-qadam): bir uyning ikki kadri yonma-yon (masalan oltin soat va tun) ----------
+const PAIR_CSS = `
+body { background: #121826; }
+.pair { position: absolute; top: 560px; left: 50px; right: 50px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.pair figure { margin: 0; }
+.pair img { width: 100%; height: 640px; object-fit: cover; border-radius: 28px; display: block; box-shadow: 0 30px 70px rgba(0,0,0,.45); }
+.pair figcaption { margin-top: 18px; text-align: center; font-weight: 600; font-size: 24px; letter-spacing: 5px; text-transform: uppercase; color: #e7c48c; }
+`;
+const pairSlide = (s, frame, _screen, frame2) => `<style>${MAP_CSS}${PAIR_CSS}</style><div class="bg" style="background-image:url('${frame}');top:0;filter:blur(6px) brightness(.4)"></div>${LOGO}`
+  + `<div class="hd"><h1>${rich(s.sarlavha)}</h1><div class="div"></div><p class="sub">${rich(s.matn)}</p></div>`
+  + `<div class="pair"><figure><img src="${frame}" alt=""><figcaption>${esc(s.yozuv1 ?? '')}</figcaption></figure><figure><img src="${frame2}" alt=""><figcaption>${esc(s.yozuv2 ?? '')}</figcaption></figure></div>`;
+
+export const STYLES = ['xarita', 'open', 'telefon', 'chaqiriq', 'juft'];
+const PAGE_CSS = '.pg { position: absolute; right: 34px; bottom: 22px; font-weight: 600; font-size: 22px; letter-spacing: 3px; color: rgba(255,255,255,.75); }';
 
 /** Bitta slayd HTML. `s` — matnlar.md qatori (raqamlar allaqachon sozlamadan to'ldirilgan), `frame` — kadr (file:// URL). */
-export const slideHtml = (s, { frame, screen }) => {
-  const body = { xarita: mapSlide, open: openSlide, telefon: phoneSlide, chaqiriq: ctaSlide }[s.tur];
+export const slideHtml = (s, { frame, screen, frame2, page }) => {
+  const body = { xarita: mapSlide, open: openSlide, telefon: phoneSlide, chaqiriq: ctaSlide, juft: pairSlide }[s.tur];
   if (!body) throw new Error(`Noma’lum slayd turi: ${s.tur}`);
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}</style></head><body>${body(s, frame, screen)}</body></html>`;
+  const pg = page ? `<style>${PAGE_CSS}</style><div class="pg">${esc(page)}</div>` : '';
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}</style></head><body>${body(s, frame, screen, frame2)}${pg}</body></html>`;
 };
 
 /** 3×3 to'r (egasi uchun oldindan ko'rish): 9 postning bosh slaydlari. */

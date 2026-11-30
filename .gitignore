@@ -36,3 +36,6 @@ agents/
 # Instagram rasmlari gitda emas — `npm run insta` bilan yasaladi
 docs/insta/**/*.jpg
 docs/insta/**/*.png
+
+# 29-qadam: joylash papkasi (npm run insta yasaydi; rasmlar va izohlar)
+docs/insta/joylash/

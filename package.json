@@ -35,7 +35,8 @@
     "chat-images": "node scripts/build-chat-images.mjs",
     "icons": "node scripts/build-icons.mjs",
     "textures": "node blender/build-textures.mjs",
-    "insta": "node insta/build.mjs"
+    "insta": "node insta/build.mjs",
+    "insta:telegram": "node insta/telegram.mjs"
   },
   "devDependencies": {
     "@babel/parser": "7.29.15",
