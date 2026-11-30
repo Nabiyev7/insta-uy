@@ -344,3 +344,16 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 10. **Faollik to'plami** jonli serverda 3 daqiqagacha turadi. Server to'satdan o'chsa, shu daqiqalar yozilmay qolishi mumkin. Odam saytni ochganda `last_seen` baribir yoziladi, shuning uchun 3 oylik qoida buzilmaydi.
 11. **Uylar farqi (`?since=`)** faqat shu Worker nusxasi oldingi versiyani eslab qolgan bo'lsa ishlaydi. Bo'lmasa to'liq ro'yxat keladi (xato emas, faqat ko'proq bayt).
 12. **Navbat o'zgardi (ISHLAR, 2026-11-30): avval 22–23, keyin 20, so'ng 21.** Men buni bilganimda 20-qadam deyarli tugagan edi (A–C ishlab chiqarishda, D tayyor). Shuning uchun 20-ni yakunladim, keyin 22 → 23 → 21 tartibida davom etaman.
+
+## 22-qadam: admin rasmlari, yangi reyting (2026-11-30)
+1. **Migratsiya raqami 0046.** 0045 `20-yuklama` shoxchasida band. Ishlab chiqarishga chiqarishda tartib: avval 0045 (yuklama), keyin 0046 (reyting). Ular bir-biriga bog'liq emas.
+2. **"Hashamatli" tabida "yana N" maslahati yo'q** — ball ko'rsatilmaydi, shuning uchun faqat o'rin chiqadi. "Mashhur" va "Taklif"da maslahat bor.
+3. **Yuragi yo'q uy** "Mashhur" ro'yxatida ko'rinmaydi. Pastda "1 ta → reytingga" maslahati chiqadi.
+4. **Ruscha tab nomlari qisqartirildi** ("Любимые · Роскошь · Друзья"), aks holda 360 px ga sig'masdi.
+
+## 23-qadam: bo'limlarni soddalashtirish (2026-11-30)
+1. **O'z uyim oynasida (uy ustini bosganda) ham 3 tugma** — Bezash · Uy yozuvi · Surat. Ulashish faqat "Mening uyim"dagi oltin "Do'stni taklif qilish" va tabrik oynasida qoldi.
+2. **"Stories rasmi" tugmasi olib tashlandi** — Stories rasmi "Surat"ning 9:16 formatida olinadi.
+3. **Tanga oynasida "bajarildi"** faqat bir martalik bandlarda (asoschi bonusi, kanal). Kunlik bonus o'zining katta tugmasida ("Bugun olingan") ko'rinadi.
+4. **Menyuga "Sovg'alar" qo'shildi** (namunadagidek). "Maxfiylik" alohida band emas — "Qoidalar va maxfiylik" ichida.
+5. **Do'kondagi "Admin" yorlig'i** faqat egasi-admin ko'radi (avval ham shunday edi, tekshirildi).

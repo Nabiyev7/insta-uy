@@ -42,8 +42,8 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **19. Tuzatish 7 — uy surati, ulashish referal bilan, referal tangalari** — `docs/chat/TUZATISH-7.md`
 - [x] **20. Tuzatish 8 — tartib, 9-post, foto ombori, yuklama (7-qadam bilan)** — `docs/chat/TUZATISH-8.md` (2026-11-30; A–C ishlab chiqarishda; D kodi `20-yuklama` shoxchasida — egasi roziligidan keyin chiqariladi)
 - [ ] **21. Instagram postlar — yangi dizayn (xarita + open)** — `docs/chat/INSTA-DIZAYN.md` (20-qadamdan keyin; 20-B dagi 9-post shu yerda yangi dizaynda qayta chiqadi)
-- [ ] **22. Tuzatish 9 — admin katalog rasmlari, yangi reyting** — `docs/chat/TUZATISH-9.md` (kichik; 20–21 dan oldin ham bo'ladi)
-- [ ] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (22-qadamdan keyin)
+- [x] **22. Tuzatish 9 — admin katalog rasmlari, yangi reyting** — `docs/chat/TUZATISH-9.md` (2026-11-30; `22-reyting` shoxchasida — ishlab chiqarishga egasi roziligidan keyin)
+- [x] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (2026-11-30; `23-bolimlar` shoxchasida, 22 ustiga — ishlab chiqarishga egasi roziligidan keyin)
 
 ## Har qadamdan keyin
 

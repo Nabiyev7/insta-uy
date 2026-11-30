@@ -396,3 +396,32 @@ Hammasi 30 FPS chegarasidan ancha yuqori. Kompyuter yuklamasiga qarab o'lchovlar
   - telefon tezligi yomonlashmadi (PERF.md);
   - tekshiruvchi: ❌ yo'q. Uning 2 ta ogohlantirishi tuzatildi, qolganlari SAVOLLAR'da (20-bo'lim).
 - **Sizdan kerak:** yuklama qismini saytga chiqarishga ruxsat. Tartib: baza → server → jonli server → sayt, taxminan 10 daqiqa, sayt to'xtamaydi.
+
+## 22-qadam — admin rasmlari, yangi reyting (2026-11-30)
+- **Admin → Katalog:** bezak rasmlari endi ko'rinadi (brauzer sayt domenidan rasm olishga ruxsat bermayotgan edi). Rasm topilmasa, kulrang plashka chiqadi.
+- **Reyting oynasi yangi:**
+  - tepada "Haftaning hovlisi";
+  - 3 tab: Mashhur · Hashamatli · Taklif;
+  - shohsupa (1–2–3) va 20-o'ringacha ro'yxat;
+  - pastda "Siz" qatori: sizning o'rningiz va yana nechta kerakligi.
+- Admin va xodimlar reytingda yo'q; mahallalar va tushunarsiz ball raqami olib tashlandi.
+- Rasm: `docs/chat/ui-top.png`.
+
+## 23-qadam — bo'limlarni soddalashtirish (2026-11-30)
+- **Do'kon:** kategoriyalar bitta suriladigan qatorda; ochilmagan tovarda "N-levelda ochiladi".
+- **Mening uyim:**
+  - 3 tugma: Bezash · Uy yozuvi · Surat;
+  - bitta oltin "Do'stni taklif qilish";
+  - katta "Eng yuqori level" o'rniga kichik "L5 · maksimal".
+- **Bezash:** har nuqtada turiga qarab belgi (daraxt, panjara, mashina…); bezak qo'yilgan nuqtada uning rasmi.
+- **Boshqalar:**
+  - uy qurishda ortiqcha yozuv maydoni yo'q;
+  - tanga oynasida olinganlar belgilangan;
+  - yordamdagi narxlar endi sozlamadan olinadi (eskirgan edi);
+  - "Top" → "Reyting";
+  - "Qoidalar va maxfiylik" bitta band;
+  - sovg'alar va hokimiyat oynalarida tushuntirish bor.
+- **Tekshirildi:**
+  - testlar (540), turlar, e2e — hammasi o'tdi;
+  - tekshiruvchi topgan 1 ta ❌ (taklif shkalasida tanga belgisi raqamga tegib turardi) tuzatildi.
+- **22 va 23 hali saytga chiqmadi** — promtlarda "egasidan so'ra" deyilgan. Kod `22-reyting` va `23-bolimlar` shoxchalarida.
