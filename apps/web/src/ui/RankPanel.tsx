@@ -63,7 +63,7 @@ function Footer({ me, tab }: { readonly me: MyRank | null; readonly tab: RankTab
   if (f.kind === 'firstInvite') return <p className="rank-me">{t('rankFirstInvite').replace('{n}', fmt(setting<{ referral?: number }>('coins', {}).referral ?? 0))}</p>;
   return (
     <p className="rank-me">
-      <b>{f.place ?? '—'}</b><span className="grow">{t('rankYou')} · @{me?.nick ?? ''}</span>
+      <b>{f.place === null ? '—' : fmt(f.place)}</b><span className="grow">{t('rankYou')} · @{me?.nick ?? ''}</span>
       {f.need !== null && <small className="muted">{t(f.place === null ? 'rankNeedEnter' : 'rankNeed').replace('{n}', fmt(f.need)).replace('{place}', fmt(RANK_LIMIT))}<Icon name={TAB_ICON[tab]} /></small>}
     </p>
   );
