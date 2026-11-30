@@ -19,7 +19,8 @@ import { CarsPanel, ShopPanel } from '../ui/ShopPanel.tsx';
 import { CongratsPanel } from '../ui/CongratsPanel.tsx';
 import { BuildingPanel, CivicPanel, CommercePanel, StreetPanel } from '../ui/PlacePanels.tsx';
 import { PlotPanel } from '../ui/PlotPanel.tsx';
-import { CityPanel, CoinsPanel, GazettePanel, RankPanel } from '../ui/SocialPanels.tsx';
+import { CityPanel, CoinsPanel, GazettePanel } from '../ui/SocialPanels.tsx';
+import { RankPanel } from '../ui/RankPanel.tsx';
 import { PanelCrash } from '../ui/kit.tsx';
 
 function PanelView({ panel }: { readonly panel: Panel }): React.JSX.Element {
