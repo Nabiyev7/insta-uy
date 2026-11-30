@@ -400,7 +400,7 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
     assert.ok(await app(() => window.__app.getState().profile !== null), 'tasdiqsiz o‘chmasin');
     await sheet.getByRole('button', { name: T.goHome }).click();
     await waitFor(() => app(() => window.__app.getState().panel?.kind === 'plot'), 'uyga borish');
-    for (const key of ['decorate', 'bioTitle', 'photoTile', 'share']) await sheet.getByRole('button', { name: T[key], exact: true }).waitFor();
+    for (const key of ['decorate', 'bioTitle', 'photoTile']) await sheet.getByRole('button', { name: T[key], exact: true }).waitFor();
     await closeAll();
   });
 

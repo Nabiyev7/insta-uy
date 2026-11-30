@@ -412,7 +412,7 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .invite-scale li { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; background: var(--bg-2); text-align: center; font-size: 12px; position: relative; }
 .invite-scale li.done { outline: 2px solid var(--gold-a); }
 .invite-scale li img { width: 56px; height: 56px; object-fit: contain; }
-.invite-scale li svg:last-child { position: absolute; top: 6px; right: 6px; }
+.invite-scale li > svg:last-child { position: absolute; top: 6px; right: 6px; }
 /* 6d: do'kon — tanga / premium; panel ichidagi aylantirish chizig'i ingichka va to'q */
 .shop-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .shop-parts button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 2px solid transparent; border-radius: 16px; background: var(--bg-2); color: var(--text-2); font-weight: 800; cursor: pointer; }
@@ -507,7 +507,7 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .invite-scale.coins { gap: 6px; }
 .invite-scale.coins li { padding: 8px 2px; min-width: 0; }
 .invite-scale.coins .cost { gap: 2px; font-size: 14px; white-space: nowrap; color: var(--gold-ink); }
-.invite-scale.coins .cost .icon { width: 12px; height: 12px; }
+.invite-scale.coins .cost .icon { position: static; width: 12px; height: 12px; flex: none; }
 .invite-scale.coins small { font-size: 11px; color: var(--text-2); white-space: nowrap; }
 .invite-scale.coins li.done svg:last-child { width: 12px; height: 12px; top: 3px; right: 3px; }
 .invite-cta { gap: 8px; }

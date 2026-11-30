@@ -2,7 +2,6 @@
 import { useState, type FormEvent } from 'react';
 import { BADGES, MAX_TIER, TIERS, instagramUrl, isFreeType, parseInstagram, type BadgeId, type Plot } from '../../../../packages/shared/src/index.ts';
 import { addressOf, goToPlot, openHousePhoto, startConstruction, walkTo } from '../app/actions.ts';
-import { shareInvite } from '../app/share.ts';
 import { rpc, type MyPlot, type PlotInfo } from '../app/api.ts';
 import { money, useT } from '../app/i18n.ts';
 import { getApp, openAuth, openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
@@ -169,7 +168,6 @@ function Owner({ info, isMine }: { readonly info: PlotInfo; readonly isMine: boo
 /** O'z uyim: ko'tarish, bezash, ranglar, stories, ulashish. */
 function MineActions({ mine, full }: { readonly mine: MyPlot; readonly full: Plot }): React.JSX.Element {
   const t = useT();
-  const { isBusy, run } = useAction();
   const hasYard = full.type !== 'kvartira' && mine.status === 'owned';
   return (
     <>
@@ -178,7 +176,6 @@ function MineActions({ mine, full }: { readonly mine: MyPlot; readonly full: Plo
         {hasYard && <button type="button" onClick={() => openPanel({ kind: 'yard', id: mine.plot })}><Icon name="plus" />{t('decorate')}</button>}
         <button type="button" onClick={() => openPanel({ kind: 'bio', id: mine.plot })}><Icon name="rules" />{t('bioTitle')}</button>
         <button type="button" onClick={() => openHousePhoto(mine.plot)}><Icon name="photo" />{t('photoTile')}</button>
-        <button type="button" disabled={isBusy} onClick={() => run(shareInvite)}><Icon name="share" />{t('share')}</button>
       </div>
       <RowLink icon="walk" text={t('closeLook')} onClick={() => walkTo(mine.plot)} />
     </>
