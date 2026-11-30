@@ -46,6 +46,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (2026-11-30; saytda — 24-qadam)
 - [x] **24. Saytga chiqarish: 20-D yuklama, 22 reyting, 23 bo'limlar** — `docs/chat/CHIQARISH-24.md` (2026-11-30, saytda)
 - [ ] **25. Tuzatish 11 — saytdagi kamchiliklar (hisoblagich, raqam formati, reyting yashirish, tutuq belgisi)** — `docs/chat/TUZATISH-11.md` ← **HOZIR SHU**
+- [ ] **26. Admin "Xarita" muharririni olib tashlash (manzara Blender orqali)** — `docs/chat/TUZATISH-12.md` (25-qadamdan keyin)
 
 ## Har qadamdan keyin
 
