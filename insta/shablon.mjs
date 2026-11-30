@@ -72,7 +72,7 @@ export const parseRoutes = (s) => String(s ?? '').split(';').map((d) => d.trim()
 export const markLabel = (m) => {
   const lines = m.text.split('/').length;
   const top = m.y - m.h - 30 - (lines - 1) * 24;
-  return { left: Math.min(W - EDGE, Math.max(EDGE, m.x)), top: Math.max(MIN_Y - 40, top), lines };
+  return { left: Math.min(W - EDGE, Math.max(EDGE, m.x)), top: Math.max(MIN_Y, top), lines };
 };
 
 const mapSvg = (routes, pin, marks) => {

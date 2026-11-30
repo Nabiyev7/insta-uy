@@ -1,4 +1,4 @@
-/** Instagram postlari (16-qadam): `npm run insta` — dev server (`DEMO=1`) ishlab turishi kerak (faqat lokal; ishlab chiqarish bazasiga tegilmaydi).
+/** Instagram postlari (16-qadam; 21-qadamdan dizayn — xarita + open): `npm run insta` — dev server (`DEMO=1`) ishlab turishi kerak (faqat lokal; ishlab chiqarish bazasiga tegilmaydi).
  *  1) docs/insta/matnlar.md → postlar va slaydlar; 2) kadrlar — saytning Foto rejimi grafikasi (A — oltin soat + maket, D — tun), 4:5, 2× supersampling;
  *  3) shablon (insta/shablon.mjs) → docs/insta/postlar/NN/K.png (1080 × 1350); 4) docs/insta/korinish.png — 3×3 to'r.
  *  Kadrlar docs/insta/kadrlar/ da keshlanadi; `--yangi` — qaytadan olinadi. */
@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { coinSteps, fillCoins, loadCoins } from './coins.mjs';
+import { fillCoins, loadCoins } from './coins.mjs';
 import { gridHtml, slideHtml } from './shablon.mjs';
 
 const root = path.join(import.meta.dirname, '..');
@@ -138,14 +138,13 @@ const renderSlides = async (browser, posts, coins) => {
   const page = await ctx.newPage();
   const tmp = path.join(tmpdir(), 'cityland-insta');
   mkdirSync(tmp, { recursive: true });
-  const steps = coinSteps(coins);
   const firsts = [];
   for (const post of posts) {
     const dir = path.join(OUT, 'postlar', post.id);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     for (const [i, s] of post.slides.entries()) {
-      const html = slideHtml(s, { index: i, count: post.slides.length, frame: pathToFileURL(path.join(FRAMES, `${s.kadr}.jpg`)).href, isLast: i === post.slides.length - 1, steps, perFriend: coins.referral });
+      const html = slideHtml(s, { frame: pathToFileURL(path.join(FRAMES, `${s.kadr}.jpg`)).href });
       const file = path.join(tmp, 'slayd.html');
       writeFileSync(file, html);
       await page.goto(pathToFileURL(file).href);

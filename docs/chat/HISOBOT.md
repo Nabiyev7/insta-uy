@@ -425,3 +425,12 @@ Hammasi 30 FPS chegarasidan ancha yuqori. Kompyuter yuklamasiga qarab o'lchovlar
   - testlar (540), turlar, e2e — hammasi o'tdi;
   - tekshiruvchi topgan 1 ta ❌ (taklif shkalasida tanga belgisi raqamga tegib turardi) tuzatildi.
 - **22 va 23 hali saytga chiqmadi** — promtlarda "egasidan so'ra" deyilgan. Kod `22-reyting` va `23-bolimlar` shoxchalarida.
+
+## 21-qadam — Instagram postlar yangi dizaynda (2026-11-30)
+- Siz tanlagan "ARALASH" dizayni:
+  - **xarita** — kechki osmon, oltin nurli yo'llar va belgilar ("Sizning uyingiz", "Bosh maydon");
+  - **open** — tepada rasm, pastda katta ingichka so'zlar ("BEPUL UY", "LEVEL 1 — 5").
+- Profil to'ri shaxmat tartibida; har postning oxirgi slaydi — "Uyingiz sizni kutmoqda · @Citylanduz_bot".
+- 9-post — taklif shkalasi: 3 / 10 / 25 / 50 do'st bonuslari sozlamadan.
+- Ko'rish: `docs/insta/korinish.png` (9 post), slaydlar `docs/insta/postlar/`. Rasmlar gitda emas, `npm run insta` yasaydi.
+- Tekshiruvchi: ❌ yo'q; ogohlantirishlar tuzatildi yoki SAVOLLAR'da.

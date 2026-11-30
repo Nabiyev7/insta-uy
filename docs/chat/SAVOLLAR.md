@@ -357,3 +357,11 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 3. **Tanga oynasida "bajarildi"** faqat bir martalik bandlarda (asoschi bonusi, kanal). Kunlik bonus o'zining katta tugmasida ("Bugun olingan") ko'rinadi.
 4. **Menyuga "Sovg'alar" qo'shildi** (namunadagidek). "Maxfiylik" alohida band emas — "Qoidalar va maxfiylik" ichida.
 5. **Do'kondagi "Admin" yorlig'i** faqat egasi-admin ko'radi (avval ham shunday edi, tekshirildi).
+
+## 21-qadam: Instagram postlar — yangi dizayn (2026-11-30)
+1. **Shrift Montserrat** `@fontsource/montserrat` paketi bilan qo'shildi (faqat postlar uchun, saytga tushmaydi).
+2. **Ichki slaydlar qisqardi** (har postda 3–4 ta): ketma-ket ikki slayd bir xil uslubda bo'lmasligi va oxirgisi doim chaqiriq bo'lishi uchun ba'zi takroriy slaydlar olib tashlandi.
+3. **Raqamlar "+40K" emas, "+40 000"** — sozlamadan olinadi, qisqartirmadim (aniqroq).
+4. **7-post, 2-slayd: katta yozuv "ASOS"** — "Asoschi" bir qatorga sig'madi. Boshqa so'z kerak bo'lsa, `matnlar.md` da `soz1` ni o'zgartirish kifoya.
+5. **8-post sarlavhasi va izohi** jadvalga moslab "Do'st — qo'shni" ga o'zgartirildi (birinchi slayd shu mavzuda).
+6. **Belgi koordinatalari** namunadagi kodan olindi; ikki belgi yozuvi sarlavhaga yaqin bo'lgani uchun biroz pastga surildi (y ≥ 600 qoidasi).
