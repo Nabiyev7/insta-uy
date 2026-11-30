@@ -108,6 +108,8 @@ Object.assign(KADRLAR, {
   levellar: { day: DAY, at: near(5, 30), pose: cam(9, 2, 62, 30, 0.1, 3), photo: A('low'), nicks: 'none', row: [1, 3, 5] },
   /** Kechki shahar (A karusel muqovasi): mahalla tepadan, uylar ustida niklar. */
   'shahar-kech': { day: 0.71, at: (c) => ({ x: c.spot.x, z: c.spot.z, yaw: 0.7, height: 75 }), photo: A('low'), nicks: 'all' },
+  /** Haftaning hovlisi (C karusel): bezakli 5-level hovli yaqindan, oltin nik va yuraklar. */
+  'hovli-golib': { day: DAY, at: (c) => ({ ...ahead(c.house, 0.75, 10), yaw: 0.75, height: 30 }), photo: A('mid'), prep: { tier: 5, decor: 'full', nick: 'sening_niking', label: 'gold', hearts: 24 }, nicks: 'one' },
   /** Bir uyning tungi kadri (nik-oltin bilan juft). */
   'nik-tun': { at: (c) => ({ ...ahead(c.house, 0.75, 9), yaw: 0.75, height: 13 }), photo: D('mid'), prep: { nick: 'sening_niking', label: 'gold', tier: 5 }, nicks: 'one' },
 });

@@ -372,3 +372,26 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 3. **Raqam formati — bo'linmas bo'sh joy** (`50 000`, U+00A0): raqam qator oxirida ikkiga bo'linib ketmaydi. Admin paneli (ichki) formatlanmadi — promt saytni so'ragan.
 4. **Joy nomi tugmasi ("Markaz…")** tor ekranda ataylab qisqartiriladi — tanga, qo'ng'iroq va menyu bilan bitta qatorda; to'liq nomi bosilganda xaritada ko'rinadi. O'zgartirmadim.
 5. **Mening uyim oynasidagi manzil** endi tanlangan tilda (avval ruscha oynada ham "36-ko'cha, 15-uy" edi — server matni faqat o'zbekcha).
+
+## 26-qadam: Admin "Xarita" muharriri olib tashlandi (2026-11-30)
+1. **Saytdagi xaritada obyekt yo'q edi** (nashr qilingan versiya bor, `map_objects` = 0) — `scenery.json` bo'sh ro'yxat bilan yaratildi, hech narsa yo'qolmadi.
+2. **Jadvallar o'chirilmadi** (promt bo'yicha) — `map_versions`, `map_objects` zaxira sifatida qoladi. `api_boot` eski keshdagi sayt uchun `objects: []` qaytaradi.
+3. **Blender eksportida o'lcham faqat X o'qidan, burilish faqat Z atrofida** olinadi (saytdagi manzara ham shunday — bir xil o'lcham, faqat gorizontal burilish).
+
+## 27-qadam: Instagram "birga o‘yna" (10–12) (2026-11-30)
+1. **Hamma o'yinchilar bitta kiyimda.** Saytda boshqa o'yinchilar doim bitta standart avatarda chiziladi (`PlayerLayer`), "sayt kodiga tegilmaydi" va "faqat saytda bor narsa" qoidalari bo'yicha postda ham shunday. Kiyim rangini farqlash kerak bo'lsa — saytga alohida qadam.
+2. **11-post 3 slayd** (xarita → open → chaqiriq): X→O→X→chaqiriq tartibida oxirgi ikki slayd bir xil (xarita) uslubida bo'lib qolardi. "Kechki shahar" open slayd sifatida qoldi, "Mashina birga" slaydi olib tashlandi (mashina 11/1 da).
+3. **12-post muqovasi** — `birga-mehmon` (10-post muqovasi bilan bir xil bo'lmasin).
+4. **10-post muqovasida uy niki ko'rinmaydi** — 600 px kesimga uy niki va odamlar birga sig'madi; odamlar (asosiy g'oya) tanlandi.
+5. **Kadrlar kunduzi** (`dayFraction`): "oltin soat" haqiqiy vaqtga bog'liq ekan — kechqurun olingan kadrlar qorong'ilashib ketardi.
+
+## 28-qadam: Yangi logotip (2026-11-30)
+1. **Egasining SVG fayllarida yashirin metadata (c2pa) bor edi** — saytga faqat tozalangan rasm qo'yildi.
+2. **og.png endi saytsiz yasaladi** (statik HTML, Montserrat). Eski "hero.webp" kadri `npm run og -- --hero` bilan (dev server kerak).
+3. **Telegram bot va kanal rasmi** — kod emas, egasi o'zi qo'yadi (HISOBOT'da ko'rsatma).
+
+## 29-qadam: 3 ta karusel (2026-11-30)
+1. **Xazina ovi saytda o'chiq** (`treasure_enabled = false`) — C karuseldagi 4-slayd "Haftaning hovlisi"ga almashtirildi (saytda bor, g'olibga {coins.yardWinner} tanga). Tanga yuborish ham o'chiq — postlarda yo'q.
+2. **B4 "Mehmonga bor, sovg'a qil"** — sovg'a kartasi oynasi o'rniga do'st uyi kadri belgilar bilan (Do'stingiz uyi · Yurak · Sovg'a): ketma-ket ikki telefon slayd bo'lib qolmasin.
+3. **Do'kon oynasidagi narxlar** mahalliy demo katalogdan olinadi — saytdagi narxlar admin'da o'zgargan bo'lsa, rasmda farq qilishi mumkin. Tanga bonuslari (kunlik, 7 kun, kanal, do'st, haftaning hovlisi) esa saytdagi sozlamadan.
+4. **Telegram'ga yuborish** skripti tayyor, lekin bot tokeni kompyuterda yo'q (faqat Worker maxfiy sozlamasida). Yuborish uchun `server/.dev.vars` ga `TELEGRAM_TOKEN` va `ADMIN_TELEGRAM_ID` yozilishi kerak; yuborishdan oldin egasidan so'raladi.

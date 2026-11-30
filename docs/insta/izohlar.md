@@ -166,7 +166,7 @@ Bio’dagi havola orqali bepul uyingni ol.
 3. Saytdagi mahalla chati: qo‘shnilarning yoqimli xabarlari.
 4. Do‘stning 5-level uyi: ustida nik va yuraklar soni, hovlida bezaklar.
 5. Saytdagi reyting oynasi: haftaning hovlisi va eng hashamatli uylar shohsupasi.
-6. Kechki mahalla: ko‘chada to‘rt kishi, ustida niklar.
+6. Mahalla ko‘chasi: to‘rt do‘st, ustida niklar.
 
 Slaydlar: `postlar/32/1.png` … `6.png`
 
@@ -195,7 +195,7 @@ Bio’dagi havola orqali bepul uyingni ol.
 1. Oltin soatdagi 5-level uy, ustida oltin nik yorlig‘i.
 2. Saytdagi Tanga oynasi: kunlik bonus tugmasi va “Qanday topiladi” ro‘yxati.
 3. Kechki mahalla: do‘st bosqichlari 3, 10, 25 va 50 belgilari bilan.
-4. Bezakli 5-level hovli: basseyn, daraxtlar va mashina.
+4. Bezakli 5-level hovli yaqindan: basseyn, daraxtlar, mashina, ustida oltin nik va yuraklar.
 5. Saytdagi do‘kon oynasi: kategoriyalar qatori va tovarlar.
 6. Markazga yaqin uchastkalar va “Bosh maydon” belgisi.
 

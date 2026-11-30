@@ -468,3 +468,40 @@ Siz ruxsat bergan uch qism endi saytda.
 
 **Egasiga eslatma — akkauntni reytingdan yashirish:** Admin panel → Foydalanuvchilar → qidiruvga nikni yozing (masalan `nabiyev_7`) → qatordagi "Reytingda ko‘rsatmaslik" katagiga belgi qo'ying. Qaytarish uchun — belgini olib tashlang.
 
+
+## 26-qadam — admin "Xarita" muharriri olib tashlandi (2026-11-30)
+- Saytdagi xaritada **0 ta obyekt** bor edi — ko'chiradigan narsa yo'q; `packages/shared/data/scenery.json` bo'sh ro'yxat.
+- Admin'dan "Xarita" bo'limi va `map` huquqi olib tashlandi; saytda `?xarita=` qoralama ko'rish yo'q; manzara endi `scenery.json` dan chiziladi.
+- Baza (0048): `admin_map*` funksiyalari o'chiriladi, jadvallar zaxira sifatida qoladi, `objects` doim bo'sh.
+- Blender yo'li: `scenery` kolleksiyasi → `blender/scripts/scenery_export.py` → tekshiruv (uchastka/yo'l/bino ustiga tushsa — to'xtaydi). Qo'llanma README'da.
+- Tekshiruv: turlar ✅, testlar ✅, e2e ✅, tekshiruvchi ✅ (kod). **Saytga chiqmagan** — ruxsatingiz kerak (baza 0048 → Worker → sayt).
+
+## 27-qadam — Instagram "birga o‘yna" (10–12-postlar) (2026-11-30)
+- Yangi kadrlar: do'stlar hovlida (o'tirish, raqs, salom), ko'chada 4 do'st, mashinalar, mehmonga borish — odamlar katta, ustida umumiy niklar (`sening_niking`, `dostim`, `qoshnim`…), UI yo'q.
+- "Mahalla chatida gaplash" — saytning haqiqiy chat oynasi telefon ichida.
+- Open uslubi tuzatildi (1–12 hammasida): katta yozuv panel ichida, 104 px; "O‘YNA", "DO‘ST" tutuq belgisi harfga yopishgan. Chetda kesilgan niklar olib tashlandi.
+- Tekshiruvchi 5 ta kamchilik topdi — hammasi tuzatildi.
+- **Joylash tartibi:** 10 → 11 → 12; **11-postni profil tepasiga qadab qo‘ying.**
+
+## 28-qadam — yangi logotip (2026-11-30)
+- Sayt: brauzer yorlig'ida soddalashtirilgan belgi (16 px da ham ko'rinadi), yuklanish ekranida "Tungi shahar" logosi, telefon ekraniga qo'shilganda (Android va iPhone) yangi ikonka, havola ulashilganda yangi rasm (og). Rang `#0d1a2e`.
+- Admin: favicon va sarlavhada belgi. Instagram postlari ham yangi logo bilan.
+- Tekshiruv rasmlari: `docs/chat/logo/tekshiruv-ikonkalar.png`, `tekshiruv-og.png`. e2e ✅. **Saytga chiqmagan** — ruxsatingiz kerak.
+- **Siz qilasiz (Telegram):**
+  1. Bot rasmi: @BotFather → `/setuserpic` → @Citylanduz_bot → `docs/chat/logo/citylanduz-logo-512.png` yuboring.
+  2. Kanal rasmi: kanal → Tahrirlash → rasm → `citylanduz-logo-1080.png`.
+  3. Mini App rasmi kerak bo'lsa: @BotFather → bot sozlamalari.
+
+## 29-qadam — Instagram: 3 ta karusel (2026-11-30)
+- **A "Shahar va sening uying"** (31): kechki shahar, bepul uy botda, 1/3/5-level uylar bir ko'chada, bezakli hovli, oltin soat va tun surati, chaqiriq.
+- **B "Do‘stlar bilan birga"** (32): hovlida 3 do'st, piyoda va mashinada, mahalla chati, do'st uyi (yurak, sovg'a), reyting, chaqiriq.
+- **C "Tanga va bonuslar"** (33): kunlik bonus (Tanga oynasi), do'st shkalasi, haftaning hovlisi, do'kon, "Birinchi 100 kishi — asoschi, qolgan joylar: 98".
+- Har karusel 6 slayd, "2/6" raqami, alt matn, o'zbekcha va ruscha izoh. Xazina ovi saytda o'chiq — slayd almashtirildi.
+- Tekshiruvchi 3 ta kamchilik topdi (C4 kadri, B6 tungi dog'lar, A4 "5-leveldan" noto'g'ri) — hammasi tuzatildi, qayta tekshiruv ✅.
+- **Rasmlarni topish:** `docs/insta/joylash/` — joylash tartibida (`01-karusel-C`, `02-karusel-B`, `03-karusel-A`, keyin `04-post-01` … `15-post-12`), har birida `1.jpg …` va `izoh.txt`.
+- **Telegram orqali olish (siz qilasiz):**
+  1. Telegram'da botdan kelgan albomni oching → rasmlarni galereyaga saqlang.
+  2. Instagram'da rasmlarni shu tartibda tanlang.
+  3. Keyingi xabardagi izohni nusxalab qo'ying.
+  Yuborish uchun bot tokeni kompyuterga (`server/.dev.vars`) qo'yilishi kerak — keyin "Telegram'ga yubor" desangiz, yuboraman.
+- **Joylash tartibi:** C → B → A, keyin uchalasini profil tepasiga qadab qo'ying (A eng tepada).

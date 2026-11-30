@@ -37,6 +37,8 @@ const sendPost = async (folder) => {
   await call('sendMediaGroup', form);
   const text = readFileSync(path.join(dir, 'izoh.txt'), 'utf8');
   await call('sendMessage', new URLSearchParams({ chat_id: chat, text }));
+  const ru = path.join(dir, 'izoh-ru.txt');
+  if (existsSync(ru)) await call('sendMessage', new URLSearchParams({ chat_id: chat, text: readFileSync(ru, 'utf8') }));
   console.log(`yuborildi: ${folder} (${files.length} slayd)`);
 };
 
