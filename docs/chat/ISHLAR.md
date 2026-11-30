@@ -47,6 +47,9 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **24. Saytga chiqarish: 20-D yuklama, 22 reyting, 23 bo'limlar** — `docs/chat/CHIQARISH-24.md` (2026-11-30, saytda)
 - [x] **25. Tuzatish 11 — saytdagi kamchiliklar (hisoblagich, raqam formati, reyting yashirish, tutuq belgisi)** — `docs/chat/TUZATISH-11.md` (2026-11-30, saytda)
 - [ ] **26. Admin "Xarita" muharririni olib tashlash (manzara Blender orqali)** — `docs/chat/TUZATISH-12.md` (25-qadamdan keyin)
+- [ ] **27. Instagram: "Do'stlar bilan birga o'yna" — 10–12-postlar** — `docs/chat/INSTA-BIRGA.md` (26-qadamdan keyin)
+- [ ] **28. Yangi logotip — sayt, admin, PWA, ulashish rasmi, postlar** — `docs/chat/LOGO-28.md` (27-qadamdan keyin; 27-qadam postlari ham yangi logo bilan)
+- [ ] **29. Instagram: 3 ta karusel × 6 slayd — saytdagi hamma imkoniyatlar, har slayd rasmi matniga mos** — `docs/chat/INSTA-3KARUSEL.md` (28-qadamdan keyin — yangi logo bilan)
 
 ## Har qadamdan keyin
 

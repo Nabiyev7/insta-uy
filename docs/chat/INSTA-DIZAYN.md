@@ -26,7 +26,7 @@ Kechki osmon + shahar rasmi + yonib turgan oltin yo'llar va belgilar (ko'chmas m
 ### B) "Open House" uslubi (`uslub: open`)
 - Tepada rasm (0–690px), `background-size:1080px auto`, `position:center 30%`, `filter: saturate(.8) contrast(1.06) brightness(.9)` + tepadan yengil ko'k gradient.
 - Pastda to'q panel `#121826`.
-- **Ulkan ingichka yozuv:** 2 qator (top 600 va 770 — birinchi qator rasm chegarasini kesib o'tadi), Montserrat **200**, 150px, `letter-spacing:38px`, KATTA HARF. 1 qatorda ≤6 harf (sig'masa letter-spacing kamaytirilsin).
+- **Ulkan ingichka yozuv (2026-11-30 da o'zgardi — `INSTA-BIRGA.md` dagi "open uslubi tuzatildi" bo'limiga qara: yozuv to'liq panel ichida, rasm 0–600):** 2 qator, Montserrat **200**, 150px, `letter-spacing:38px`, KATTA HARF. 1 qatorda ≤6 harf (sig'masa letter-spacing kamaytirilsin).
 - Oltin qator (top 965): 22px 600, `#e7c48c`, keng oraliq.
 - Ikki qatorli izoh (top 1020): 38px 300, KATTA HARF.
 - **Raqamlar qatori** (top 1195): 3 ta "raqam / so'z" (21px 600, keng oraliq).
