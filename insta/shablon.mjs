@@ -98,32 +98,36 @@ const mapSlide = (s, frame) => {
     + `<div class="hd"><h1>${rich(s.sarlavha)}</h1><div class="div"></div><p class="sub">${rich(s.matn)}</p></div>`;
 };
 
-// ---------- "Open House" uslubi ----------
+// ---------- "Open House" uslubi (27-qadamdan: katta yozuv to'liq panel ichida, rasm 0–600) ----------
+export const OPEN = { photo: 600, w1: 660, w2: 785, size: 104 };
 const OPEN_CSS = `
 body { background: #121826; }
-.ph { position: absolute; left: 0; right: 0; top: 0; height: 690px; background-size: 1080px auto; background-position: center 30%; filter: saturate(.8) contrast(1.06) brightness(.9); }
+.ph { position: absolute; left: 0; right: 0; top: 0; height: ${OPEN.photo}px; background-size: cover; background-position: center 45%; filter: saturate(.8) contrast(1.06) brightness(.9); }
 .ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(40,70,120,.35), rgba(40,70,120,0) 45%); }
-.word { position: absolute; left: 76px; font-weight: 200; font-size: 150px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
-.w1 { top: 600px; } .w2 { top: 770px; }
-.tag { position: absolute; left: 80px; top: 965px; color: #e7c48c; font-weight: 600; font-size: 22px; letter-spacing: 5px; text-transform: uppercase; }
-.adr { position: absolute; left: 80px; right: 80px; top: 1020px; font-weight: 300; font-size: 38px; line-height: 1.45; letter-spacing: 1px; text-transform: uppercase; }
+.word { position: absolute; left: 76px; font-weight: 200; font-size: ${OPEN.size}px; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.word .ap { letter-spacing: 0; }
+.w1 { top: ${OPEN.w1}px; } .w2 { top: ${OPEN.w2}px; }
+.tag { position: absolute; left: 80px; top: 945px; color: #e7c48c; font-weight: 600; font-size: 22px; letter-spacing: 5px; text-transform: uppercase; }
+.adr { position: absolute; left: 80px; right: 80px; top: 1000px; font-weight: 300; font-size: 38px; line-height: 1.45; letter-spacing: 1px; text-transform: uppercase; }
 .st { position: absolute; left: 80px; top: 1195px; display: flex; gap: 64px; font-weight: 600; font-size: 21px; letter-spacing: 5px; text-transform: uppercase; }
 .st b { display: block; margin-bottom: 28px; }
 .brand { position: absolute; right: 76px; bottom: 62px; display: flex; align-items: center; gap: 34px; }
 .vr { width: 1px; height: 140px; background: rgba(255,255,255,.55); }
 .br { text-align: center; font-weight: 500; font-size: 17px; letter-spacing: 4px; line-height: 1.5; }
 `;
-/** 1 qatorda ≤ 6 harf — 38 px oraliq; uzunroq so'zda oraliq kamayadi (1080 px ga sig'sin). */
+/** 1 qatorda ≤ 7 harf — 22 px oraliq; uzunroq so'zda oraliq kamayadi (1080 px ga sig'sin). Tutuq belgisi harf hisoblanmaydi. */
 export const wordSpacing = (word) => {
-  const n = [...String(word ?? '')].length;
-  return n <= 6 ? 38 : Math.max(4, 38 - (n - 6) * 10);
+  const n = [...String(word ?? '').replace(/[‘’]/g, '')].length;
+  return n <= 7 ? 22 : Math.max(4, 22 - (n - 7) * 6);
 };
+/** Katta yozuvda tutuq belgisi oldingi harfga yopishadi ("O‘YNA" — "O ‘ Y N A" emas). */
+export const glueMarks = (html) => html.replace(/([^\s>])([‘’])/g, '<span class="ap">$1</span>$2');
 /** "1 Havola; 2 Nik; 3 Uy" → [[1, Havola], …] (birinchi so'z — raqam). */
 export const parseStats = (s) => String(s ?? '').split(';').map((x) => x.trim()).filter(Boolean).map((x) => { const m = /^(\S+(?: \d{3})*)\s+(.*)$/.exec(x); return m ? [m[1], m[2]] : [x, '']; });
 
 const openSlide = (s, frame) => {
   const stats = parseStats(s.raqamlar).map(([a, b]) => `<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
-  const word = (w, cls) => `<div class="word ${cls}" style="letter-spacing:${wordSpacing(w)}px">${esc(w)}</div>`;
+  const word = (w, cls) => `<div class="word ${cls}" style="letter-spacing:${wordSpacing(w)}px">${glueMarks(esc(w))}</div>`;
   return `<style>${OPEN_CSS}</style><div class="ph" style="background-image:url('${frame}')"></div>${word(s.soz1, 'w1')}${word(s.soz2, 'w2')}`
     + `<div class="tag">${esc(s.oltin)}</div><div class="adr">${rich(s.matn)}</div><div class="st">${stats}</div>`
     + `<div class="brand"><div class="vr"></div><div class="br">${LOGO_SVG(64, 3.6)}<br>CITYLAND<br>UZ</div></div>`;
@@ -146,6 +150,7 @@ h1 { font-weight: 800; font-size: 54px; line-height: 1.14; letter-spacing: 1px; 
 .msg.bot { background: #182533; border-bottom-left-radius: 8px; }
 .msg.me { align-self: flex-end; background: #2b5278; border-bottom-right-radius: 8px; }
 .buttons { display: grid; gap: 10px; max-width: 82%; }
+.scr { display: block; width: 100%; height: 100%; object-fit: cover; object-position: bottom; }
 .buttons span { display: block; text-align: center; padding: 16px; border-radius: 18px; background: #24384c; font-size: 24px; font-weight: 700; }
 `;
 const CHATS = {
@@ -156,9 +161,11 @@ const CHATS = {
     <div class="buttons"><span>Ha, to‘g‘ri</span><span>Qayta yozish</span></div>
     <div class="msg bot">Tayyor! Akkaunt ochildi. Pastdagi «Shahar» tugmasini bosing.</div>`,
 };
-const phoneSlide = (s, frame) => `<style>${PHONE_CSS}</style><div class="ph" style="background-image:url('${frame}')"></div>`
+/** `ekran: oyna-…` — saytning haqiqiy oynasi skrinshoti (build.mjs → OYNALAR) telefon ichida; aks holda bot suhbati. */
+const phoneScreen = (s, screen) => (screen ? `<img class="scr" src="${screen}" alt="">` : `<header><i>CL</i><div>CityLand UZ<small>bot</small></div></header><div class="chat">${CHATS[s.ekran] ?? ''}</div>`);
+const phoneSlide = (s, frame, screen) => `<style>${PHONE_CSS}</style><div class="ph" style="background-image:url('${frame}')"></div>`
   + `<div class="hd"><h1>${rich(s.sarlavha)}</h1><div class="div"></div><p class="sub">${rich(s.matn)}</p></div>`
-  + `<div class="phone"><header><i>CL</i><div>CityLand UZ<small>bot</small></div></header><div class="chat">${CHATS[s.ekran] ?? ''}</div></div>`;
+  + `<div class="phone">${phoneScreen(s, screen)}</div>`;
 
 // ---------- Oxirgi slayd (chaqiriq) — xarita uslubida, namunadagi joylashuv ----------
 export const CTA_DEFAULT = {
@@ -172,10 +179,10 @@ const ctaSlide = (s, frame) => mapSlide({ ...CTA_DEFAULT, ...Object.fromEntries(
 export const STYLES = ['xarita', 'open', 'telefon', 'chaqiriq'];
 
 /** Bitta slayd HTML. `s` — matnlar.md qatori (raqamlar allaqachon sozlamadan to'ldirilgan), `frame` — kadr (file:// URL). */
-export const slideHtml = (s, { frame }) => {
+export const slideHtml = (s, { frame, screen }) => {
   const body = { xarita: mapSlide, open: openSlide, telefon: phoneSlide, chaqiriq: ctaSlide }[s.tur];
   if (!body) throw new Error(`Noma’lum slayd turi: ${s.tur}`);
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}</style></head><body>${body(s, frame)}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}</style></head><body>${body(s, frame, screen)}</body></html>`;
 };
 
 /** 3×3 to'r (egasi uchun oldindan ko'rish): 9 postning bosh slaydlari. */

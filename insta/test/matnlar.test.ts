@@ -6,7 +6,7 @@ import { KADRLAR, fillPosts, parsePosts } from '../build.mjs';
 // @ts-expect-error — .mjs skript (turlarsiz)
 import { DEFAULT_COINS, coinSteps, fillCoins, fmt } from '../coins.mjs';
 // @ts-expect-error — .mjs skript (turlarsiz)
-import { markLabel, parseMarks, parsePin, parseRoutes, parseStats, slideHtml, wordSpacing } from '../shablon.mjs';
+import { OPEN, glueMarks, markLabel, parseMarks, parsePin, parseRoutes, parseStats, slideHtml, wordSpacing } from '../shablon.mjs';
 
 interface Slide { readonly tur: string; readonly sarlavha: string; readonly matn?: string; readonly kadr: string; readonly ekran?: string; readonly raqam?: string; readonly soz1?: string; readonly soz2?: string; readonly pin?: string; readonly belgilar?: string; readonly raqamlar?: string; readonly yollar?: string }
 interface Post { readonly id: string; readonly title: string; readonly izoh: string; readonly xeshteglar: string; readonly slides: readonly Slide[] }
@@ -14,8 +14,8 @@ const posts = parsePosts(readFileSync(new URL('../../docs/insta/matnlar.md', imp
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
 describe('matnlar.md', () => {
-  test('9 post (01–09), har birida 3–5 slayd', () => {
-    expect(posts.map((p) => p.id)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+  test('12 post (01–12; 10–12 — 27-qadam "birga o‘yna"), har birida 3–5 slayd', () => {
+    expect(posts.map((p) => p.id)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']);
     for (const p of posts) expect(p.slides.length, p.id).toBeGreaterThanOrEqual(3);
     for (const p of posts) expect(p.slides.length, p.id).toBeLessThanOrEqual(5);
   });
@@ -46,8 +46,8 @@ describe('matnlar.md', () => {
     expect(all).not.toMatch(/kishi yashaydi|allaqachon \d/i);
     expect(all).not.toMatch(/[Ѐ-ӿ]/);
   });
-  test('21-qadam: profil to‘ri shaxmat — 01 xarita, 02 open, … 09 xarita; oxirgi slayd hamma postda chaqiriq', () => {
-    expect(posts.map((p) => p.slides[0]!.tur)).toEqual(['xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita']);
+  test('21-qadam: profil to‘ri shaxmat — 01 xarita, 02 open, … 09 xarita, 10 open, 11 xarita, 12 open; oxirgi slayd hamma postda chaqiriq', () => {
+    expect(posts.map((p) => p.slides[0]!.tur)).toEqual(['xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open', 'xarita', 'open']);
     for (const p of posts) {
       expect(p.slides.at(-1)!.tur, p.id).toBe('chaqiriq');
       const look = (tur: string): string => (tur === 'chaqiriq' ? 'xarita' : tur);
@@ -59,6 +59,9 @@ describe('matnlar.md', () => {
       if (s.tur === 'open') {
         expect(s.soz1 && s.soz2, `${p.id}: ${s.sarlavha}`).toBeTruthy();
         expect(parseStats(s.raqamlar).length, p.id).toBe(3);
+        // 27-qadam: raqamlar ma'noli — "2 Rejim" kabi bo'sh gap yo'q, oltin qatorni takrorlamaydi.
+        expect(s.raqamlar, p.id).not.toMatch(/2 Rejim/);
+        for (const [, label] of parseStats(s.raqamlar)) expect((s as { oltin?: string }).oltin ?? '', `${p.id}: ${label}`).not.toBe(label);
       }
       if (s.tur !== 'xarita') continue;
       for (const m of parseMarks(s.belgilar)) {
@@ -80,10 +83,21 @@ describe('matnlar.md', () => {
     expect(slideHtml({ tur: 'chaqiriq', sarlavha: '', matn: '', kadr: 'tepa-oltin' }, { frame: 'file:///x.jpg' })).toContain('@Citylanduz_bot');
     expect(() => slideHtml({ tur: 'yoq', sarlavha: 'x', kadr: 'x' }, { frame: '' })).toThrow();
   });
-  test('uzun so‘zda harflar oralig‘i kamayadi (1080 px ga sig‘sin)', () => {
-    expect(wordSpacing('Bepul')).toBe(38);
-    expect(wordSpacing('Qo‘shni')).toBeLessThan(38);
+  test('uzun so‘zda harflar oralig‘i kamayadi (1080 px ga sig‘sin); tutuq belgisi harf hisoblanmaydi', () => {
+    expect(wordSpacing('Bepul')).toBe(22);
+    expect(wordSpacing('Qo‘shni')).toBe(22);
+    expect(wordSpacing('Mehmonga')).toBeLessThan(22);
     expect(wordSpacing('Juda-uzun-soz')).toBeGreaterThanOrEqual(4);
+  });
+  test('27-qadam: open — katta yozuv to‘liq panel ichida (rasm 0–600, yozuv tepasi ≥ 30 px pastda), 104 px; tutuq belgisi harfga yopishgan', () => {
+    expect(OPEN.photo).toBe(600);
+    expect(OPEN.w1 - OPEN.photo).toBeGreaterThanOrEqual(30);
+    expect(OPEN.size).toBe(104);
+    expect(glueMarks('O‘YNA')).toBe('<span class="ap">O</span>‘YNA');
+    expect(glueMarks('DO‘ST')).toBe('D<span class="ap">O</span>‘ST');
+    const html = slideHtml({ tur: 'open', sarlavha: 'Birga o‘yna', soz1: 'Birga', soz2: 'O‘yna', oltin: 'x', matn: 'y', raqamlar: 'Jonli Onlayn; 12 Mahalla; Bepul Uy', kadr: 'birga-hovli' }, { frame: 'file:///x.jpg' }) as string;
+    expect(html).toContain('<span class="ap">O</span>‘yna');
+    expect(html).toContain('font-size: 104px');
   });
 });
 

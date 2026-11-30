@@ -4,7 +4,7 @@
 
 - **Matnlar** (yagona manba): `matnlar.md` — sarlavha, kichik matn, kadr, izoh va xeshteglar. O'zgartirsangiz — `npm run insta`.
 - **Izohlar** (post ostiga yoziladigan matn): `izohlar.md` (avtomatik).
-- **Ko'rinish**: `korinish.png` — 9 postning bosh slaydlari 3×3 to'rda (1 → 9, chapdan o'ngga).
+- **Ko‘rinish**: `korinish.png` — 12 postning bosh slaydlari 3 ustunli to‘rda (1 → 12, chapdan o‘ngga).
 - **Slaydlar**: `postlar/01/1.png` … `postlar/09/N.png` (1080 × 1350).
 - **Kadrlar keshi**: `kadrlar/*.jpg` — `npm run insta -- --yangi` qaytadan oladi.
 
@@ -14,3 +14,9 @@
 3. Kadr nomlari va kamera joylari: `insta/build.mjs` → `KADRLAR`.
 
 Promo video va reels (INSTAGRAM-PROMT 2–3-bo'limlar) — hozircha qilinmagan.
+
+## 27-qadam: "birga o‘yna" (10–12-postlar)
+- Kadrlar `birga-*` — soxta o'yinchilar (faqat umumiy niklar) kadr olayotgan brauzerda qo'yiladi; jonli server ulanmaydi (`routeWebSocket`), kamera `director.pose` bilan aniq joylanadi.
+- `telefon` slaydida `ekran: oyna-chat` — saytning haqiqiy chat oynasi (umumiy niklar, soxta xabarlar) skrinshoti (`kadrlar/oyna-*.png`).
+- `{plan.mahallalar}` — mahallalar soni bosh rejadan.
+- Joylash tartibi: 10 → 11 → 12; **11-postni profil tepasiga qadab qo‘ying.**

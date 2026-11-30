@@ -80,3 +80,30 @@ Bio’dagi havola orqali bepul uyingni ol.
 #citylanduz #dostlar #3dshahar #uzbekistan #qoshni #obunachilarshahri
 
 Slaydlar: `postlar/09/1.png` … `3.png`
+
+## 10 · Birga o‘yna
+
+CityLand UZ — bu shunchaki uy emas. Do‘stlaring bilan shahar ko‘chalarida yurasan, mahalla chatida gaplashasan, bir-biringning hovlisiga borasan. Hammasi real vaqtda.
+Bio’dagi havola orqali bepul uyingni ol.
+
+#citylanduz #dostlar #birgaoyna #3dshahar #uzbekistan #obunachilarshahri
+
+Slaydlar: `postlar/10/1.png` … `4.png`
+
+## 11 · Do‘stlaring bilan birga yur
+
+Odamlar yuradi, mashina haydaydi, chatda gaplashadi — hammasi real vaqtda. Do‘stingni ko‘chada uchratib, salom berasan, mashinada birga shaharni aylanasan.
+Bio’dagi havola orqali bepul uyingni ol.
+
+#citylanduz #dostlar #birgaoyna #3dshahar #uzbekistan #onlayn
+
+Slaydlar: `postlar/11/1.png` … `3.png`
+
+## 12 · Mehmonga bor
+
+Do‘stingning uyini top, hovlisini yaqindan ko‘r, yurak bos va bezak sovg‘a qil. Do‘stingni chaqirsang — qo‘shni bo‘lasan va 500 tanga olasan.
+Bio’dagi havola orqali bepul uyingni ol.
+
+#citylanduz #dostlar #mehmon #3dshahar #uzbekistan #sovga
+
+Slaydlar: `postlar/12/1.png` … `4.png`

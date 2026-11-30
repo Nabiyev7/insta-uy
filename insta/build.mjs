@@ -68,11 +68,47 @@ export const KADRLAR = {
   'fon-oltin-2': { at: (c) => ({ x: c.spot.x, z: c.spot.z, yaw: 2.6, height: 80 }), photo: A('mid') },
   'fon-tun': { at: (c) => ({ x: c.spot.x, z: c.spot.z, yaw: 0.9, height: 60 }), photo: D() },
 };
+/** Soxta o'yinchilar (27-qadam): faqat umumiy niklar. u — uyga qarab o'ngga, v — uchastka old chetidan ko'cha tomonga (m; manfiy — hovli ichida);
+ *  a — harakat (0 turish, 1 yurish, 3 Salom, 4 Raqs, 5 O'tirish, 10+ mashina), f — qaragan tomon (0 — ko'chaga, π — uyga). */
+const P = (nick, u, v, a = 0, f = 0) => ({ nick, u, v, a, f });
+/** Uchastkaga nisbatan nuqta (u, v) → shahar koordinatasi (old tomon — uchastka burilishi bo'yicha). */
+export const plotPoint = (h, u, v) => {
+  const a = (h.rot * Math.PI) / 2;
+  const front = h.d / 2 + v;
+  return { x: h.x + Math.cos(a) * u + Math.sin(a) * front, z: h.z - Math.sin(a) * u + Math.cos(a) * front, yaw: a };
+};
+/** Odamlarga yaqin kamera: uchastka old chetidan v metrda, uyga qarab. */
+const near = (v, height, u = 0, turn = 0) => (c) => { const p = plotPoint(c.house, u, v); return { x: p.x, z: p.z, yaw: p.yaw + turn, height }; };
+/** Aniq kamera (director.pose): nishon — uchastkaga nisbatan (u, v), th m balandlikda; kamera nishondan dist m uzoqda, up m balandda,
+ *  turn burchakda (0 — ko'cha tomondan uyga qarab). */
+const cam = (u, v, dist, up, turn = 0, th = 1.2) => (c) => {
+  const t = plotPoint(c.house, u, v);
+  const a = t.yaw + turn;
+  return { x: t.x + Math.sin(a) * dist, y: up, z: t.z + Math.cos(a) * dist, tx: t.x, ty: th, tz: t.z };
+};
+const ODAMLAR = {
+  hovli: [P('dostim', -2.5, -6, 5, 0.6), P('qoshnim', 0.5, -4.5, 4, 0.5), P('sening_niking', 1.6, -7.5, 3, 0.2)],
+  kocha: [P('sening_niking', -4, 3, 1, Math.PI / 2), P('dostim', -1.3, 3.6, 3, 0.4), P('qoshnim', 1.3, 3, 1, -Math.PI / 2), P('mahalla_boshi', 3.8, 3.6, 0, 0)],
+  mashina: [P('dostim', -1, 7.5, 13, Math.PI / 2), P('qoshnim', 4.5, 5, 15, -Math.PI / 2), P('sening_niking', -3, 3.2, 3, 0), P('opajon_uyi', -1.2, 3.4, 1, Math.PI / 2)],
+  tun: [P('sening_niking', -4, 3, 1, Math.PI / 2), P('dostim', -1.3, 3.6, 3, 0.4), P('qoshnim', 1.3, 3, 4, 0), P('mahalla_boshi', 3.8, 3.6, 0, 0)],
+  mehmon: [P('sening_niking', 0, 1.5, 3, Math.PI)],
+};
+Object.assign(KADRLAR, {
+  'birga-hovli': { at: near(-5, 12), pose: cam(0, -5.5, 9, 7.5, -0.5, 1.2), photo: A('mid'), prep: { tier: 5, decor: 'full', nick: 'opajon_uyi', label: 'plain' }, nicks: 'one', people: ODAMLAR.hovli },
+  'birga-kocha': { at: near(4, 12), pose: cam(0, 3.2, 14, 4, 0.3, 2.4), photo: A('mid'), prep: { tier: 4, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.kocha },
+  'birga-mashina': { at: near(6, 14), pose: cam(0.5, 5.5, 15, 7, 0.55, 1.5), photo: A('mid'), prep: { tier: 4, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.mashina },
+  'birga-tun': { at: near(4, 12), pose: cam(0, 3.2, 14, 4, 0.3, 2.4), photo: D('mid'), prep: { tier: 5, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.tun },
+  'birga-mehmon': { at: near(0, 14), pose: cam(0, -3, 15, 6.5, 0.15, 3), photo: A('low'), prep: { tier: 5, decor: 'full', nick: 'dostim_uyi', label: 'gold', hearts: 12 }, nicks: 'one', people: ODAMLAR.mehmon },
+  'birga-mehmon-2': { at: near(0, 14), pose: cam(0, -3, 16, 8, 0.3, 6), photo: A('low'), prep: { tier: 5, decor: 'full', nick: 'dostim_uyi', label: 'gold', hearts: 12 }, nicks: 'one', people: ODAMLAR.mehmon },
+});
+
 /** Bezakli hovli (5-level): yangi bezaklar — mashina, basseyn, stol, daraxtlar, gulzor, kuchuk, chiroqlar. */
 const FULL_DECOR = ['garaj_oldi:avto_sedan', 'old_hovli_chap:dam_basseyn', 'old_hovli_ong:dam_stol', 'burchak_1:daraxt_olma', 'burchak_2:daraxt_gilos', 'burchak_3:daraxt_palma', 'darvoza_yoni:gul_zor', 'p1:pet_dog', 'lamps:light_lamps', 'path:path_stone', 'fence:fence_ornate', 'gate:gate_carved'];
 
 const shootFrames = async (browser, ids) => {
   const ctx = await browser.newContext({ viewport: { width: 540, height: 675 }, deviceScaleFactor: 2 });
+  // Jonli server ulanmaydi: uning yangilanishi soxta o'yinchilarni o'chirib yuboradi (faqat shu brauzerda).
+  await ctx.routeWebSocket(/socket.io/, () => undefined);
   await ctx.addInitScript(() => { localStorage.setItem('quality', 'high'); localStorage.setItem('intro', '1'); localStorage.setItem('theme', 'dark'); });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('sahifa xatosi:', e.message));
@@ -92,7 +128,7 @@ const shootFrames = async (browser, ids) => {
     for (const a of pts) { const k = pts.filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 45).length; if (k > n) { n = k; best = a; } }
     const open = new Set(s.boot.districts.filter((d) => d.open).map((d) => d.id));
     const free = s.plan.plots.filter((p) => p.type === 'hovli' && open.has(p.districtId) && !s.houses.has(p.id)).sort((a, b) => Math.hypot(a.x - best.x, a.z - best.z) - Math.hypot(b.x - best.x, b.z - best.z))[0];
-    return { spot: { x: best.x, z: best.z }, house: { id: best.id, x: best.x, z: best.z }, free: { id: free.id, x: free.x, z: free.z } };
+    return { spot: { x: best.x, z: best.z }, house: { id: best.id, x: best.x, z: best.z, rot: best.rot, w: best.w, d: best.d }, free: { id: free.id, x: free.x, z: free.z } };
   });
   const base = await page.evaluate((id) => window.__named.get(id), c.house.id);
   for (const id of ids) {
@@ -113,7 +149,11 @@ const shootFrames = async (browser, ids) => {
       await page.evaluate((v) => Object.assign(window.__city, { view: v, flight: null }), { x: c.free.x, z: c.free.z, yaw: 0.75, height: 20 });
       await page.waitForTimeout(BUILD_SHOT_MS - 1200);
     } else {
-      await page.evaluate((v) => { window.__setMode('city'); Object.assign(window.__city, { view: v, flight: null }); }, k.at(c));
+      await page.evaluate((list) => {
+        window.__remotes.clear();
+        for (const [i, r] of list.entries()) window.__remotes.set(`soxta${i}`, { id: `soxta${i}`, nick: r.nick, look: {}, x: r.x, z: r.z, yaw: r.yaw, tx: r.x, tz: r.z, tyaw: r.yaw, anim: r.a });
+      }, (k.people ?? []).map((p) => { const q = plotPoint(c.house, p.u, p.v); return { nick: p.nick, x: q.x, z: q.z, yaw: q.yaw + p.f, a: p.a }; }));
+      await page.evaluate(([v, pose]) => { window.__setMode('city'); Object.assign(window.__city, { view: v, flight: null }); window.__director.pose = pose; }, [k.at(c), k.pose ? k.pose(c) : null]);
       await page.waitForTimeout(2600);
     }
     const b64 = await page.evaluate(async () => {
@@ -132,6 +172,48 @@ const shootFrames = async (browser, ids) => {
   await ctx.close();
 };
 
+// ---------- 2b. Sayt oynalari (telefon ramkasi uchun): haqiqiy oyna, umumiy niklar ----------
+const MSG = (nick, text, min) => ({ nick, text, min });
+const CHAT_LINES = [MSG('qoshnim', 'Salom qo‘shnilar!', 14), MSG('opajon_uyi', 'Kim basseyn qurdi? Zo‘r chiqibdi', 11), MSG('dostim', 'Kechqurun markazda uchrashamizmi?', 7), MSG('mahalla_boshi', 'Albatta, soat 8 da favvora oldida', 5), MSG('sening_niking', 'Uyimga mehmonga keling', 2)];
+/** Soxta kirgan odam (faqat shu brauzerda): mahalla chati ko'rinsin. */
+const fakeProfile = (plot) => ({ id: 'soxta', login: 'sening_niking', instagram: 'sening_niking', role: 'user', perms: [], badges: [], avatar: {}, telegram: true, coins: 1250, ref: 'soxta', free_used: true, wants_news: false, serials: {}, streak: 1, daily_done: true, daily_next: null, channel_paid: true, owner: false, sent_today: 0, treasures_today: 0, invited: 0,
+  plots: [{ plot, status: 'owned', tier: 4, decor: [], address: '', label: 'plain', bio: null }], decor: {}, transfers: [], notes: [] });
+export const OYNALAR = {
+  'oyna-chat': async (page, c) => {
+    const district = await page.evaluate((id) => window.__app.getState().plotById.get(id).districtId, c.house.id);
+    const now = Date.now();
+    const lines = CHAT_LINES.map((m, i) => ({ id: `s${i}`, channel: district, nick: m.nick, author: `a${i}`, text: m.text, at: now - m.min * 60_000 }));
+    await page.evaluate(([p, chat]) => window.__app.setState({ profile: p, authState: 'user', chat, panel: { kind: 'chat' }, trail: [] }), [fakeProfile(c.house.id), lines]);
+    await page.getByRole('button', { name: /Mahalla/ }).first().click();
+  },
+};
+const shootWindows = async (browser, ids, c0) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await ctx.routeWebSocket(/socket.io/, () => undefined);
+  await ctx.addInitScript(() => { localStorage.setItem('quality', 'high'); localStorage.setItem('intro', '1'); localStorage.setItem('lang', 'uz'); });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => console.log('sahifa xatosi:', e.message));
+  await page.goto(SITE);
+  await page.locator('.topbar').waitFor({ timeout: 60_000 });
+  await page.waitForFunction(() => window.__app.getState().houses.size > 50, null, { timeout: 60_000 });
+  // Fondagi uy niklari ham umumiy so'zlarga (demo_… ko'rinmasin).
+  await page.evaluate((nicks) => { const s = window.__app.getState(); window.__app.setState({ houses: new Map([...s.houses].map(([id, h], i) => [id, { ...h, nick: nicks[i % nicks.length], badge: null }])) }); }, NICKS);
+  const c = c0 ?? await page.evaluate(() => { const s = window.__app.getState(); const id = [...s.houses.keys()].find((k) => s.plotById.get(k)?.type === 'hovli'); return { house: { id } }; });
+  for (const id of ids) {
+    const fn = OYNALAR[id];
+    if (!fn) throw new Error(`Noma’lum oyna: ${id}`);
+    await fn(page, c);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: path.join(FRAMES, `${id}.png`) });
+    console.log(`oyna: ${id}`);
+  }
+  await ctx.close();
+};
+
+/** Matndagi `{plan.mahallalar}` — bosh rejadan (qo'lda yozilmaydi). */
+const PLAN_FACTS = (() => { const p = JSON.parse(readFileSync(path.join(root, 'packages/shared/data/masterplan.json'), 'utf8')); return { mahallalar: p.districts.length }; })();
+export const fillPlan = (text, facts = PLAN_FACTS) => String(text ?? '').replace(/\{plan\.(\w+)\}/g, (_, k) => { if (!(k in facts)) throw new Error(`Bosh reja qiymati topilmadi: plan.${k}`); return String(facts[k]); });
+
 // ---------- 3. Slaydlar ----------
 const renderSlides = async (browser, posts, coins) => {
   const ctx = await browser.newContext({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
@@ -144,7 +226,8 @@ const renderSlides = async (browser, posts, coins) => {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     for (const [i, s] of post.slides.entries()) {
-      const html = slideHtml(s, { frame: pathToFileURL(path.join(FRAMES, `${s.kadr}.jpg`)).href });
+      const screen = s.ekran?.startsWith('oyna-') ? pathToFileURL(path.join(FRAMES, `${s.ekran}.png`)).href : undefined;
+      const html = slideHtml(s, { frame: pathToFileURL(path.join(FRAMES, `${s.kadr}.jpg`)).href, screen });
       const file = path.join(tmp, 'slayd.html');
       writeFileSync(file, html);
       await page.goto(pathToFileURL(file).href);
@@ -175,7 +258,7 @@ const writeCaptions = (posts) => {
 
 /** Matndagi `{coins.…}` → sozlamadagi raqam (izoh, sarlavha, matn, raqam). */
 export const fillPosts = (posts, coins) => posts.map((p) => ({
-  ...p, izoh: fillCoins(p.izoh, coins), slides: p.slides.map((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, fillCoins(v, coins)]))),
+  ...p, izoh: fillPlan(fillCoins(p.izoh, coins)), slides: p.slides.map((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, fillPlan(fillCoins(v, coins))]))),
 }));
 
 const main = async () => {
@@ -188,6 +271,8 @@ const main = async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   try {
     if (missing.length) await shootFrames(browser, missing);
+    const screens = [...new Set(posts.flatMap((p) => p.slides.map((s) => s.ekran).filter((e) => e?.startsWith('oyna-'))))].filter((id) => isFresh || !existsSync(path.join(FRAMES, `${id}.png`)));
+    if (screens.length) await shootWindows(browser, screens);
     await renderSlides(browser, posts, coins);
   } finally {
     await browser.close();
