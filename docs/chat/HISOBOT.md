@@ -455,3 +455,16 @@ Siz ruxsat bergan uch qism endi saytda.
   - tekshiruv skriptidagi eski "Top" nomi "Reyting" ga yangilandi.
 - **Orqaga qaytarish** kerak bo'lsa: Pages'da oldingi deploy, Worker'da oldingi versiya. Baza o'zgarishlari faqat qo'shimcha, eskisini buzmaydi.
 - **Eski shoxchalar** (`20-yuklama`, `22-reyting`, `23-bolimlar`, `chiqarish-24`) GitHub'da qoldi. O'chirishni xohlasangiz, ayting.
+
+## 25-qadam — Tuzatish 11: saytdagi kamchiliklar (2026-11-30)
+- **Hisoblagich:** shaharda 50 tadan kam uy bo'lsa, "Bugun 0 kishi uy oldi" o'rniga "Asoschi joylari: 98 ta qoldi · +1 000 tanga" chiqadi (joylar tugasa — "Birinchilardan bo‘ling!"). 50 dan ko'p bo'lganda, bugun hech kim uy olmagan bo'lsa — "Shaharda M ta uy". Chegara Admin → Sozlamalar → `lively_min_total`.
+- **Raqamlar:** saytda hamma raqam bitta formatda: "0 / 50 000", "1 000". Saylov bo'lmasa "Saylov" bo'limi ko'rinmaydi.
+- **Reytingdan yashirish:** Admin → Foydalanuvchilar'da yangi "Reytingda ko‘rsatmaslik" belgisi. Belgilangan akkaunt reytingning uchala ro'yxatida ham ko'rinmaydi, o'zi "Siz reytingda ko‘rsatilmaysiz" deb ko'radi. Har o'zgarish audit jurnaliga yoziladi.
+- **Tutuq belgisi:** sayt, admin, bot va Instagram matnlarida yagona: "Do‘kon", "Sovg‘alar" (‘), "Bio’dagi", "ma’lum" (’). Buni avtomatik tekshiradigan test bor.
+- **Mayda:** pastki menyu tugmalariga o'qish dasturi uchun nom; tor telefonda "4-level" ikkiga bo'linmaydi, ruscha uy kartasi ekrandan chiqmaydi, reytingda nikingiz to'liq ko'rinadi; "Mening uyim"dagi manzil ruscha tilda ruscha.
+- **Tekshiruv:** turlar ✅, unit testlar 597/597 ✅, e2e ✅, tekshiruvchi — kod bo'yicha ✅ (bosh reja qulfi buzilmagan).
+- **Hal bo'lmagan:** `THREE.Clock` ogohlantirishi qoldi (R3F kutubxonasi ichida; SAVOLLAR.md). Bazadagi matnlar (bezak va mahalla nomlari) hali oddiy "'" bilan.
+- **Saytga chiqarish:** zaxira olindi (`.zaxira/oldin-25-qadam-20261130-1350.json` va Telegram), lekin bazaga o'tkazish buyrug'i ruxsat tizimi tomonidan to'xtatildi — egasining tasdig'ini kutmoqda.
+
+**Egasiga eslatma — akkauntni reytingdan yashirish:** Admin panel → Foydalanuvchilar → qidiruvga nikni yozing (masalan `nabiyev_7`) → qatordagi "Reytingda ko‘rsatmaslik" katagiga belgi qo'ying. Qaytarish uchun — belgini olib tashlang.
+
