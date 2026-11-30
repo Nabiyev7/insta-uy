@@ -63,7 +63,7 @@ const route = async (req: Request, ctx: Ctx, path: string): Promise<Response> =>
 const corsHeaders = (req: Request, ctx: Ctx): Record<string, string> => {
   const origin = req.headers.get('origin');
   const isAllowed = origin !== null && ctx.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).includes(origin);
-  return isAllowed ? { 'access-control-allow-origin': origin, vary: 'origin', 'access-control-allow-headers': 'content-type,authorization', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-expose-headers': 'etag' } : {};
+  return isAllowed ? { 'access-control-allow-origin': origin, vary: 'origin', 'access-control-allow-headers': 'content-type,authorization', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-expose-headers': 'etag,x-delta' } : {};
 };
 
 export type ErrorLog = (message: string, error: unknown) => void;

@@ -68,6 +68,13 @@ export class ChatLog {
     return found;
   }
 
+  /** Odamning barcha xabarlarini o'chiradi; o'chganlar (ID va kanal — faqat o'sha xonaga xabar beriladi). */
+  forgetMessages(userId: string): { readonly id: string; readonly channel: number }[] {
+    const gone = this.history.filter((m) => m.userId === userId).map((m) => ({ id: m.id, channel: m.channel }));
+    this.forget(userId);
+    return gone;
+  }
+
   /** Odamning barcha xabarlarini o'chiradi; o'chgan xabarlar ID lari. */
   forget(userId: string): string[] {
     const gone = this.history.filter((m) => m.userId === userId).map((m) => m.id);

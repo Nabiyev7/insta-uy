@@ -1,5 +1,6 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import { loginEmail } from '../../../../packages/shared/src/index.ts';
+import { applyCityDelta, isCityDelta } from '../logic/cityDelta.ts';
 
 /** Lokal muhitda vite proksi orqali bir xil manzil ishlatiladi. */
 const origin = typeof location === 'undefined' ? 'http://localhost' : location.origin;
@@ -23,7 +24,7 @@ export const rpc = async <T>(fn: string, args: Readonly<Record<string, unknown>>
 const SNAP_TIMEOUT_MS = 8000;
 /** Ommaviy ma'lumot serverning 1 daqiqalik snapshotidan (brauzer ETag bilan qayta tekshiradi — o'zgarmasa 304).
  *  Server javob bermasa — to'g'ridan-to'g'ri bazadan (sayt ishlayveradi). */
-export const snap = async <T>(name: 'city' | 'boot' | 'catalog' | 'sets', fn: string): Promise<T> => {
+export const snap = async <T>(name: 'city' | 'boot' | 'catalog' | 'sets' | 'salute', fn: string): Promise<T> => {
   try {
     const res = await fetch(`${API_URL}/snap/${name}`, { signal: AbortSignal.timeout(SNAP_TIMEOUT_MS) });
     if (res.ok) return (await res.json()) as T;
@@ -31,6 +32,27 @@ export const snap = async <T>(name: 'city' | 'boot' | 'catalog' | 'sets', fn: st
     // tarmoq yoki server — pastdagi zaxira yo'l
   }
   return rpc<T>(fn);
+};
+
+/** Uylar (20-qadam D): oldingi versiya bo'lsa faqat o'zgarganlar so'raladi (`?since=`); o'zgarmagan bo'lsa 304 — deyarli 0 bayt. */
+let cityCache: { readonly etag: string; readonly rows: readonly CityRow[] } | null = null;
+export const snapCity = async (): Promise<readonly CityRow[]> => {
+  try {
+    const known = cityCache;
+    const res = await fetch(`${API_URL}/snap/city${known ? `?since=${encodeURIComponent(known.etag)}` : ''}`, { signal: AbortSignal.timeout(SNAP_TIMEOUT_MS) });
+    if (res.status === 304 && known) return known.rows;
+    if (res.ok) {
+      const body: unknown = await res.json();
+      const rows = res.headers.get('x-delta') === '1' && known && isCityDelta(body) ? applyCityDelta(known.rows, body as { set: readonly CityRow[]; del: readonly string[] }) : (body as readonly CityRow[]);
+      const etag = res.headers.get('etag');
+      cityCache = etag && Array.isArray(rows) ? { etag, rows } : null;
+      return rows;
+    }
+  } catch {
+    // tarmoq yoki server — pastdagi zaxira yo'l
+  }
+  cityCache = null;
+  return rpc<readonly CityRow[]>('api_city');
 };
 
 export const post = async <T>(path: string, body: unknown, isAuthed = false): Promise<T> => {

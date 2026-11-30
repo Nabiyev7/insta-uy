@@ -23,7 +23,20 @@ const isFresh = !existsSync(path.join(dataRoot, 'db'));
 mkdirSync(dataRoot, { recursive: true });
 const db = await openDb(path.join(dataRoot, 'db'));
 const keys = makeKeys(DEV_SECRET);
-const emulator = createEmulator(db, keys, path.join(dataRoot, 'storage'));
+const realEmulator = createEmulator(db, keys, path.join(dataRoot, 'storage'));
+/** Yuk sinovi uchun (20-qadam D): "Supabase"ga (emulyatorga) kelgan har so'rov sanaladi — GET /dev/stats. */
+const supabaseCalls = new Map<string, number>();
+const emulator = (req: Request): Promise<Response> => {
+  const p = new URL(req.url).pathname;
+  const key = /^\/rest\/v1\/rpc\/(\w+)$/.exec(p)?.[1] ?? p.split('/').slice(0, 4).join('/');
+  supabaseCalls.set(key, (supabaseCalls.get(key) ?? 0) + 1);
+  return realEmulator(req);
+};
+const devStats = (): string => {
+  const cpu = process.cpuUsage();
+  const total = [...supabaseCalls.values()].reduce((a, b) => a + b, 0);
+  return JSON.stringify({ total, byName: Object.fromEntries([...supabaseCalls].sort((a, b) => b[1] - a[1])), rssMb: Math.round(process.memoryUsage().rss / 1048576), cpuMs: Math.round((cpu.user + cpu.system) / 1000) });
+};
 const base = `http://127.0.0.1:${port}`;
 const origins = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://localhost:5174').split(',');
 
@@ -44,6 +57,10 @@ const toRequest = async (req: IncomingMessage): Promise<Request> => {
   return new Request(`${base}${req.url ?? '/'}`, { method: req.method ?? 'GET', headers, ...(hasBody ? { body: Buffer.concat(chunks) } : {}) });
 };
 const serve = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+  if (req.url === '/dev/stats') {
+    res.writeHead(200, { 'content-type': 'application/json' }).end(devStats());
+    return;
+  }
   const request = await toRequest(req);
   const isEmulator = /^\/(rest|auth|storage)\/v1\//.test(new URL(request.url).pathname);
   const out = isEmulator ? await emulator(request) : await handle(request, ctx(req.socket.remoteAddress ?? 'local'), logError);

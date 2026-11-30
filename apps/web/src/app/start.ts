@@ -5,14 +5,17 @@ import { isTelegramLaunch, startMiniApp } from './telegram.ts';
 import { onSession, rpc, supabase } from './api.ts';
 import { startAudio } from './audio.ts';
 import { applyLoginLink } from './login.ts';
-import { connectMultiplayer } from './multiplayer.ts';
+import { connectMultiplayer, isLiveConnected } from './multiplayer.ts';
 import { getApp, loadPlan, openPanel, refreshBoot, refreshCatalog, refreshHouses, refreshProfile, setApp, setting, toast, write } from './store.ts';
 import { newNeighbourNick } from '../logic/lively.ts';
+import { jittered } from '../logic/cityDelta.ts';
 import { translate } from './i18n.ts';
 import { exposeVideoApi } from './videoMode.ts';
 
 /** Uylar 2 daqiqada, umumiy sozlamalar 5 daqiqada (bepul tarif: Workers kuniga 100 000 so'rov — YUKLAMA-HISOBOT.md). */
 const REFRESH_MS = 120_000;
+/** Hamma bir vaqtda so'ramasin (20-qadam D): ±10 s. */
+const REFRESH_JITTER_MS = 10_000;
 const BOOT_EVERY = 3;
 let ticks = 0;
 const PING_MS = 45_000;
@@ -155,16 +158,20 @@ const runBackground = async (): Promise<void> => {
       void connectMultiplayer().catch(() => undefined);
     }, 0);
   });
-  setInterval(() => {
-    if (document.hidden) return;
-    ticks += 1;
-    void Promise.allSettled([refreshCity(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot().then(applyDraftMap)] : [])]);
-  }, REFRESH_MS);
+  const refreshLoop = (): void => {
+    setTimeout(() => {
+      refreshLoop();
+      if (document.hidden) return;
+      ticks += 1;
+      void Promise.allSettled([refreshCity(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot().then(applyDraftMap)] : [])]);
+    }, jittered(REFRESH_MS, REFRESH_JITTER_MS));
+  };
+  refreshLoop();
   setInterval(() => {
     const s = getApp();
     if (!s.profile && !document.hidden) void supabase.auth.getSession().then(({ data }) => (data.session ? refreshProfile() : undefined)).catch(() => undefined);
-    // Kunlik faollik: bir kunda har tuman uchun bir marta (yuklama — odamlar soniga qarab baza so'rovi o'smaydi).
-    if (s.profile && !document.hidden) pingOnce(s.district);
+    // Kunlik faollik: jonli serverga ulangan bo'lsa — uni server o'zi to'plab yozadi (20-qadam D); aks holda kuniga har tuman uchun bir marta.
+    if (s.profile && !document.hidden && !isLiveConnected()) pingOnce(s.district);
   }, PING_MS);
   if (getApp().isSound) addEventListener('pointerdown', startAudio, { once: true });
 };

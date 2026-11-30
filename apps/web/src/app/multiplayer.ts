@@ -16,9 +16,10 @@ interface Who { readonly id: string; readonly nick: string | null; readonly look
 type Snap = readonly [string, number, number, number, number];
 const profiles = new Map<string, Who>();
 
-const onSnapshot = (list: readonly Snap[], online: number): void => {
+/** `partial` (20-qadam D): server bu tikda faqat yaqindagilarni yubordi — uzoqdagilar o'chirilmaydi (ular har ikkinchi tikda keladi). */
+const onSnapshot = (list: readonly Snap[], online: number, partial?: number): void => {
   const seen = new Set(list.map((s) => s[0]));
-  for (const id of remotes.keys()) if (!seen.has(id)) remotes.delete(id);
+  if (partial !== 1) for (const id of remotes.keys()) if (!seen.has(id)) remotes.delete(id);
   for (const [id, x, z, yaw, anim] of list) {
     const who = profiles.get(id);
     const known = remotes.get(id);
@@ -86,6 +87,8 @@ export const disconnectMultiplayer = (): void => {
   socket = null;
   remotes.clear();
 };
+/** Jonli serverga ulangan (u holda kunlik faollikni server o'zi yozadi). */
+export const isLiveConnected = (): boolean => socket?.connected === true;
 export const sendChat = (channel: number, text: string): void => { socket?.emit('chat', { channel, text }); };
 /** Akkaunt o'chirilganda chatdagi xabarlar ham o'chadi. */
 export const forgetMe = (): void => { socket?.emit('forget_me'); };

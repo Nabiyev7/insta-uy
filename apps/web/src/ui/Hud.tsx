@@ -7,7 +7,7 @@ import { money, useT, type Key } from '../app/i18n.ts';
 import { setMode } from '../app/modes.ts';
 import { here, input, player, type Mode } from '../app/runtime.ts';
 import { backPanel, openAuth, openPanel, openRoot, setApp, useApp, type Panel } from '../app/store.ts';
-import { rpc } from '../app/api.ts';
+import { snap } from '../app/api.ts';
 import { goToPlot, nearestFree } from '../app/actions.ts';
 import { countLine, showClaimMarks } from '../logic/lively.ts';
 import { getApp, setting } from '../app/store.ts';
@@ -223,7 +223,7 @@ function SaluteBanner(): React.JSX.Element | null {
   const [row, setRow] = useState<SaluteRow | null>(null);
   useEffect(() => {
     let isAlive = true;
-    const load = (): void => { void rpc<SaluteRow | null>('api_salute').then((r) => { if (isAlive) setRow(r); }).catch(() => undefined); };
+    const load = (): void => { void snap<SaluteRow | null>('salute', 'api_salute').then((r) => { if (isAlive) setRow(r); }).catch(() => undefined); };
     load();
     const id = setInterval(load, SALUTE_POLL_MS);
     return () => { isAlive = false; clearInterval(id); };
