@@ -11,7 +11,7 @@ izoh: Instagram obunachilari uchun 3D shahar ochildi. Har bir uy — bitta obuna
 Bio’dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #3dshahar #uzbekistan #obunachilarshahri #bepuluy #instagramuz
 - tur: xarita | sarlavha: Shahar ochildi. / Joyingizni tanlang | matn: **CityLand UZ** — obunachilar uchun 3D shahar. / Bepul uy va ustida sizning nikingiz. | kadr: bosh-joy | shift: 220 | pin: 538,870,Sizning uyingiz | belgilar: 804,720,80,Bo‘sh uchastka; 600,670,40,Markaz,dim; 250,720,60,Mahalla; 900,1040,70,Katta yo‘l | yollar: M538 870 C 520 790, 560 710, 600 670; M538 870 C 640 820, 720 760, 804 720; M538 870 C 400 930, 200 960, -20 1010; M538 870 C 700 920, 900 930, 1100 900; M538 870 C 500 1000, 420 1150, 380 1400
-- tur: open | sarlavha: Bepul uy | soz1: Bepul | soz2: Uy | oltin: Har bir obunachiga bittadan | matn: Ustida — sizning Instagram nikingiz / Shahar 3×3 km | raqamlar: 1 Uy; 5 Level; {plan.mahallalar} Mahalla | kadr: mahalla-nik
+- tur: open | sarlavha: Bepul uy | soz1: Bepul | soz2: Uy | oltin: Har bir obunachiga bittadan | matn: Ustida — sizning Instagram nikingiz / Shahar 3×3 km | raqamlar: 1 Uy; 5 Level; {plan.mahallalar} Mahalla | kadr: mahalla-oltin-2
 - tur: chaqiriq | sarlavha: Uyingiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: tepa-oltin
 
 ## 02 · Bepul uy 3 qadamda
@@ -79,15 +79,15 @@ izoh: Taklif havolangni do‘stlaringga ulash. Har do‘sting uy olsa — {coins
 Bio’dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #dostlar #3dshahar #uzbekistan #qoshni #obunachilarshahri
 - tur: xarita | sarlavha: Taklif / shkalasi | matn: Har bir do‘st — **+{coins.referral} tanga.** / Bosqichlarda katta bonus. | kadr: tun-2 | shift: 250 | pin: 650,960,Siz | belgilar: 810,830,70,10 do‘st / +{coins.referralSteps.10}; 160,770,70,3 do‘st / +{coins.referralSteps.3}; 600,700,40,25 do‘st / +{coins.referralSteps.25}; 900,1075,70,50 do‘st / +{coins.referralSteps.50} | yollar: M650 960 C 700 900, 760 860, 810 830; M650 960 C 480 900, 250 820, 40 770; M650 960 C 630 850, 610 760, 600 700; M650 960 C 800 1050, 950 1080, 1100 1060
-- tur: open | sarlavha: Do‘st bonusi | soz1: Bonus | soz2: +{coins.referralSteps.50} | oltin: 50 do‘st · bir marta | matn: 3 · 10 · 25 · 50 do‘st / har bosqichda tanga | raqamlar: +{coins.referralSteps.3} 3 do‘st; +{coins.referralSteps.10} 10 do‘st; +{coins.referralSteps.25} 25 do‘st | kadr: mahalla-nik-2
+- tur: open | sarlavha: Do‘st bonusi | soz1: Bonus | soz2: +{coins.referralSteps.50} | oltin: 50 do‘st · bir marta | matn: 3 · 10 · 25 · 50 do‘st / har bosqichda tanga | raqamlar: +{coins.referralSteps.3} 3 do‘st; +{coins.referralSteps.10} 10 do‘st; +{coins.referralSteps.25} 25 do‘st | kadr: fon-oltin
 - tur: chaqiriq | sarlavha: Uyingiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: tepa-oltin
 
 ## 10 · Birga o‘yna
 izoh: CityLand UZ — bu shunchaki uy emas. Do‘stlaring bilan shahar ko‘chalarida yurasan, mahalla chatida gaplashasan, bir-biringning hovlisiga borasan. Hammasi real vaqtda.
 Bio’dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #dostlar #birgaoyna #3dshahar #uzbekistan #obunachilarshahri
-- tur: open | sarlavha: Birga o‘yna | soz1: Birga | soz2: O‘yna | oltin: Do‘stlar · qo‘shnilar · mahalla | matn: Do‘stlaringiz bilan yuring / Bir mahallada yashang | raqamlar: Jonli Onlayn; {plan.mahallalar} Mahalla; Bepul Uy | kadr: birga-hovli
-- tur: xarita | sarlavha: Do‘stlaring bilan / birga yur | matn: Shahar jonli — **hamma real vaqtda.** | kadr: birga-kocha | shift: 300 | belgilar: 410,1195,330,Salom!
+- tur: open | sarlavha: Birga o‘yna | soz1: Birga | soz2: O‘yna | oltin: Do‘stlar · qo‘shnilar · mahalla | matn: Do‘stlaringiz bilan yuring / Bir mahallada yashang | raqamlar: Jonli Onlayn; {plan.mahallalar} Mahalla; Bepul Uy | kadr: birga-hovli | fokus: 50
+- tur: xarita | sarlavha: Do‘stlaring bilan / birga yur | matn: Shahar jonli — **hamma real vaqtda.** | kadr: birga-kocha | shift: 300 | belgilar: 475,1060,190,Salom!
 - tur: telefon | sarlavha: Mahalla chatida / gaplash | matn: Qo‘shnilar bilan — bitta chatda | kadr: fon-oltin | ekran: oyna-chat
 - tur: chaqiriq | sarlavha: Do‘stlaringiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: tepa-oltin
 
@@ -95,15 +95,15 @@ xeshteglar: #citylanduz #dostlar #birgaoyna #3dshahar #uzbekistan #obunachilarsh
 izoh: Odamlar yuradi, mashina haydaydi, chatda gaplashadi — hammasi real vaqtda. Do‘stingni ko‘chada uchratib, salom berasan, mashinada birga shaharni aylanasan.
 Bio’dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #dostlar #birgaoyna #3dshahar #uzbekistan #onlayn
-- tur: xarita | sarlavha: Do‘stlaring bilan / birga yur | matn: Odamlar yuradi, mashina haydaydi, / chatda gaplashadi. **Hammasi — real vaqtda.** | kadr: birga-kocha | shift: 300 | belgilar: 210,1250,40,Siz | yollar: M210 1160 C 280 1230, 340 1215, 410 1200; M410 1200 C 500 1185, 580 1185, 665 1190; M665 1190 C 760 1200, 840 1230, 920 1245
-- tur: open | sarlavha: Mashinada birga | soz1: Mashina | soz2: Birga | oltin: Ko‘chada birga | matn: Do‘stingiz bilan ko‘chada poyga / Piyoda yoki mashinada | raqamlar: Jonli Ko‘cha; 10 Mashina; 1 Bepul | kadr: birga-mashina
+- tur: xarita | sarlavha: Do‘stlaring bilan / birga yur | matn: Odamlar yuradi, mashina haydaydi, / chatda gaplashadi. **Hammasi — real vaqtda.** | kadr: birga-mashina | shift: 300
+- tur: open | sarlavha: Kechqurun uchrashuv | soz1: Kechki | soz2: Shahar | oltin: Kechqurun — markazda uchrashuv | matn: Chiroqlar yonadi, / ko‘chalarda do‘stlaringiz | raqamlar: Jonli Onlayn; {plan.mahallalar} Mahalla; Tun Rejimi | kadr: birga-tun
 - tur: chaqiriq | sarlavha: Do‘stlaringiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: tepa-oltin
 
 ## 12 · Mehmonga bor
 izoh: Do‘stingning uyini top, hovlisini yaqindan ko‘r, yurak bos va bezak sovg‘a qil. Do‘stingni chaqirsang — qo‘shni bo‘lasan va {coins.referral} tanga olasan.
 Bio’dagi havola orqali bepul uyingni ol.
 xeshteglar: #citylanduz #dostlar #mehmon #3dshahar #uzbekistan #sovga
-- tur: open | sarlavha: Mehmonga bor | soz1: Mehmon | soz2: Ga bor | oltin: Do‘stingiz uyini ko‘ring | matn: Yurak bosing, / bezak sovg‘a qiling | raqamlar: Ochiq Uylar; Yaqindan Ko‘rish; Bepul Mehmon | kadr: birga-mehmon
-- tur: xarita | sarlavha: Do‘stingiz / uyi | matn: Hovlini yaqindan ko‘ring — **yurak bosing, sovg‘a qiling.** | kadr: birga-mehmon-2 | shift: 290 | belgilar: 700,1130,170,Do‘stingiz uyi; 220,1140,120,Sovg‘a
-- tur: open | sarlavha: Taklif | soz1: Taklif | soz2: +{coins.referral} | oltin: Har bir do‘st uchun | matn: Do‘stingizni chaqiring — / qo‘shni bo‘ling | raqamlar: +{coins.referral} Do‘st; 4 Bosqich; +{coins.referralSteps.50} Bonus | kadr: mahalla-nik
+- tur: open | sarlavha: Mehmonga bor | soz1: Mehmon | soz2: Ga bor | oltin: Do‘stingiz uyini ko‘ring | matn: Yurak bosing, / bezak sovg‘a qiling | raqamlar: Ochiq Uylar; Yaqindan Ko‘rish; Bepul Mehmon | kadr: birga-mehmon | fokus: 58
+- tur: xarita | sarlavha: Do‘stingiz / uyi | matn: Hovlini yaqindan ko‘ring — **yurak bosing, sovg‘a qiling.** | kadr: birga-mehmon-2 | shift: 290 | belgilar: 700,1130,170,Do‘stingiz uyi; 930,830,100,Yurak; 220,1140,120,Sovg‘a
+- tur: open | sarlavha: Taklif | soz1: Taklif | soz2: +{coins.referral} | oltin: Har bir do‘st uchun | matn: Do‘stingizni chaqiring — / qo‘shni bo‘ling | raqamlar: 1 Havola; 4 Bosqich; +{coins.referralSteps.50} Bonus | kadr: fon-oltin-2
 - tur: chaqiriq | sarlavha: Do‘stlaringiz / sizni kutmoqda | matn: Bio’dagi havola → **@Citylanduz_bot** / Ro‘yxatdan o‘tish — 10 soniya. | kadr: tepa-oltin

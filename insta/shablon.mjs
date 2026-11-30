@@ -3,6 +3,7 @@
  *  `telefon` — bot ekrani (shu ranglarda). `chaqiriq` — oxirgi slayd, xarita uslubida. Namunalar: docs/chat/insta-dizayn/aralash/. */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { logoMark } from '../scripts/logo-mark.mjs';
 
 const root = path.join(import.meta.dirname, '..');
 const font = (f) => pathToFileURL(path.join(root, 'node_modules/@fontsource/montserrat/files', f)).href;
@@ -50,8 +51,9 @@ h1 { font-weight: 800; font-size: 58px; line-height: 1.14; letter-spacing: 1px; 
 .lb.dim { opacity: .7; }
 .big { position: absolute; font-weight: 700; font-size: 28px; background: rgba(10,14,22,.62); padding: 8px 20px; border: 1px solid rgba(243,193,120,.55); border-radius: 4px; white-space: nowrap; text-transform: uppercase; letter-spacing: 2px; transform: translateX(-50%); text-shadow: 0 0 18px rgba(255,190,100,.55), 0 2px 6px rgba(0,0,0,.6); }
 `;
-const LOGO_SVG = (size, width) => `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="${width}" stroke-linejoin="miter"><path d="M4 22 L24 6 L44 22"/><path d="M9 19 V42 H20 V30 H28 V42 H39 V19"/></svg>`;
-const LOGO = `<div class="logo">${LOGO_SVG(96, 4.2)}<div class="wm">cityland<small>U Z B E K I S T O N</small></div></div>`;
+/** 28-qadam: yangi logotip belgisi (favicon bilan bir xil). */
+const LOGO_SVG = (size) => logoMark(size);
+const LOGO = `<div class="logo">${LOGO_SVG(96)}<div class="wm">cityland<small>U Z B E K I S T O N</small></div></div>`;
 
 /** "x,y,matn" */
 export const parsePin = (s) => {
@@ -128,9 +130,9 @@ export const parseStats = (s) => String(s ?? '').split(';').map((x) => x.trim())
 const openSlide = (s, frame) => {
   const stats = parseStats(s.raqamlar).map(([a, b]) => `<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
   const word = (w, cls) => `<div class="word ${cls}" style="letter-spacing:${wordSpacing(w)}px">${glueMarks(esc(w))}</div>`;
-  return `<style>${OPEN_CSS}</style><div class="ph" style="background-image:url('${frame}')"></div>${word(s.soz1, 'w1')}${word(s.soz2, 'w2')}`
+  return `<style>${OPEN_CSS}</style><div class="ph" style="background-image:url('${frame}');background-position:center ${num(s.fokus, 45)}%"></div>${word(s.soz1, 'w1')}${word(s.soz2, 'w2')}`
     + `<div class="tag">${esc(s.oltin)}</div><div class="adr">${rich(s.matn)}</div><div class="st">${stats}</div>`
-    + `<div class="brand"><div class="vr"></div><div class="br">${LOGO_SVG(64, 3.6)}<br>CITYLAND<br>UZ</div></div>`;
+    + `<div class="brand"><div class="vr"></div><div class="br">${LOGO_SVG(64)}<br>CITYLAND<br>UZ</div></div>`;
 };
 
 // ---------- Telefon (bot ekrani) ----------

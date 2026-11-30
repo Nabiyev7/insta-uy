@@ -86,20 +86,22 @@ const cam = (u, v, dist, up, turn = 0, th = 1.2) => (c) => {
   const a = t.yaw + turn;
   return { x: t.x + Math.sin(a) * dist, y: up, z: t.z + Math.cos(a) * dist, tx: t.x, ty: th, tz: t.z };
 };
+/** Birga-kadrlar kunduzi (oltin soat haqiqiy vaqtga bog'liq — kadr vaqt o'tishi bilan qorong'ilashmasin). */
+const DAY = 0.55;
 const ODAMLAR = {
   hovli: [P('dostim', -2.5, -6, 5, 0.6), P('qoshnim', 0.5, -4.5, 4, 0.5), P('sening_niking', 1.6, -7.5, 3, 0.2)],
   kocha: [P('sening_niking', -4, 3, 1, Math.PI / 2), P('dostim', -1.3, 3.6, 3, 0.4), P('qoshnim', 1.3, 3, 1, -Math.PI / 2), P('mahalla_boshi', 3.8, 3.6, 0, 0)],
-  mashina: [P('dostim', -1, 7.5, 13, Math.PI / 2), P('qoshnim', 4.5, 5, 15, -Math.PI / 2), P('sening_niking', -3, 3.2, 3, 0), P('opajon_uyi', -1.2, 3.4, 1, Math.PI / 2)],
+  mashina: [P('dostim', -3.5, 6, 13, Math.PI / 2), P('qoshnim', 3.5, 6.5, 15, -Math.PI / 2), P('sening_niking', -0.8, 3, 3, 0.3), P('opajon_uyi', 1.4, 3.2, 1, -Math.PI / 2)],
   tun: [P('sening_niking', -4, 3, 1, Math.PI / 2), P('dostim', -1.3, 3.6, 3, 0.4), P('qoshnim', 1.3, 3, 4, 0), P('mahalla_boshi', 3.8, 3.6, 0, 0)],
   mehmon: [P('sening_niking', 0, 1.5, 3, Math.PI)],
 };
 Object.assign(KADRLAR, {
-  'birga-hovli': { at: near(-5, 12), pose: cam(0, -5.5, 9, 7.5, -0.5, 1.2), photo: A('mid'), prep: { tier: 5, decor: 'full', nick: 'opajon_uyi', label: 'plain' }, nicks: 'one', people: ODAMLAR.hovli },
-  'birga-kocha': { at: near(4, 12), pose: cam(0, 3.2, 14, 4, 0.3, 2.4), photo: A('mid'), prep: { tier: 4, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.kocha },
-  'birga-mashina': { at: near(6, 14), pose: cam(0.5, 5.5, 15, 7, 0.55, 1.5), photo: A('mid'), prep: { tier: 4, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.mashina },
+  'birga-hovli': { day: DAY, at: near(-5, 12), pose: cam(0, -5.5, 9, 7.5, -0.5, 1.2), photo: A('mid'), prep: { tier: 5, decor: 'full', nick: 'opajon_uyi', label: 'plain' }, nicks: 'one', people: ODAMLAR.hovli },
+  'birga-kocha': { day: DAY, at: near(4, 12), pose: cam(0, 3.2, 14, 4, 0.3, 2.4), photo: A('mid'), prep: { tier: 4, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.kocha },
+  'birga-mashina': { day: DAY, at: near(5, 12), pose: cam(0, 4.5, 11, 4.5, 0.35, 1.6), photo: A('mid'), prep: { tier: 4, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.mashina },
   'birga-tun': { at: near(4, 12), pose: cam(0, 3.2, 14, 4, 0.3, 2.4), photo: D('mid'), prep: { tier: 5, nick: 'qoshnim' }, nicks: 'none', people: ODAMLAR.tun },
-  'birga-mehmon': { at: near(0, 14), pose: cam(0, -3, 15, 6.5, 0.15, 3), photo: A('low'), prep: { tier: 5, decor: 'full', nick: 'dostim_uyi', label: 'gold', hearts: 12 }, nicks: 'one', people: ODAMLAR.mehmon },
-  'birga-mehmon-2': { at: near(0, 14), pose: cam(0, -3, 16, 8, 0.3, 6), photo: A('low'), prep: { tier: 5, decor: 'full', nick: 'dostim_uyi', label: 'gold', hearts: 12 }, nicks: 'one', people: ODAMLAR.mehmon },
+  'birga-mehmon': { day: DAY, at: near(0, 14), pose: cam(0, -3, 15, 6.5, 0.15, 3), photo: A('low'), prep: { tier: 5, decor: 'full', nick: 'dostim_uyi', label: 'gold', hearts: 12 }, nicks: 'one', people: ODAMLAR.mehmon },
+  'birga-mehmon-2': { day: DAY, at: near(0, 14), pose: cam(0, -3, 16, 8, 0.3, 6), photo: A('low'), prep: { tier: 5, decor: 'full', nick: 'dostim_uyi', label: 'gold', hearts: 12 }, nicks: 'one', people: ODAMLAR.mehmon },
 });
 
 /** Bezakli hovli (5-level): yangi bezaklar — mashina, basseyn, stol, daraxtlar, gulzor, kuchuk, chiroqlar. */
@@ -153,7 +155,7 @@ const shootFrames = async (browser, ids) => {
         window.__remotes.clear();
         for (const [i, r] of list.entries()) window.__remotes.set(`soxta${i}`, { id: `soxta${i}`, nick: r.nick, look: {}, x: r.x, z: r.z, yaw: r.yaw, tx: r.x, tz: r.z, tyaw: r.yaw, anim: r.a });
       }, (k.people ?? []).map((p) => { const q = plotPoint(c.house, p.u, p.v); return { nick: p.nick, x: q.x, z: q.z, yaw: q.yaw + p.f, a: p.a }; }));
-      await page.evaluate(([v, pose]) => { window.__setMode('city'); Object.assign(window.__city, { view: v, flight: null }); window.__director.pose = pose; }, [k.at(c), k.pose ? k.pose(c) : null]);
+      await page.evaluate(([v, pose, day]) => { window.__setMode('city'); Object.assign(window.__city, { view: v, flight: null }); window.__director.pose = pose; window.__director.dayFraction = day; }, [k.at(c), k.pose ? k.pose(c) : null, k.day ?? null]);
       await page.waitForTimeout(2600);
     }
     const b64 = await page.evaluate(async () => {
