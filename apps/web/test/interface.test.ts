@@ -40,7 +40,7 @@ describe('do‘kon tablari', () => {
   const ids = (tab: string, list = all): readonly string[] => shopTabs(list, sets).find((t) => t.tab === tab)?.rows.map((c) => c.id) ?? [];
   test('har tovar kamida bitta bo‘limda, bo‘limlar tartibi', () => {
     const tabs = shopTabs([...all.slice(1), row('fence_wood', { isNew: true })], sets);
-    expect(tabs.map((t) => t.tab)).toEqual(['new', 'yard', 'garden', 'car', 'luxe', 'pet', 'set', 'special']);
+    expect(tabs.map((t) => t.tab)).toEqual(['new', 'yard', 'garden', 'car', 'pet', 'luxe', 'set', 'special']);
     const shown = new Set(tabs.flatMap((t) => t.rows.map((c) => c.id)));
     for (const c of all.filter((x) => x.onSale)) expect(shown.has(c.id), c.id).toBe(true);
   });

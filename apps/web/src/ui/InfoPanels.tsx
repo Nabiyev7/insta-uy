@@ -7,6 +7,8 @@ import { getApp, openPanel, openRoot, setApp, setting, useApp, write } from '../
 import { Icon, type IconName } from './icons.tsx';
 import { RowLink, Section, Seg, Sheet, useAction } from './kit.tsx';
 import { FAQ, PRIVACY, RULES, type Doc } from './legal.ts';
+import { fillHelp } from '../logic/helpText.ts';
+import { TIER_COINS } from '../../../../packages/shared/src/index.ts';
 
 /** Kanal nomi sozlamada bo'sh bo'lsa shu (egasi bergan). */
 const CHANNEL = 'citylanduz';
@@ -25,11 +27,12 @@ const pickLang = (v: Lang): void => {
   if (getApp().profile) void rpc('my_lang', { p_lang: v }).catch(() => undefined);
 };
 
-type MenuKind = 'city' | 'gazette' | 'avatar' | 'cars' | 'coins' | 'settings' | 'help' | 'rules' | 'privacy';
+type MenuKind = 'city' | 'gazette' | 'avatar' | 'cars' | 'coins' | 'gifts' | 'settings' | 'help' | 'rules';
 const MENU: readonly (readonly [Key, readonly (readonly [MenuKind, IconName, Key])[]])[] = [
   ['mCity', [['city', 'bank', 'cityWorks']]],
-  ['mMe', [['cars', 'drive', 'myCars'], ['coins', 'coin', 'coins']]],
-  ['mMore', [['settings', 'settings', 'settings'], ['help', 'help', 'help'], ['rules', 'rules', 'rules'], ['privacy', 'privacy', 'privacy']]],
+  ['mMe', [['cars', 'drive', 'myCars'], ['coins', 'coin', 'coins'], ['gifts', 'gift', 'giftsTitle']]],
+  // 23-qadam: "Qoidalar" va "Maxfiylik" — bitta band (ichida ikki bo'lim).
+  ['mMore', [['settings', 'settings', 'settings'], ['help', 'help', 'help'], ['rules', 'rules', 'rulesPrivacy']]],
 ];
 export function MenuPanel(): React.JSX.Element {
   const t = useT();
@@ -70,11 +73,13 @@ export function SettingsPanel(): React.JSX.Element {
   );
 }
 
-function DocPanel({ title, doc, children }: { readonly title: string; readonly doc: Doc; readonly children?: React.ReactNode }): React.JSX.Element {
+type Points = readonly (readonly [string, readonly string[]])[];
+function DocPanel({ title, doc, children }: { readonly title: string; readonly doc: Doc | Points; readonly children?: React.ReactNode }): React.JSX.Element {
   const lang = useApp((s) => s.lang);
+  const items: Points = Array.isArray(doc) ? doc : (doc as Doc)[lang];
   return (
     <Sheet title={title}>
-      <div className="prose">{doc[lang].map(([head, points]) => <section key={head}><h3>{head}</h3><ul>{points.map((p) => <li key={p}>{p}</li>)}</ul></section>)}</div>
+      <div className="prose">{items.map(([head, points]) => <section key={head}><h3>{head}</h3><ul>{points.map((p) => <li key={p}>{p}</li>)}</ul></section>)}</div>
       {children}
     </Sheet>
   );
@@ -83,10 +88,16 @@ export function HelpPanel(): React.JSX.Element {
   const t = useT();
   const bot = setting('telegram_bot', '');
   const channel = setting('telegram_channel', '') || CHANNEL;
-  return <DocPanel title={t('help')} doc={FAQ}>{bot && <a className="btn" href={`${telegramUrl(bot)}?start=yordam`} target="_blank" rel="noopener noreferrer"><Icon name="telegram" />{t('askAdmin')}</a>}<a className="btn soft" href={telegramUrl(channel)} target="_blank" rel="noopener noreferrer"><Icon name="ads" />@{channel}</a></DocPanel>;
+  const lang = useApp((s) => s.lang);
+  const coins = setting<{ tier?: Readonly<Record<string, number>>; referral?: number }>('coins', {});
+  const doc = fillHelp(FAQ, lang, coins.tier ?? TIER_COINS, coins.referral ?? 500);
+  return <DocPanel title={t('help')} doc={doc}>{bot && <a className="btn" href={`${telegramUrl(bot)}?start=yordam`} target="_blank" rel="noopener noreferrer"><Icon name="telegram" />{t('askAdmin')}</a>}<a className="btn soft" href={telegramUrl(channel)} target="_blank" rel="noopener noreferrer"><Icon name="ads" />@{channel}</a></DocPanel>;
 }
+/** Qoidalar va maxfiylik — bitta oyna, ikki bo'lim. */
 export function RulesPanel(): React.JSX.Element {
-  return <DocPanel title={useT()('rules')} doc={RULES} />;
+  const t = useT();
+  const lang = useApp((s) => s.lang);
+  return <DocPanel title={t('rulesPrivacy')} doc={[...RULES[lang], ...PRIVACY[lang].map(([h, p]) => [`${t('privacy')}: ${h}`, p] as const)]} />;
 }
 export function PrivacyPanel(): React.JSX.Element {
   return <DocPanel title={useT()('privacy')} doc={PRIVACY} />;

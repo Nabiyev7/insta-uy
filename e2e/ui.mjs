@@ -7,17 +7,16 @@ const SCREENS = [{ width: 360, height: 640 }, { width: 390, height: 844 }, { wid
 const LANDSCAPE = { width: 640, height: 360 };
 const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
 const MIN_TAP = 44;
-const MENU = [['cityWorks'], ['myCars'], ['coins'], ['settings'], ['help'], ['rules'], ['privacy']];
-const TABS = ['tabNew', 'tabYard', 'tabGarden', 'tabCar', 'tabLuxe', 'tabPet', 'tabSet', 'tabSpecial'];
-/** Do'kon tablari: 2 qator, hammasi ko'rinadi, matn kesilmaydi (360 px va 1280 px). */
+const MENU = [['cityWorks'], ['myCars'], ['coins'], ['giftsTitle'], ['settings'], ['help'], ['rulesPrivacy']];
+const TABS = ['tabNew', 'tabYard', 'tabGarden', 'tabCar', 'tabPet', 'tabLuxe', 'tabSet', 'tabSpecial'];
+/** 23-qadam: do'kon kategoriyalari — bitta gorizontal suriladigan qator; matn kesilmaydi, tanlangani ekranda ko'rinadi (360 px va 1280 px). */
 const checkTabs = async (page, where) => {
-  const tabs = await page.evaluate(() => [...document.querySelectorAll('.sheet .tabs [role=tab]')].map((b) => { const r = b.getBoundingClientRect(); return { name: b.textContent, cut: b.scrollWidth > b.clientWidth + 1, x: r.x, r: r.right, y: r.y }; }));
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('.sheet .tabs [role=tab]')].map((b) => { const r = b.getBoundingClientRect(); return { name: b.textContent, cut: b.scrollWidth > b.clientWidth + 1, x: r.x, r: r.right, y: r.y, on: b.getAttribute('aria-selected') === 'true' }; }));
   const width = page.viewportSize().width;
-  for (const t of tabs) {
-    assert.ok(!t.cut, `${where}: "${t.name}" tabi kesilgan`);
-    assert.ok(t.x >= 0 && t.r <= width + 0.5, `${where}: "${t.name}" tabi ekrandan chiqdi`);
-  }
-  assert.ok(new Set(tabs.map((t) => Math.round(t.y))).size <= 2, `${where}: tablar 2 qatordan oshdi`);
+  for (const t of tabs) assert.ok(!t.cut, `${where}: "${t.name}" tabi kesilgan`);
+  assert.equal(new Set(tabs.map((t) => Math.round(t.y))).size, 1, `${where}: tablar bitta qatorda emas`);
+  const on = tabs.find((t) => t.on);
+  assert.ok(on && on.x >= 0 && on.r <= width + 0.5, `${where}: tanlangan tab ekrandan chiqdi`);
 };
 const ENOUGH = 3000;
 
@@ -219,7 +218,7 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
 
   await at('4b. davlat binosi, tijorat, ko‘cha, boshqaning uyi', async () => {
     for (const [panel, check] of [
-      [{ kind: 'civic', id: 'hokimiyat' }, () => sheet.getByRole('button', { name: T.cityWorks }).click().then(() => heading(T.cityWorks))],
+      [{ kind: 'civic', id: 'hokimiyat' }, () => sheet.getByRole('button', { name: T.addCoinsProject }).click().then(() => heading(T.cityWorks))],
       [{ kind: 'commerce', id: 'BB' }, null],
       [{ kind: 'plot', id: 'P0001' }, async () => {
         for (const name of [T.closeLook, T.giftTitle]) await sheet.getByRole('button', { name, exact: true }).waitFor();
@@ -339,7 +338,8 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
     const openMe = async () => { await nav.getByRole('button', { name: T.myHouse, exact: true }).click(); await heading(T.me); };
     await openMe();
     // 19-qadam: "Uyimni suratga olish" — kamera faqat o'z uyi atrofida (orbit), kadr 1080×1920.
-    await sheet.getByRole('button', { name: T.housePhoto }).first().click();
+    // 23-qadam: uy kartasidagi "Surat" tugmasi (foto rejimi, uy atrofida).
+    await sheet.getByRole('button', { name: T.photoTile, exact: true }).first().click();
     await page.locator('.photo-panel').waitFor();
     const orbit = () => app(() => { const o = window.__houseShot.orbit; return o && { plot: o.plot, x: o.x, z: o.z, yaw: o.yaw, pitch: o.pitch }; });
     const o1 = await orbit();
@@ -369,7 +369,8 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
       Object.defineProperty(navigator, 'share', { configurable: true, value: async (d) => { window.__shared.push(d); } });
       Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
     });
-    await sheet.locator('.house-card button, section button').filter({ hasText: T.share }).last().click();
+    // 23-qadam: Uyimda bitta ulashish — taklif blokidagi oltin "Do'stni taklif qilish".
+    await sheet.getByRole('button', { name: T.inviteFriend, exact: true }).click();
     await waitFor(() => app(() => window.__shared.length > 0), 'ulashish oynasi ochildi');
     const shared = await app(() => window.__shared[0]);
     const ref = await app(() => window.__app.getState().profile.ref);
@@ -386,7 +387,7 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
     await sheet.getByRole('button', { name: T.save, exact: true }).click();
     await waitFor(() => app(() => window.__app.getState().profile.plots[0].bio === 'Salom'), 'yozuv saqlanishi');
     await page.goBack();
-    await sheet.getByText(T.maxLevel).waitFor();
+    await sheet.getByText(T.maxShort).first().waitFor();
     await sheet.getByRole('button', { name: T.deleteAcc }).click();
     await page.locator('.modal').getByRole('button', { name: T.no, exact: true }).click();
     assert.equal(await page.locator('.modal').count(), 0);
@@ -399,7 +400,7 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
     assert.ok(await app(() => window.__app.getState().profile !== null), 'tasdiqsiz o‘chmasin');
     await sheet.getByRole('button', { name: T.goHome }).click();
     await waitFor(() => app(() => window.__app.getState().panel?.kind === 'plot'), 'uyga borish');
-    for (const key of ['decorate', 'bioTitle', 'stories', 'share']) await sheet.getByRole('button', { name: T[key], exact: true }).waitFor();
+    for (const key of ['decorate', 'bioTitle', 'photoTile', 'share']) await sheet.getByRole('button', { name: T[key], exact: true }).waitFor();
     await closeAll();
   });
 

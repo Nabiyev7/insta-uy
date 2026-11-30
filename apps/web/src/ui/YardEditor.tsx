@@ -1,12 +1,12 @@
 /** Hovlini bezash: reja ustidagi nuqtani bosing → bezak tanlang, ko'chiring yoki olib qo'ying. */
 import { isOwnerAdmin } from '../logic/admin.ts';
 import { useState, type FormEvent } from 'react';
-import { ANCHORS, REF_YARD, anchorById, decorSlots, usedSlots, type Anchor } from '../../../../packages/shared/src/index.ts';
+import { ANCHORS, REF_YARD, anchorById, decorSlots, usedSlots, type Anchor, type SpotKind } from '../../../../packages/shared/src/index.ts';
 import { rpc, type MyPlot } from '../app/api.ts';
-import { useT } from '../app/i18n.ts';
-import { refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
+import { useT, type Key } from '../app/i18n.ts';
+import { openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
 import type { CatalogRow } from '../logic/decorCatalog.ts';
-import { Icon } from './icons.tsx';
+import { ICONS, Icon, type IconName } from './icons.tsx';
 import { DecorImage, askConfirm, useAction, useLoad } from './kit.tsx';
 
 type Places = Readonly<Record<string, string>>;
@@ -25,10 +25,19 @@ const MARKS: Readonly<Record<string, readonly [number, number]>> = {
 };
 const markOf = (a: Anchor): readonly [number, number] => MARKS[a.id] ?? [a.x, a.z];
 
+/** 23-qadam: nuqta turi bo'yicha belgi — qaysi joy nima uchunligi rejadan ko'rinadi. */
+type SpotGroup = 'border' | 'tree' | 'flower' | 'path' | 'light' | 'yard' | 'luxe' | 'car' | 'pet' | 'roof' | 'sign';
+const GROUP_OF: Readonly<Record<SpotKind, SpotGroup>> = { fence: 'border', gate: 'border', corner: 'tree', gate_side: 'flower', path: 'path', lamps: 'light', left: 'yard', right: 'yard', luxe: 'luxe', car: 'car', pet: 'pet', roof: 'roof', sign: 'sign' };
+const GROUP_ICON: Readonly<Record<SpotGroup, IconName>> = { border: 'fence', tree: 'tree', flower: 'flower', path: 'walk', light: 'bulb', yard: 'sit', luxe: 'diamond', car: 'drive', pet: 'heart', roof: 'home', sign: 'rules' };
+const GROUP_TEXT: Readonly<Record<SpotGroup, Key>> = { border: 'g_border', tree: 'g_tree', flower: 'g_flower', path: 'g_path', light: 'g_light', yard: 'g_yard', luxe: 'g_luxe', car: 'g_car', pet: 'g_pet', roof: 'g_roof', sign: 'g_sign' };
+/** 24×24 belgini nuqta ichiga (radius DOT) sig'diradi. */
+const ICON_SCALE = (DOT * 1.4) / 24;
+const decorSrc = (model: string): string => `/assets/decor/${model}.webp`;
+
 /** Egasi-adminga hamma nuqta ochiq. */
 const ADMIN_TIER = 99;
-interface YardMapProps { readonly level: number; readonly places: Places; readonly selected: string | null; readonly onPick: (id: string) => void; /** Pulga olingan bezak uchun ochiq nuqtalar. */ readonly paidOpen: ReadonlySet<string> }
-function YardMap({ level, places, selected, onPick, paidOpen }: YardMapProps): React.JSX.Element {
+interface YardMapProps { readonly level: number; readonly places: Places; readonly selected: string | null; readonly onPick: (id: string) => void; /** Pulga olingan bezak uchun ochiq nuqtalar. */ readonly paidOpen: ReadonlySet<string>; /** Band nuqtadagi bezak modeli. */ readonly modelOf: (decor: string) => string }
+function YardMap({ level, places, selected, onPick, paidOpen, modelOf }: YardMapProps): React.JSX.Element {
   const t = useT();
   const lang = useApp((s) => s.lang);
   const { w, d } = REF_YARD;
@@ -50,7 +59,9 @@ function YardMap({ level, places, selected, onPick, paidOpen }: YardMapProps): R
             <title>{label}</title>
             <circle className="hit" cx={x} cy={z} r={HIT} />
             <circle className="point" cx={x} cy={z} r={DOT} />
-            {state === 'full' ? <path d="M-0.5 0l0.38 0.4l0.65 -0.75" transform={`translate(${x} ${z})`} /> : <text x={x} y={z + 0.42} textAnchor="middle">{isLocked ? a.minLevel : '+'}</text>}
+            {state === 'full' && <image href={decorSrc(modelOf(places[a.id] ?? ''))} x={x - DOT} y={z - DOT} width={DOT * 2} height={DOT * 2} clipPath="circle(50%)" />}
+            {state === 'free' && <path className="kind" d={ICONS[GROUP_ICON[GROUP_OF[a.kind]]]} transform={`translate(${x - 12 * ICON_SCALE} ${z - 12 * ICON_SCALE}) scale(${ICON_SCALE})`} />}
+            {state === 'locked' && <text x={x} y={z + 0.42} textAnchor="middle">{a.minLevel}</text>}
           </g>
         );
       })}
@@ -72,7 +83,8 @@ export function GiftDecor({ to: preset = '' }: GiftProps): React.JSX.Element {
   const [message, setMessage] = useState('');
   const freeQty = (d: string): number => (profile?.decor[d] ?? 0) - (profile?.plots ?? []).reduce((n, p) => n + countOf(p.places, d), 0);
   const mine = catalog.filter((c) => freeQty(c.id) > 0);
-  if (mine.length === 0) return <p className="muted">{t('noGifts')}</p>;
+  // 23-qadam: bo'sh holat — tushuntirish va do'konga tugma.
+  if (mine.length === 0) return <div className="empty-state"><Icon name="gift" /><b>{t('giftsEmptyTitle')}</b><p className="muted">{t('giftsEmptyText')}</p><button type="button" className="btn block" onClick={() => openPanel({ kind: 'shop' })}><Icon name="shop" />{t('toShop')}</button></div>;
   const submit = async (e: FormEvent): Promise<void> => {
     e.preventDefault();
     if (!(await askConfirm(`${mine.find((c) => c.id === id)?.[lang] ?? ''} — ${to}`))) return;
@@ -135,8 +147,9 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   return (
     <>
       <p className="row between"><b>{t('decor')}</b><span className="tag">{isAdmin ? used : `${used}/${max}`}</span></p>
-      <YardMap level={tier} places={places} selected={selected} onPick={setSelected} paidOpen={paidOpen} />
+      <YardMap level={tier} places={places} selected={selected} onPick={setSelected} paidOpen={paidOpen} modelOf={(id) => byId.get(id)?.model ?? id} />
       <p className="muted">{t('yardHint')}</p>
+      <ul className="yard-legend">{[...new Set(ANCHORS.map((a) => GROUP_OF[a.kind]))].map((g) => <li key={g}><Icon name={GROUP_ICON[g]} />{t(GROUP_TEXT[g])}</li>)}</ul>
       {anchor && (
         <div className="spot-panel">
           <b>{anchor[lang]}</b>

@@ -3,7 +3,7 @@ import { openHousePhoto } from '../app/actions.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
 import { useState } from 'react';
 import { MAX_TIER, TIERS, sanitizeAvatar, type AvatarLook } from '../../../../packages/shared/src/index.ts';
-import { copyText, goToPlot, nearestFree, shareStory } from '../app/actions.ts';
+import { copyText, goToPlot, nearestFree } from '../app/actions.ts';
 import { myRefLink, shareInvite } from '../app/share.ts';
 import { post, rpc, signOut, type MyPlot } from '../app/api.ts';
 import { money, useT } from '../app/i18n.ts';
@@ -17,23 +17,20 @@ import { coinSteps } from '../logic/growth.ts';
 function HouseCard({ plot }: { readonly plot: MyPlot }): React.JSX.Element {
   const t = useT();
   const lang = useApp((s) => s.lang);
-  const { isBusy, run } = useAction();
   const isYard = useApp((s) => s.plotById.get(plot.plot)?.type !== 'kvartira');
   const tier = TIERS.find((x) => x.id === plot.tier)?.[lang] ?? '';
   const isOwned = plot.status === 'owned';
   return (
     <section className="house-card">
-      <div className="row between"><span className="tag"><Icon name="star" />{plot.tier}/{MAX_TIER} · {tier}</span><span className="tag free">{t('owned')}</span></div>
+      <div className="row between"><span className={`tag ${plot.tier >= MAX_TIER ? 'gold' : ''}`}><Icon name="star" />L{plot.tier} · {plot.tier >= MAX_TIER ? t('maxShort') : tier}</span><span className="tag free">{t('owned')}</span></div>
       {plot.instagram && <p className="nick">@{plot.instagram}</p>}
       <p className="muted with-icon"><Icon name="pin" />{plot.address}</p>
       <button type="button" className="btn block" onClick={() => goToPlot(plot.plot)}><Icon name="home" />{t('goHome')}</button>
-      <button type="button" className="btn soft block house-photo" onClick={() => openHousePhoto(plot.plot)}><Icon name="photo" />{t('housePhoto')}</button>
       {isYard && isOwned && <UpgradeButton plot={plot} />}
       <div className="tiles">
         {isYard && isOwned && <button type="button" onClick={() => openPanel({ kind: 'yard', id: plot.plot })}><Icon name="tools" />{t('decorate')}</button>}
         <button type="button" onClick={() => openPanel({ kind: 'bio', id: plot.plot })}><Icon name="rules" />{t('bioTitle')}</button>
-        <button type="button" disabled={isBusy} onClick={() => run(() => shareStory(plot.plot, plot.instagram ?? ''))}><Icon name="story" />{t('stories')}</button>
-        <button type="button" disabled={isBusy} onClick={() => run(shareInvite)}><Icon name="share" />{t('share')}</button>
+        <button type="button" onClick={() => openHousePhoto(plot.plot)}><Icon name="photo" />{t('photoTile')}</button>
       </div>
     </section>
   );
@@ -66,7 +63,7 @@ function InviteScale({ invited }: { readonly invited: number }): React.JSX.Eleme
     <>
       <p className="muted with-icon"><Icon name="coin" />{t('perFriend').replace('{n}', money(coins.referral ?? 500))}</p>
       <ol className="invite-scale coins">{steps.map((s) => (
-        <li key={s.at} className={s.isDone ? 'done' : ''}><span className="cost"><Icon name="coin" />+{money(s.coins)}</span><b>{s.at} {t('friendsWord')}</b>{s.isDone && <Icon name="check" />}</li>
+        <li key={s.at} className={s.isDone ? 'done' : ''}><span className="cost">+{money(s.coins)}<Icon name="coin" /></span><small>{s.at} {t('friendsWord')}</small>{s.isDone && <Icon name="check" />}</li>
       ))}</ol>
       <p className="muted">{left === null ? t('inviteAll') : t('inviteLeft').replace('{n}', String(left))}</p>
     </>
@@ -102,7 +99,8 @@ export function MePanel(): React.JSX.Element {
       {profile.plots.map((p) => <HouseCard key={p.plot} plot={p} />)}
       <Section title={t('inviteScale')} icon="users">
         <InviteScale invited={profile.invited} />
-        <div className="row between"><span className="muted">{t('invited')}: <b>{profile.invited}</b></span><span className="row"><button type="button" className="btn small gold" onClick={() => run(shareInvite)}><Icon name="share" />{t('share')}</button><button type="button" className="round small" aria-label={t('copyLink')} title={t('copyLink')} onClick={() => run(() => copyText(myRefLink()), t('copied'))}><Icon name="link" /></button></span></div>
+        <p className="muted">{t('invited')}: <b>{profile.invited}</b></p>
+        <div className="row invite-cta"><button type="button" className="btn gold grow" disabled={isBusy} onClick={() => run(shareInvite)}><Icon name="share" />{t('inviteFriend')}</button><button type="button" className="round small" aria-label={t('copyLink')} title={t('copyLink')} onClick={() => run(() => copyText(myRefLink()), t('copied'))}><Icon name="link" /></button></div>
       </Section>
       <div className="menu-list">
         <RowLink icon="gift" text={t('giftsTitle')} note={profile.transfers.length > 0 && <i className="dot flat">{profile.transfers.length}</i>} onClick={() => openPanel({ kind: 'gifts' })} />

@@ -5,7 +5,7 @@ import { addressOf } from '../app/actions.ts';
 import { rpc } from '../app/api.ts';
 import { money, useT, type Key } from '../app/i18n.ts';
 import { openAuth, openPanel, setting, useApp } from '../app/store.ts';
-import type { IconName } from './icons.tsx';
+import { Icon, type IconName } from './icons.tsx';
 import { LoadState, RowLink, Section, Sheet, useAction, useLoad } from './kit.tsx';
 import { listOf } from '../logic/safe.ts';
 
@@ -37,6 +37,20 @@ export function BuildingPanel({ id }: { readonly id: number }): React.JSX.Elemen
   );
 }
 
+/** Shahar hokimiyati (23-qadam): qisqa izoh, birinchi ochiq loyiha va "Tanga qo'shish". */
+function CityHint(): React.JSX.Element {
+  const t = useT();
+  const lang = useApp((s) => s.lang);
+  const project = useApp((s) => s.boot?.projects.find((p) => p.status !== 'done'));
+  return (
+    <>
+      <p className="muted">{t('civicCityHint')}</p>
+      {project && <div className="field project-card"><b>{lang === 'uz' ? project.uz : project.ru}</b><div className="bar"><i style={{ width: `${Math.min(100, (project.raised / project.goal) * 100)}%` }} /></div><small className="muted">{money(project.raised)} / {money(project.goal)} {t('coinsWord')}</small></div>}
+      <button type="button" className="btn gold block" onClick={() => openPanel({ kind: 'city' })}><Icon name="coin" />{t('addCoinsProject')}</button>
+    </>
+  );
+}
+
 /** Davlat binosi: nomi va unga bog'langan oyna. */
 const CIVIC_LINKS: Readonly<Record<'gazette' | 'city' | 'rules', readonly [IconName, Key]>> = { gazette: ['news', 'gazette'], city: ['bank', 'cityWorks'], rules: ['rules', 'rules'] };
 export function CivicPanel({ id }: IdProps): React.JSX.Element | null {
@@ -47,8 +61,8 @@ export function CivicPanel({ id }: IdProps): React.JSX.Element | null {
   const { panel } = civic;
   return (
     <Sheet title={civic[lang]} variant="half">
-      <p className="muted">{t('civicNote')}</p>
-      {panel && <div className="menu-list"><RowLink icon={CIVIC_LINKS[panel][0]} text={t(CIVIC_LINKS[panel][1])} onClick={() => openPanel({ kind: panel })} /></div>}
+      {panel === 'city' ? <CityHint /> : <p className="muted">{t('civicNote')}</p>}
+      {panel && panel !== 'city' && <div className="menu-list"><RowLink icon={CIVIC_LINKS[panel][0]} text={t(CIVIC_LINKS[panel][1])} onClick={() => openPanel({ kind: panel })} /></div>}
     </Sheet>
   );
 }

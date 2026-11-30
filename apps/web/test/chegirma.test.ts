@@ -16,13 +16,14 @@ describe('chegirma', () => {
     expect(timeLeft(at(7), now, W)).toBe('7 daqiqa');
     expect(timeLeft(at(-5), now, W)).toBe('1 daqiqa');
   });
-  test('"Chegirmalar" tabi birinchi va faqat chegirma bor bo‘lsa; tugagani hisobga olinmaydi', () => {
+  test('"Chegirmalar" tabi Yangi‘dan keyin va faqat chegirma bor bo‘lsa; tugagani hisobga olinmaydi', () => {
     const later = new Date(Date.now() + 3_600_000).toISOString();
     const past = new Date(Date.now() - 60_000).toISOString();
     expect(shopTabs([row('a'), row('b', { isNew: true })], []).map((t) => t.tab)).not.toContain('sale');
     const tabs = shopTabs([row('a', { sale: 30, saleEnds: later, oldCoins: 150 }), row('b', { isNew: true, sale: 20, saleEnds: past })], []);
-    expect(tabs[0]).toMatchObject({ tab: 'sale' });
-    expect(tabs[0]!.rows.map((r) => r.id)).toEqual(['a']);
+    // 23-qadam: tartib — Yangi, keyin Chegirmalar.
+    expect(tabs.map((x) => x.tab).slice(0, 2)).toEqual(['new', 'sale']);
+    expect(tabs.find((x) => x.tab === 'sale')!.rows.map((r) => r.id)).toEqual(['a']);
     expect(isOnSale({ sale: 10, saleEnds: past })).toBe(false);
   });
 });

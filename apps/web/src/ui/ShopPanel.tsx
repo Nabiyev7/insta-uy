@@ -1,7 +1,7 @@
 /** Do'kon: tablar, rasmli kartochkalar, pastda "Sinab ko'rish" va "Olish". Mashina tanlash oynasi ham shu yerda. */
 import { isOnSale, timeLeft } from '../logic/sale.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BUZZ, buzz, tryDecor } from '../app/actions.ts';
 import { rpc } from '../app/api.ts';
 import { money, useT, type Key } from '../app/i18n.ts';
@@ -99,7 +99,8 @@ function BuyBar({ row, best }: { readonly row: CatalogRow; readonly best: BestPl
     }, t('bought'));
   };
   const offer = `${t(qty > 0 ? 'getMore' : 'get')} · ${money(row.coins)}`;
-  const label = { free: offer, locked: profile ? `${row.min}-${t('opensAt')}` : offer, soldOut: t('soldOut'), seasonOver: t('seasonOver') }[state];
+  // 23-qadam: qulflangan tovarda "Olish" o'rniga "N-levelda ochiladi" (mehmonga ham; mehmon bossa — kirish).
+  const label = { free: offer, locked: `${row.min}-${t('opensAt')}`, soldOut: t('soldOut'), seasonOver: t('seasonOver') }[state];
   const isClosed = isBusy || state === 'soldOut' || state === 'seasonOver' || (state === 'locked' && profile !== null);
   return (
     <>
@@ -170,8 +171,11 @@ export function ShopPanel(): React.JSX.Element {
   useEffect(() => { saveMemory({ part, tab, premium, picked }); }, [part, tab, premium, picked]);
   const loaded = useLoad(refreshCatalog, 'catalog');
   const tabs = shopTabs(catalog, sets);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const current = tabs.find((x) => x.tab === tab) ?? tabs[0];
   const row = current?.rows.find((c) => c.id === picked) ?? current?.rows[0];
+  // Tanlangan kategoriya qatorning ko'rinadigan joyiga suriladi.
+  useEffect(() => { tabsRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' }); }, [current?.tab, part]);
   const set = current?.sets.find((x) => x.id === picked) ?? current?.sets[0];
   const rowsOf = (x: SetRow): readonly CatalogRow[] => x.items.flatMap((id) => catalog.find((c) => c.id === id) ?? []);
   const footer = set ? <BuySetBar set={set} level={best.level} need={Math.max(...rowsOf(set).map((c) => c.min))} /> : row && <BuyBar row={row} best={best} />;
@@ -186,7 +190,7 @@ export function ShopPanel(): React.JSX.Element {
   return (
     <Sheet title={t('shop')} variant="full" extra={wallet} footer={footer}>
       {parts}
-      <div className="tabs" role="tablist" aria-label={t('shopCoins')}>
+      <div className="tabs chips" role="tablist" aria-label={t('shopCoins')} ref={tabsRef}>
         {tabs.map((x) => <button type="button" role="tab" key={x.tab} aria-selected={x.tab === current?.tab} onClick={() => { setTab(x.tab); setPicked(null); }}>{t(TAB_NAMES[x.tab])}</button>)}
       </div>
       {(loaded.hasError || !current) && <LoadState of={loaded} isEmpty={!current} empty={t('shopEmpty')} />}

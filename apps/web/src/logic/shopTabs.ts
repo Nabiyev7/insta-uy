@@ -13,9 +13,9 @@ const isFlower = (c: CatalogRow): boolean => c.slot === 'yard' && c.spots.includ
 const isSpecial = (c: CatalogRow): boolean => c.slot === 'special' || c.from !== null || c.left !== null;
 
 const FILTERS: readonly (readonly [Exclude<ShopTab, 'set'>, (c: CatalogRow) => boolean])[] = [
-  // 15-qadam: "Chegirmalar" — birinchi, faqat chegirma bor bo'lsa ko'rinadi.
-  ['sale', (c) => isOnSale(c)], ['new', (c) => c.isNew], ['yard', (c) => inSlots('yard', 'water', 'fence', 'gate', 'path', 'sign', 'light', 'roof')(c) && !isFlower(c)], ['garden', (c) => c.slot === 'tree' || isFlower(c)], ['car', inSlots('car')], ['luxe', (c) => LUXE_MODELS.has(c.model)],
-  ['pet', inSlots('pet')], ['special', isSpecial],
+  // 23-qadam tartibi: Yangi · Chegirmalar · Hovli · Bog' · Mashina · Hayvonlar · Lyuks · To'plamlar · Maxsus (bo'sh tab ko'rinmaydi).
+  ['new', (c) => c.isNew], ['sale', (c) => isOnSale(c)], ['yard', (c) => inSlots('yard', 'water', 'fence', 'gate', 'path', 'sign', 'light', 'roof')(c) && !isFlower(c)], ['garden', (c) => c.slot === 'tree' || isFlower(c)], ['car', inSlots('car')], ['pet', inSlots('pet')],
+  ['luxe', (c) => LUXE_MODELS.has(c.model)], ['special', isSpecial],
 ];
 const isPremium = (c: CatalogRow): boolean => c.premium === true;
 
