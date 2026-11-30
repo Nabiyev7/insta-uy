@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Faqat 24-qadamni bajar** (`CHIQARISH-24.md` — egasi ruxsat berdi: 20-D, 22, 23 saytga). 18-qadam keyinga qoldirilgan — tegma. 6–10-level uylar — egasi bilan Blender'da chiziladi, keyin alohida qadam. (2026-11-30)
+**Faqat 25-qadamni bajar** (`TUZATISH-11.md` — haqiqiy saytdagi kamchiliklar; egasi tuzatib saytga chiqarishga ruxsat bergan). 18-qadam keyinga qoldirilgan — tegma. 6–10-level uylar — egasi bilan Blender'da chiziladi, keyin alohida qadam. (2026-11-30)
 
 ## Ro'yxat
 
@@ -45,6 +45,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **22. Tuzatish 9 — admin katalog rasmlari, yangi reyting** — `docs/chat/TUZATISH-9.md` (2026-11-30; saytda — 24-qadam)
 - [x] **23. Tuzatish 10 — bo'limlarni soddalashtirish (do'kon, uyim, bezash, yordam…)** — `docs/chat/TUZATISH-10.md` (2026-11-30; saytda — 24-qadam)
 - [x] **24. Saytga chiqarish: 20-D yuklama, 22 reyting, 23 bo'limlar** — `docs/chat/CHIQARISH-24.md` (2026-11-30, saytda)
+- [ ] **25. Tuzatish 11 — saytdagi kamchiliklar (hisoblagich, raqam formati, reyting yashirish, tutuq belgisi)** — `docs/chat/TUZATISH-11.md` ← **HOZIR SHU**
 
 ## Har qadamdan keyin
 
