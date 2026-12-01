@@ -516,3 +516,18 @@ Siz ruxsat bergan uch qism endi saytda.
   1. Admin → **"Premium"** → "Yoqish".
   2. Narxni o'zgartirish: shu bo'limda har uy uchun "Narx ⭐" → Saqlash. Xohlasangiz: cheklov (necha dona), bonus tanga, chegirma % va tugash vaqti.
   3. Yoqilmaguncha uylarni faqat siz (egasi-admin) ko'rasiz va botda "Olish (admin)" bilan sinab ko'rasiz.
+
+## 32-qadam — Tuzatish 13: saroy fasadi, git tartibi, 26/28/30 saytga chiqdi (2026-12-01, 18:35–19:09)
+- **Saroy:** sizning Blender'dagi tuzatishingiz (fasad 0,75 m ichkariga) saytga o'tkazildi — saroy endi uchastka chizig'idan chiqmaydi. Rasm: `docs/chat/premium-yangi/sayt-saroy.png`. Testlar 636/636 ✅, premium e2e ✅.
+- **Git:** katta ish rasmlari (`premium-yangi` dagi namunalar, `premium-bezak/`, `insta-dizayn/`, `.agent/*.png`) endi gitga tushmaydi; promt fayllar va DAVOM/ISHLAR commit qilindi.
+- **Saytga chiqarildi (ruxsatingiz bilan):**
+  1. zaxira — omborga, Telegram'ingizga va `.zaxira/oldin-32-qadam-20261201-1841.json`;
+  2. baza 0048 (Xarita) → tekshiruv ✅ → 0049 (premium uylar) → tekshiruv ✅;
+  3. server (Worker) → sayt, jonli server va admin (`main`).
+- **Haqiqiy saytda tekshirildi:** yangi logo (yorliq, og rasmi, PWA) ✅; admin'da "Xarita" yo'q, "Premium" bo'limi bor ✅; premium uylar oddiy foydalanuvchiga ko'rinmaydi (bayroq o'chiq, uy fayli ham yuklanmaydi) ✅; telefon o'lchamidagi tekshiruvlar xatosiz (faqat eski THREE.Clock ogohlantirishi); 15 daqiqa kuzatuvda server, baza, sayt, jonli server — hammasi ishladi.
+- **Siz qilasiz:**
+  1. **Premium uylarni yoqish:** Admin → **"Premium"** → "Yoqish". Narx/chegirma/cheklov shu yerda. Yoqmaguningizcha uylarni faqat siz (admin) ko'rasiz.
+  2. **Bot rasmi:** @BotFather → `/setuserpic` → @Citylanduz_bot → `docs/chat/logo/citylanduz-logo-512.png`.
+  3. **Kanal rasmi:** kanal → Tahrirlash → rasm → `docs/chat/logo/citylanduz-logo-1080.png`.
+  4. Og rasmini ko'rish: Telegram'da kimgadir `https://citylanduz.pages.dev` havolasini tashlang — yangi logo chiqishi kerak (eski rasm keshda bo'lsa, bir necha soat o'tib).
+- **Orqaga qaytarish** kerak bo'lsa: Pages'da oldingi deploy, Worker'da oldingi versiya; baza o'zgarishlari qo'shimcha.
