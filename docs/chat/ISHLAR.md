@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Faqat 25-qadamni bajar** (`TUZATISH-11.md` — haqiqiy saytdagi kamchiliklar; egasi tuzatib saytga chiqarishga ruxsat bergan). 18-qadam keyinga qoldirilgan — tegma. 6–10-level uylar — egasi bilan Blender'da chiziladi, keyin alohida qadam. (2026-11-30)
+**Avval 32-qadam** (`TUZATISH-13.md` — saroy fasadi, git tartibi, egasi ruxsati bilan 26/28/30 saytga), **keyin 31-qadam** (`PREMIUM-BEZAK-31.md`; saytga chiqarish — egasidan so'rab). 18-qadam keyinga qoldirilgan — tegma. 6–10-level uylar — keyin. (2026-12-01)
 
 ## Ro'yxat
 
@@ -51,6 +51,8 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **28. Yangi logotip — sayt, admin, PWA, ulashish rasmi, postlar** — `docs/chat/LOGO-28.md` (27-qadamdan keyin; 27-qadam postlari ham yangi logo bilan) (2026-11-30 — kod tayyor, saytga chiqarish egasi ruxsatini kutmoqda)
 - [x] **29. Instagram: 3 ta karusel × 6 slayd — saytdagi hamma imkoniyatlar, har slayd rasmi matniga mos** — `docs/chat/INSTA-3KARUSEL.md` (28-qadamdan keyin — yangi logo bilan) (2026-11-30 — tayyor, `docs/insta/joylash/`)
 - [x] **30. Dizaynli premium uylar: villa 150⭐, shale 150⭐, saroy 100⭐** — `docs/chat/PREMIUM-30.md` (2026-12-01 — kod tayyor, saytga chiqarish egasi ruxsatini kutmoqda)
+- [ ] **31. 7 ta premium bezak (60–120 ⭐)** — `docs/chat/PREMIUM-BEZAK-31.md`
+- [ ] **32. Tuzatish 13 — saroy fasadi, git tartibi, 26/28/30 saytga (egasi ruxsati: 2026-12-01)** — `docs/chat/TUZATISH-13.md` ← **HOZIR SHU (31 dan oldin)**
 
 ## Har qadamdan keyin
 

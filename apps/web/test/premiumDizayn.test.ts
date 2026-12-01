@@ -41,8 +41,7 @@ describe('modellar (premium-kit.glb)', () => {
       expect(x0).toBeGreaterThanOrEqual(-15.05);
       expect(x1).toBeLessThanOrEqual(15.05);
       expect(z0).toBeGreaterThanOrEqual(-21.05);
-      // Saroy peshtoqi va minoralari (egasi dizayni) trotuarga ~0,5 m chiqadi.
-      expect(z1).toBeLessThanOrEqual(d.code === 'saroy' ? 21.6 : 21.05);
+      expect(z1).toBeLessThanOrEqual(21.05); // 32-qadam: saroy fasadi ham chiziqdan chiqmaydi
     }
   });
   test('yengil: 5-level uy + hovlisining ~1,5 baravaridan oshmaydi, uzoq shakli sodda', () => {

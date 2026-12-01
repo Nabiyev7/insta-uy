@@ -39,3 +39,10 @@ docs/insta/**/*.png
 
 # 29-qadam: joylash papkasi (npm run insta yasaydi; rasmlar va izohlar)
 docs/insta/joylash/
+
+# 32-qadam: katta ish rasmlari gitda emas (sayt skrinshotlari qoladi)
+docs/chat/premium-yangi/*.png
+!docs/chat/premium-yangi/sayt-*.png
+docs/chat/premium-bezak/
+docs/chat/insta-dizayn/
+.agent/*.png

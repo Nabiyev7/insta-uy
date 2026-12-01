@@ -38,6 +38,14 @@
 
 - **29-qadam** (`INSTA-3KARUSEL.md`): 3 ta karusel (A shahar va uy, B do'stlar bilan, C tanga va bonuslar), har biri aniq 6 slayd, har slayd rasmi o'z matniga mos (alohida kadr), profil tepasiga qadaladi.
 
+- **30-qadam** (`PREMIUM-30.md`): 3 ta dizaynli premium uy (Blender: `uslub-v2.blend` → "Premium uylar"): zamonaviy villa 150⭐, tog' shaleti 150⭐, ichki hovlili saroy 100⭐ (egasi belgiladi, 2026-12-01); villa uchastkasi 30×42; chegirma/bonus/limit sukutda o'chiq.
+
+- **31-qadam** (`PREMIUM-BEZAK-31.md`): 7 ta premium bezak (Blender "Premium bezaklar"): vertolyot 120, kino 110, raqs 100, shar 90, neon 80, mushak 70, prozhektor 60 ⭐ (egasi: 60–120 oralig'i).
+
+- **Holat 2026-12-01:** 25, 27, 29 saytda/tayyor; 26, 28, 30 kod tayyor — egasi saytga chiqarishga ruxsat berdi (32-qadam, `TUZATISH-13.md`, saroy fasadi 0,75 m ichkariga surildi); 31 (premium bezaklar) navbatda. Postlarni Telegram'ga yuborish uchun egasi bot tokenini `server/.dev.vars` ga o'zi yozishi kerak.
+
+- **Instagram (2026-12-01):** postlar Telegram orqali egasiga yuborildi va egasi ularni Instagram'ga joyladi. Keyingi: qadash (A, B, C karusellar), 2-bosqich — isinish va Stories/Reels.
+
 ## Keyinroq
 - 6–10-level uylar (egasi bilan Blender'da). 18-qadam video (qoldirilgan). Karta to'lovi. Bazadagi nomlarda tutuq belgisi. `KEYINGI.md` dagi g'oyalar.
 - Blender fayllari (`blender/uslub-v2.blend`, `reja-v3.blend`) gitda yo'q — zaxira qilish tavsiya etilgan.
