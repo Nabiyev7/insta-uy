@@ -531,3 +531,26 @@ Siz ruxsat bergan uch qism endi saytda.
   3. **Kanal rasmi:** kanal → Tahrirlash → rasm → `docs/chat/logo/citylanduz-logo-1080.png`.
   4. Og rasmini ko'rish: Telegram'da kimgadir `https://citylanduz.pages.dev` havolasini tashlang — yangi logo chiqishi kerak (eski rasm keshda bo'lsa, bir necha soat o'tib).
 - **Orqaga qaytarish** kerak bo'lsa: Pages'da oldingi deploy, Worker'da oldingi versiya; baza o'zgarishlari qo'shimcha.
+
+## 31-qadam — 7 ta premium bezak (2026-12-01)
+- **Bezaklar** (sizning Blender faylingizdan, "Premium bezaklar"):
+  - **Obro‘:** vertolyot va maydoncha 120 ⭐, havo shari 90 ⭐, neon nik yozuvi 80 ⭐, prozhektorlar 60 ⭐.
+  - **Do‘stlar bilan:** kinoteatr 110 ⭐, raqs maydonchasi va DJ 100 ⭐, mushakbozlik 70 ⭐.
+  - Faqat Telegram Stars bilan, tangaga sotilmaydi, level so'ramaydi.
+- **Qayerga qo'yiladi:**
+  - hovlining katta joyiga (old hovli, chapda); neon — tomga, istalgan levelda va dizaynli uyda ham;
+  - vertolyot va kino kichik hovliga sig'maydi — "Joy yetmaydi" chiqadi; villa va qasrga sig'adi.
+- **Harakat:**
+  - parraklar aylanadi, havo shari sekin tebranadi;
+  - tunda: maydoncha chiroqlari miltillaydi, neonda nik yonadi va yurak "uradi", prozhektor nurlari aylanadi, kino ekrani rang almashtiradi;
+  - raqs maydonchasida kimdir "Raqs" qilsa, kataklar tezroq almashadi;
+  - kuchsiz telefonda harakatlar o'chadi.
+- **Mushakbozlik:** uy oynasida "Mushak otish" tugmasi bor (kuniga 1 marta). Bosilganda uy ustida 5 soniya salyut bo'ladi, atrofdagi o'yinchilar ham ko'radi.
+- **Do'kon:** Premium → Bezaklar'da ikki guruh bor, kartada narx ⭐ da. Kartaning ustiga kelsangiz (telefonda — bosib tursangiz) tungi ko'rinishi chiqadi. "Sinab ko‘rish" bezakni o'z hovlingizda ko'rsatadi.
+- **Rasmlar:**
+  - saytdan: `docs/chat/premium-yangi/sayt-pb-*.jpg`;
+  - Instagram uchun (kunduzi va tunda): `docs/insta/kadrlar/pbezak-*.jpg`.
+- **Tekshiruv:** testlar ✅, e2e ✅ (botda xarid, joy yetmasligi, har bezak kunduzi va tunda, mushak).
+- **Tezlik:** 6 ta qo'shni uyning hammasida premium bezak bo'lsa, o'rta sifatda ~18% sekinroq (70+ FPS), kuchsiz telefonda ~6% sekinroq.
+- **Saytga chiqmagan** — ruxsatingiz kerak (baza 0050 → server → sayt → jonli server).
+- **Narxni o'zgartirish:** Admin → Katalog → bezak → narx so'mda. ⭐ = so'm ÷ 200, masalan 24 000 so'm = 120 ⭐.

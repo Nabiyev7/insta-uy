@@ -5,7 +5,8 @@ import { MAX_TIER, TIERS, TIER_COINS, parseBio, type TierId } from '../../../../
 import { startConstruction } from '../app/actions.ts';
 import { rpc, type MyPlot } from '../app/api.ts';
 import { fmt, useT } from '../app/i18n.ts';
-import { openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
+import { openPanel, refreshHouses, refreshProfile, setting, startFireworks, toast, useApp } from '../app/store.ts';
+import { sendFireworks } from '../app/multiplayer.ts';
 import { GiftDecor, YardEditor } from './YardEditor.tsx';
 import { BotBuy } from './BotBuy.tsx';
 import { Icon } from './icons.tsx';
@@ -54,6 +55,24 @@ export function YardPanel({ id }: IdProps): React.JSX.Element | null {
 interface Prices { readonly tierUp: Readonly<Record<string, number>>; readonly expansion: number; readonly label: Readonly<Record<string, number>> }
 interface CoinPrices { readonly maxTier?: number; readonly tier?: Readonly<Record<string, number>> }
 /** Kuchaytirish: tanga yetsa — tasdiq, qurilish effekti, tabrik; yetmasa — qancha kerakligi va "Tanga olish"; 5-levelda — "Eng yuqori level". */
+/** 31-qadam: "Mushak otish" — hovlida mushak qutisi bo'lsa, kuniga 1 marta; uy ustida 5 s salyut, atrofdagilar ham ko'radi. */
+export function FireworksButton({ plot }: PlotProps): React.JSX.Element | null {
+  const t = useT();
+  const { isBusy, run } = useAction();
+  const hasBox = Object.values(plot.places ?? {}).includes('pb_mushak');
+  if (!hasBox) return null;
+  const fire = (): void => {
+    void run(async () => {
+      await rpc('my_fireworks', { p_plot: plot.plot });
+      openPanel(null);
+      startFireworks(plot.plot);
+      sendFireworks(plot.plot);
+      toast(t('fireworksDone'));
+    });
+  };
+  return <button type="button" className="btn gold block fireworks" disabled={isBusy} onClick={fire}><Icon name="star" />{t('fireworksFire')}</button>;
+}
+
 export function UpgradeButton({ plot }: PlotProps): React.JSX.Element | null {
   const t = useT();
   const lang = useApp((s) => s.lang);

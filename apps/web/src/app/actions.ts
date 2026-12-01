@@ -1,5 +1,7 @@
 /** Umumiy foydalanuvchi amallari: borish, ulashish, stories rasmi. */
-import { ANCHORS, isFreeType, plotAddress, type Plot } from '../../../../packages/shared/src/index.ts';
+import { ANCHORS, anchorById, isFreeType, plotAddress, type Plot } from '../../../../packages/shared/src/index.ts';
+import { PDECOR_SPOT, pdecorById } from '../../../../packages/shared/src/premiumDecor.ts';
+import { pdecorFits } from '../logic/placement.ts';
 import { padHeight } from '../../../../packages/shared/src/city.ts';
 import { viewOfPlot } from '../logic/cityCamera.ts';
 import { BUILD_MS, FLIGHT_MS } from '../logic/construction.ts';
@@ -38,7 +40,18 @@ export const nearestFree = (): string | null => {
 /** Bezakni o'z hovlisidagi mos (imkon bo'lsa bo'sh) nuqtada ko'rsatadi; kamera uyga uchadi. */
 export const tryDecor = (row: CatalogRow): boolean => {
   const s = getApp();
-  const mine = (s.profile?.plots ?? []).filter((p) => s.plotById.get(p.plot)?.type !== 'kvartira').sort((a, b) => b.tier - a.tier)[0];
+  const yards = (s.profile?.plots ?? []).filter((p) => s.plotById.get(p.plot)?.type !== 'kvartira').sort((a, b) => b.tier - a.tier);
+  // 31-qadam: premium bezak — dizaynli uyga faqat neon; vertolyot va kino — sig'adigan (katta) hovliga.
+  const pd = pdecorById(row.id);
+  const suits = (id: string): boolean => {
+    const plot = s.plotById.get(id);
+    const house = s.houses.get(id);
+    if (!pd || !plot) return true;
+    if (house?.design && pd.code !== 'neon') return false;
+    const big = anchorById(PDECOR_SPOT);
+    return pd.code === 'neon' || !big || pdecorFits(plot, big, pd);
+  };
+  const mine = yards.find((p) => suits(p.plot)) ?? yards[0];
   if (!mine) return false;
   const fit = ANCHORS.filter((a) => row.spots.includes(a.kind));
   const open = fit.filter((a) => a.minLevel <= mine.tier);

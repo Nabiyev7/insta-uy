@@ -16,7 +16,8 @@ describe('admin: bezak rasmlari', () => {
     const db = await openDb();
     const models = (await db.query<{ model_id: string }>('select distinct model_id from decor_catalog order by 1')).rows.map((r) => r.model_id);
     expect(models.length).toBeGreaterThan(10);
-    const missing = models.filter((m) => !existsSync(new URL(`../../web/public/assets/decor/${m}.webp`, import.meta.url)));
+    // 31-qadam: premium bezaklar rasmi — assets/premium/.
+    const missing = models.filter((m) => !existsSync(new URL(`../../web/public/assets/${m.startsWith('pb_') ? 'premium' : 'decor'}/${m}.webp`, import.meta.url)));
     expect(missing, `rasmi yo'q modellar: ${missing.join(', ')}`).toEqual([]);
   }, 120_000);
 });

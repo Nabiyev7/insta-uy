@@ -536,3 +536,10 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .empty-state { display: grid; justify-items: center; gap: 8px; padding: 18px 8px; text-align: center; }
 .empty-state > .icon { width: 56px; height: 56px; color: var(--gold-b); }
 .project-card { padding: 12px; border-radius: 16px; background: var(--bg-2); gap: 6px; }
+
+/* 31-qadam: premium bezaklar — guruhlar va tungi ko'rinish (ustiga kelganda; telefonda — bosib turganda). */
+.good-group + .good-group, .good-group + .goods { margin-top: 18px; }
+.group-title { margin: 0 0 10px; font: 800 15px/1.2 var(--body); color: var(--gold-a); }
+.good .frame .night { position: absolute; inset: 0; display: grid; place-items: center; background: #13203f; opacity: 0; transition: opacity var(--duration-normal, 0.3s) ease; pointer-events: none; }
+.good:hover .frame .night, .good:focus-visible .frame .night { opacity: 1; }
+@media (hover: none) { .good:active .frame .night { opacity: 1; } }

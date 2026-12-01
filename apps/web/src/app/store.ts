@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { PHOTO_DEFAULT, type PhotoSettings } from '../logic/photo.ts';
 import { decodePlan, type EncodedPlan, type Lang, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
+import { FIREWORKS_SECONDS } from '../../../../packages/shared/src/premiumDecor.ts';
 import { setCatalog, type CatalogRow, type SetRow } from '../logic/decorCatalog.ts';
 import type { Construction } from '../logic/construction.ts';
 import type { HouseState } from '../logic/placement.ts';
@@ -106,6 +107,8 @@ export interface AppState {
   readonly designPreview: DesignPreview | null;
   /** Botda to'lanayotgan dizaynli uy: shaharda paydo bo'lishi bilan tabrik chiqadi. */
   readonly designPending: DesignPreview | null;
+  /** 31-qadam: mushak otilayotgan uylar — uchastka → boshlangan vaqt (performance.now). */
+  readonly fireworks: ReadonlyMap<string, number>;
   /** Hozir qurilayotgan uy (effekt). */
   readonly building: Construction | null;
   readonly chat: readonly ChatLine[];
@@ -119,7 +122,7 @@ export interface AppState {
 export type AuthState = 'unknown' | 'guest' | 'user';
 export const useApp = create<AppState>(() => ({
   stage: 'loading', progress: 0, error: '', kit: null, plan: null, plotById: new Map(), boot: null, houses: new Map(), profile: null, authState: 'unknown', panel: null, trail: [], toasts: [],
-  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, building: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
+  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), building: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
 }));
 export const setApp = useApp.setState;
 export const getApp = useApp.getState;
@@ -201,3 +204,17 @@ export const refreshProfile = async (): Promise<void> => {
   }
 };
 export const setting = <T,>(key: string, fallback: T): T => (getApp().boot?.settings[key] as T | undefined) ?? fallback;
+
+/** 31-qadam: uy ustida 5 s salyut (o'zimiz otsak ham, jonli serverdan kelsa ham). */
+const FIREWORKS_KEEP_MS = (FIREWORKS_SECONDS + 1) * 1000;
+export const startFireworks = (plot: string): void => {
+  const at = performance.now();
+  setApp({ fireworks: new Map(getApp().fireworks).set(plot, at) });
+  setTimeout(() => {
+    const now = getApp().fireworks;
+    if (now.get(plot) !== at) return;
+    const next = new Map(now);
+    next.delete(plot);
+    setApp({ fireworks: next });
+  }, FIREWORKS_KEEP_MS);
+};

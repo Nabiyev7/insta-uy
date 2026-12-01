@@ -24,6 +24,8 @@ export const channelsOf = (who: Who): readonly number[] => (who.isModerator ? Ar
 interface PlayerRow { readonly instagram: string | null; readonly login: string; readonly is_banned: boolean; readonly avatar: unknown; readonly homes?: readonly number[]; readonly is_moderator?: boolean; readonly can_write?: boolean }
 
 /** Oxirgi qiymat — eng yaqin proksi qo'shgani; boshidagilarni mijoz soxtalashtirishi mumkin. */
+/** Bitta ulanishdan mushak xabari shundan tez-tez emas. */
+const FIREWORKS_GAP_MS = 60_000;
 const ipOf = (socket: Socket): string => {
   const forwarded = socket.handshake.headers['x-forwarded-for'];
   return [forwarded ?? ''].flat().join(',').split(',').at(-1)?.trim() || socket.handshake.address;
@@ -128,6 +130,14 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
         },
       );
     };
+    /** 31-qadam: mushakbozlik — bazada hozirgina otilgan bo'lsa (egasi, kuniga 1), boshqalarga ham ko'rinadi. */
+    let fireworksAt = 0;
+    socket.on('fireworks', (plot: unknown) => {
+      const now = Date.now();
+      if (!who.userId || typeof plot !== 'string' || !/^P\d{1,5}$/.test(plot) || now - fireworksAt < FIREWORKS_GAP_MS) return;
+      fireworksAt = now;
+      db.rpc<boolean>('svc_fireworks_recent', { p_plot: plot }).then((isFresh) => { if (isFresh) socket.broadcast.emit('fireworks', plot); }, onError);
+    });
     socket.on('chat_delete', (id: unknown) => guarded(() => moderate(id, false)));
     socket.on('chat_ban', (id: unknown) => guarded(() => moderate(id, true)));
     socket.on('disconnect', () => {

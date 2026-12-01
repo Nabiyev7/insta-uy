@@ -1,0 +1,289 @@
+{
+  "vertolyot": {
+    "size": {
+      "w": 10.5,
+      "d": 11.0
+    },
+    "center": {
+      "x": 0.65,
+      "z": -0.0
+    },
+    "height": 3.38,
+    "tris": 1306,
+    "fx": [
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": 4.4,
+        "y": 0.18,
+        "z": -0.0
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": 3.81,
+        "y": 0.18,
+        "z": -2.2
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": 2.2,
+        "y": 0.18,
+        "z": 3.81
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": 3.81,
+        "y": 0.18,
+        "z": 2.2
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": 2.2,
+        "y": 0.18,
+        "z": -3.81
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": 0.0,
+        "y": 0.18,
+        "z": -4.4
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": -2.2,
+        "y": 0.18,
+        "z": -3.81
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": -3.81,
+        "y": 0.18,
+        "z": -2.2
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": -4.4,
+        "y": 0.18,
+        "z": -0.0
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": -3.81,
+        "y": 0.18,
+        "z": 2.2
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": -2.2,
+        "y": 0.18,
+        "z": 3.81
+      },
+      {
+        "kind": "blink",
+        "model": "pb_vertolyot_blink",
+        "x": -0.0,
+        "y": 0.18,
+        "z": 4.4
+      },
+      {
+        "kind": "rotor",
+        "model": "pb_vertolyot_rotor",
+        "x": 0.0,
+        "y": 2.85,
+        "z": -0.2
+      },
+      {
+        "kind": "tail",
+        "model": "pb_vertolyot_tail",
+        "x": 0.28,
+        "y": 2.55,
+        "z": -4.95
+      }
+    ]
+  },
+  "shar": {
+    "size": {
+      "w": 5.6,
+      "d": 5.6
+    },
+    "center": {
+      "x": 0.0,
+      "z": -0.0
+    },
+    "height": 10.42,
+    "tris": 950,
+    "fx": [
+      {
+        "kind": "fire",
+        "model": "pb_shar_fire",
+        "x": 0.0,
+        "y": 2.05,
+        "z": -0.0
+      },
+      {
+        "kind": "float",
+        "model": "pb_shar_float",
+        "x": 0.0,
+        "y": 1.14,
+        "z": -0.0
+      }
+    ]
+  },
+  "neon": {
+    "size": {
+      "w": 8.4,
+      "d": 1.12
+    },
+    "center": {
+      "x": 0.0,
+      "z": 0.13
+    },
+    "height": 2.45,
+    "tris": 364,
+    "fx": [
+      {
+        "kind": "heart",
+        "model": "pb_neon_heart",
+        "x": -3.55,
+        "y": 0.64,
+        "z": 0.66
+      }
+    ]
+  },
+  "prozhektor": {
+    "size": {
+      "w": 6.0,
+      "d": 3.0
+    },
+    "center": {
+      "x": 0.0,
+      "z": -0.0
+    },
+    "height": 2.11,
+    "tris": 718,
+    "fx": [
+      {
+        "kind": "beam",
+        "model": "pb_prozhektor_beam0",
+        "x": -1.61,
+        "y": 1.9,
+        "z": 0.27
+      },
+      {
+        "kind": "beam",
+        "model": "pb_prozhektor_beam1",
+        "x": 1.61,
+        "y": 1.9,
+        "z": 0.27
+      }
+    ]
+  },
+  "kino": {
+    "size": {
+      "w": 10.21,
+      "d": 8.6
+    },
+    "center": {
+      "x": 0.0,
+      "z": 1.0
+    },
+    "height": 4.63,
+    "tris": 1042,
+    "fx": [
+      {
+        "kind": "screen",
+        "model": "pb_kino_screen",
+        "x": 0.0,
+        "y": 0.95,
+        "z": -2.88
+      }
+    ]
+  },
+  "raqs": {
+    "size": {
+      "w": 8.1,
+      "d": 7.38
+    },
+    "center": {
+      "x": -0.0,
+      "z": -0.71
+    },
+    "height": 4.6,
+    "tris": 1280,
+    "fx": [
+      {
+        "kind": "disco",
+        "model": "pb_raqs_disco",
+        "x": 0.0,
+        "y": 2.75,
+        "z": 0.0
+      },
+      {
+        "kind": "tile",
+        "model": "pb_raqs_tile1",
+        "x": 0.0,
+        "y": 0.02,
+        "z": -0.0
+      },
+      {
+        "kind": "tile",
+        "model": "pb_raqs_tile2",
+        "x": 0.0,
+        "y": 0.02,
+        "z": -0.0
+      },
+      {
+        "kind": "tile",
+        "model": "pb_raqs_tile3",
+        "x": 0.0,
+        "y": 0.02,
+        "z": -0.0
+      }
+    ]
+  },
+  "mushak": {
+    "size": {
+      "w": 4.5,
+      "d": 4.52
+    },
+    "center": {
+      "x": 0.0,
+      "z": -0.0
+    },
+    "height": 15.97,
+    "tris": 568,
+    "fx": [
+      {
+        "kind": "burst",
+        "model": "pb_mushak_burst1",
+        "x": -2.43,
+        "y": 11.44,
+        "z": -1.05
+      },
+      {
+        "kind": "burst",
+        "model": "pb_mushak_burst2",
+        "x": 2.86,
+        "y": 13.08,
+        "z": 1.12
+      },
+      {
+        "kind": "burst",
+        "model": "pb_mushak_burst3",
+        "x": 0.03,
+        "y": 15.97,
+        "z": -2.19
+      }
+    ]
+  }
+}

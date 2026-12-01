@@ -5,7 +5,7 @@ import { addressOf, goToPlot, openHousePhoto, startConstruction, walkTo } from '
 import { rpc, type MyPlot, type PlotInfo } from '../app/api.ts';
 import { fmt, useT } from '../app/i18n.ts';
 import { getApp, openAuth, openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
-import { UpgradeButton } from './HousePanels.tsx';
+import { FireworksButton, UpgradeButton } from './HousePanels.tsx';
 import { BotBuy } from './BotBuy.tsx';
 import { DesignPlot } from './DesignHouses.tsx';
 import { designById } from '../../../../packages/shared/src/premium.ts';
@@ -177,6 +177,7 @@ function MineActions({ mine, full }: { readonly mine: MyPlot; readonly full: Plo
   return (
     <>
       {hasYard && <UpgradeButton plot={mine} />}
+      <FireworksButton plot={mine} />
       <div className="tiles">
         {hasYard && <button type="button" onClick={() => openPanel({ kind: 'yard', id: mine.plot })}><Icon name="plus" />{t('decorate')}</button>}
         <button type="button" onClick={() => openPanel({ kind: 'bio', id: mine.plot })}><Icon name="rules" />{t('bioTitle')}</button>

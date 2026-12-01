@@ -126,8 +126,21 @@ for (const code of ['villa', 'shale', 'saroy']) {
   KADRLAR[`premium-${code}-kun`] = { ...base, day: DAY, photo: A('mid') };
   KADRLAR[`premium-${code}-tun`] = { ...base, day: NIGHT, photo: D('mid') };
 }
+// 31-qadam: premium bezaklar — 5-level villa hovlisining katta nuqtasida (neon — tomda), kunduzi va kechasi; mushak — tunda salyut bilan.
+const PB_SPOT = [-6.7, -10.4];
+const PB_POSE = { vertolyot: [22, 12, 0.5, 1.5], kino: [20, 10, 0.35, 1.8], raqs: [19, 10, 0.45, 1.8], shar: [24, 9, 0.5, 4.5], mushak: [34, 10, 0.4, 9], prozhektor: [20, 9, 0.5, 2] };
+for (const code of ['vertolyot', 'kino', 'raqs', 'shar', 'neon', 'mushak', 'prozhektor']) {
+  const [dist, up, turn, th] = PB_POSE[code] ?? [30, 13, 0.3, 9];
+  const [u, v] = code === 'neon' ? [0, -30.3] : PB_SPOT;
+  const decor = code === 'neon' ? ['roof:pb_neon'] : [`old_hovli_chap:pb_${code}`, 'roof:pb_neon'];
+  const base = { season: 'yoz', weather: 'ochiq', villaDecor: decor, at: (c) => ({ x: c.villa.x, z: c.villa.z, yaw: 0.6, height: 30 }), pose: onVilla(cam(u, v, dist, up, turn, th)), nicks: 'one' };
+  KADRLAR[`pbezak-${code}-kun`] = { ...base, day: DAY, photo: A('mid') };
+  KADRLAR[`pbezak-${code}-tun`] = { ...base, day: NIGHT, photo: D('mid'), fireworks: code === 'mushak' };
+}
 /** Postlarda hali ishlatilmasa ham yasaladigan kadrlar (egasiga tayyor turadi). */
-const EXTRA_FRAMES = Object.keys(KADRLAR).filter((id) => id.startsWith('premium-'));
+const EXTRA_FRAMES = Object.keys(KADRLAR).filter((id) => id.startsWith('premium-') || id.startsWith('pbezak-'));
+/** Salyut boshlangandan shuncha keyin suratga olinadi (ikki portlash ko'rinadi). */
+const FIREWORKS_SHOT_MS = 1100;
 
 /** Bezakli hovli (5-level): yangi bezaklar — mashina, basseyn, stol, daraxtlar, gulzor, kuchuk, chiroqlar. */
 const FULL_DECOR = ['garaj_oldi:avto_sedan', 'old_hovli_chap:dam_basseyn', 'old_hovli_ong:dam_stol', 'burchak_1:daraxt_olma', 'burchak_2:daraxt_gilos', 'burchak_3:daraxt_palma', 'darvoza_yoni:gul_zor', 'p1:pet_dog', 'lamps:light_lamps', 'path:path_stone', 'fence:fence_ornate', 'gate:gate_carved'];
@@ -169,6 +182,13 @@ const shootFrames = async (browser, ids) => {
       m.set(hid, mode === 'none' ? { ...h, nick: null } : h);
       window.__app.setState({ houses: m });
     }, [c.house.id, prep, k.nicks ?? 'none']);
+    if (k.villaDecor) {
+      await page.evaluate(([vid, b, decor]) => {
+        const m = new Map(window.__app.getState().houses);
+        m.set(vid, { ...b, plot: vid, tier: 5, design: null, decor, nick: 'sening_niking', label: 'gold', hearts: 0 });
+        window.__app.setState({ houses: m });
+      }, [c.villa.id, base, k.villaDecor]);
+    }
     if (k.design) {
       await page.evaluate(([vid, b, design]) => {
         const m = new Map(window.__app.getState().houses);
@@ -205,6 +225,10 @@ const shootFrames = async (browser, ids) => {
       }, (k.people ?? []).map((p) => { const q = plotPoint(c.house, p.u, p.v); return { nick: p.nick, x: q.x, z: q.z, yaw: q.yaw + p.f, a: p.a }; }));
       await page.evaluate(([v, pose, day, season, weather]) => { window.__setMode('city'); Object.assign(window.__city, { view: v, flight: null }); Object.assign(window.__director, { pose, dayFraction: day, season, weather }); }, [k.at(c), k.pose ? k.pose(c) : null, k.day ?? null, k.season ?? null, k.weather ?? null]);
       await page.waitForTimeout(2600);
+      if (k.fireworks) {
+        await page.evaluate((vid) => window.__startFireworks(vid), c.villa.id);
+        await page.waitForTimeout(FIREWORKS_SHOT_MS);
+      }
     }
     const b64 = await page.evaluate(async () => {
       const canvas = window.__shot();

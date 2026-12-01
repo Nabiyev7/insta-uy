@@ -404,3 +404,14 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 5. **Saroy old fasadi** (peshtoq, minoralar) uchastka chizig'ida, trotuarga ~0,5 m chiqadi — dizayningiz shunday, o'zgartirilmadi.
 6. **Chegirma** mavjud bezak chegirmalari jadvaliga ulanmaydi (u faqat bezaklar uchun) — har uy sozlamasida "chegirma %" va "tugash vaqti" (sukutda 0).
 7. **Instagram kadrlari** yozgi, ochiq havoda olinadi (hozir saytda qish — qor hovlini yopardi): `director` ga fasl/ob-havo qo'shildi (faqat kadr va video uchun).
+
+## 31-qadam: premium bezaklar (2026-12-01)
+1. **Narx so'mda saqlanadi** (⭐ × 200): bazadagi mavjud premium tovar tizimi shunday. Admin → Katalog'da narxni o'zgartirsangiz, ⭐ = so'm ÷ 200 (masalan 24 000 so'm = 120 ⭐). Saytda va botda narx ⭐ da chiqadi.
+2. **Katta nuqta bitta** (old hovli, chapda) — bir uyga premium bezaklardan bittasi (+ tomda neon). Ikkinchi katta nuqta kerak bo'lsa — ayting.
+3. **Vertolyot va kino** faqat villa va qasrga sig'adi (kichik hovlida nuqta ~6,9 m, ular ~10,5 m). Villada ~0,8 baravar kichraytiriladi.
+4. **Prozhektor nuri** saytda shaffof emas (kit materiali) — tunda och sariq "ustun" bo'lib ko'rinadi. Shaffof nur kerak bo'lsa — alohida material (biroz og'irroq).
+5. **Dum parragi** saytda haqiqiy aylanmaydi (model faqat tik o'q atrofida buriladi) — navbat bilan torayib-kengayib "aylanayotgandek" ko'rinadi.
+6. **Tezlik:** yonma-yon 6 ta uyning hammasida premium bezak bo'lsa, o'rta sifatda FPS ~18% kam (70+ FPS), kuchsiz telefonda ~6% kam (harakatlar o'chiq).
+7. **Tom pulli bezak uchun 1-leveldan ochildi** (neon uchun) — shu sababli pulga olingan quyosh paneli ham 1-level uyga qo'yiladi.
+8. **Mushak** boshqa o'yinchilarga faqat jonli server ulanganda ko'rinadi (server uxlab yotsa — faqat egasiga).
+9. **Mushak xabari** jonli serverda hammaga yuboriladi, lekin salyut faqat yaqin (140 m) o'yinchilarda chiziladi. Kun Toshkent vaqti bilan yarim tunda almashadi.

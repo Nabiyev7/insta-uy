@@ -94,7 +94,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   /** Qurilayotgan uy effekt tugaguncha oddiy ro'yxatda ko'rinmaydi. */
   const houses = useMemo(() => without(withDesign(withPreview(saved, preview), designPreview), building?.plot ?? null), [saved, preview, designPreview, building]);
   /** Dizaynli uylar modellari: shunday uy bo'lsa yoki ko'rib chiqilsa yuklanadi, keyin ro'yxat qayta yig'iladi. */
-  const hasDesign = useMemo(() => [...houses.values()].some((h) => h.design), [houses]);
+  // Dizaynli uy yoki premium bezak (31-qadam) bo'lsa — premium-kit.glb yuklanadi.
+  const hasDesign = useMemo(() => [...houses.values()].some((h) => h.design || h.decor.some((x) => x.includes(':pb_'))), [houses]);
   const [premiumReady, setPremiumReady] = useState(false);
   useEffect(() => {
     if (!hasDesign || premiumReady) return;

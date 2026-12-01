@@ -4,7 +4,7 @@ import { REALTIME_URL, supabase } from './api.ts';
 import { errorText } from './i18n.ts';
 import { ANIM_AWAY } from '../logic/drive.ts';
 import { city, here, player, remotes, session } from './runtime.ts';
-import { getApp, setApp, setting, toast, useApp, type ChatLine } from './store.ts';
+import { getApp, setApp, setting, startFireworks, toast, useApp, type ChatLine } from './store.ts';
 import { addMessages, dropMessage } from './chat.ts';
 
 let socket: Socket | null = null;
@@ -53,6 +53,7 @@ export const connectMultiplayer = async (): Promise<void> => {
   socket.on('connect', () => setApp({ isLiveWaking: false }));
   socket.on('connect_error', () => { if (!getApp().isLiveWaking) setApp({ isLiveWaking: true }); });
   socket.on('chat', (m: ChatLine) => addMessages([m], true));
+  socket.on('fireworks', (plot: unknown) => { if (typeof plot === 'string') startFireworks(plot); });
   socket.on('chat_history', (list: readonly ChatLine[]) => addMessages(list, false));
   socket.on('chat_deleted', dropMessage);
   socket.on('me', (myAuthor: string) => setApp({ myAuthor }));
@@ -92,6 +93,8 @@ export const isLiveConnected = (): boolean => socket?.connected === true;
 export const sendChat = (channel: number, text: string): void => { socket?.emit('chat', { channel, text }); };
 /** Akkaunt o'chirilganda chatdagi xabarlar ham o'chadi. */
 export const forgetMe = (): void => { socket?.emit('forget_me'); };
+/** 31-qadam: mushak otildi — atrofdagilarga (server bazadan tekshiradi). */
+export const sendFireworks = (plot: string): void => { socket?.emit('fireworks', plot); };
 export interface OnlinePerson { readonly author: string; readonly nick: string; readonly district: number; readonly x: number; readonly z: number }
 /** Hozir saytdagilar. Server javob bermasa bo'sh ro'yxat. */
 export const loadOnline = (): Promise<readonly OnlinePerson[]> => new Promise((resolve) => {

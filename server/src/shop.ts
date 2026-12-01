@@ -64,7 +64,7 @@ const productView = async (ctx: Ctx, code: string, lang: Lang): Promise<ProductV
   const c = (await ctx.db.rpc<readonly (CatalogItem & { readonly model?: string })[]>('api_catalog', {}).catch(() => [])).find((x) => x.id === decor);
   if (!c) return null;
   const stars = Math.max(1, Math.ceil(c.uzs / Math.max(1, premium.starsRate ?? 200)));
-  return { title: `${c.premium ? '⭐ ' : ''}${c[lang]}`, uzs: c.uzs, stars: stars >= min ? stars : null, image: c.model ? `${ctx.env.SITE_URL}/assets/decor/${c.model}.webp` : null };
+  return { title: `${c.premium ? '⭐ ' : ''}${c[lang]}`, uzs: c.uzs, stars: stars >= min ? stars : null, image: c.model ? `${ctx.env.SITE_URL}/assets/${c.model.startsWith('pb_') ? 'premium' : 'decor'}/${c.model}.webp` : null };
 };
 
 /** Saytdagi "Botda sotib olish" (`?start=buy_<kod>`) va bot do'koni: rasm, nom, narx, to'lov tugmasi.

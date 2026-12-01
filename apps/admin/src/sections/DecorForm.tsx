@@ -6,7 +6,8 @@ import { SLOT_NAMES, levelHint, type DecorRow } from '../decor.ts';
 import { rpc, SITE_URL } from '../api.ts';
 import { Btn, useAction } from '../ui.tsx';
 
-export const imageOf = (model: string): string => `${SITE_URL}/assets/decor/${model}.webp`;
+/** 31-qadam: premium bezaklar rasmi — `assets/premium/`. */
+export const imageOf = (model: string): string => `${SITE_URL}/assets/${model.startsWith('pb_') ? 'premium' : 'decor'}/${model}.webp`;
 
 interface DecorImageProps { readonly model: string; readonly className?: string; readonly size?: number; readonly isLazy?: boolean }
 /** Bezak rasmi (22-qadam A): topilmasa — singan belgi o'rniga kulrang plashka va modelning bosh harfi. */

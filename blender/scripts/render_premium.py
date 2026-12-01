@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 
 from kit_premium import DESIGNS, PLOT_D, _load  # noqa: E402
+import kit_pdecor  # noqa: E402
 
 OUT = sys.argv[sys.argv.index('--') + 1]
 W, H = 640, 400
@@ -70,6 +71,65 @@ def main():
         scene.render.filepath = os.path.join(OUT, f'p_{design}.png')
         bpy.ops.render.render(write_still=True)
     print(f'KIT premium rasmlar: {len(DESIGNS)} (uchastka {PLOT_D} m)')
+    for col in cols.values():
+        col.hide_render = True
+    render_pdecor(scene, cam, right, up)
+
+
+# ---------- 31-qadam: premium bezaklar — kunduzi va tunda (do'kon kartasi) ----------
+NIGHT_SKY, NIGHT_SUN = (0.05, 0.08, 0.2, 1), 0.25
+# Kunduzi ko'rinmaydigan qismlar: prozhektor nuri (faqat tunda).
+DAY_HIDE = ('pz_nur',)
+
+
+def _glow(on):
+    """Tunda yonadigan materiallar o'z rangida nur sochadi."""
+    for m in bpy.data.materials:
+        if m.name not in kit_pdecor.GLOW or not m.use_nodes:
+            continue
+        bsdf = m.node_tree.nodes.get('Principled BSDF')
+        if bsdf:
+            bsdf.inputs['Emission Color'].default_value = bsdf.inputs['Base Color'].default_value
+            bsdf.inputs['Emission Strength'].default_value = 4.0 if on else 0.0
+
+
+def render_pdecor(scene, cam, right, up):
+    cols = kit_pdecor._load()
+    for o in bpy.data.objects:
+        for m in o.modifiers:
+            if m.type == 'BEVEL':
+                m.show_viewport = m.show_render = False
+        if o.type == 'MESH' and (kit_pdecor.EXCLUDE.search(o.name) and not o.name.endswith('_maysa')):
+            o.hide_render = True
+    world = scene.world.node_tree.nodes['Background']
+    sun = bpy.data.objects['quyosh'].data
+    day = (tuple(world.inputs['Color'].default_value), world.inputs['Strength'].default_value, sun.energy)
+    for item, col_name, (cx, cy, _cz) in kit_pdecor.ITEMS:
+        for name, col in cols.items():
+            col.hide_render = name != col_name
+        # Maydondan uzoqdagi adashgan qismlar (kabel, pilik) chizilmaydi.
+        for o in [x for x in cols[col_name].all_objects if x is not None and x.type == 'MESH']:
+            c = o.matrix_world @ (sum((Vector(b) for b in o.bound_box), Vector()) / 8)
+            if not o.name.startswith(DAY_HIDE) and (c.z < -1 or abs(c.x - cx) > 8 or abs(c.y - cy) > 8):
+                o.hide_render = True
+        objs = [o for o in cols[col_name].all_objects if o is not None and o.type == 'MESH' and not o.hide_render and not o.name.startswith(DAY_HIDE)]
+        pts = [o.matrix_world @ Vector(c) for o in objs for c in o.bound_box]
+        xs, ys = [p.dot(right) for p in pts], [p.dot(up) for p in pts]
+        centre = right * ((min(xs) + max(xs)) / 2) + up * ((min(ys) + max(ys)) / 2)
+        cam.data.ortho_scale = max((max(xs) - min(xs)), (max(ys) - min(ys)) * W / H) * 1.08
+        cam.location = centre + EYE * 200
+        for time in ('kun', 'tun'):
+            is_night = time == 'tun'
+            for o in [x for x in cols[col_name].all_objects if x is not None]:
+                if o.name.startswith(DAY_HIDE):
+                    o.hide_render = not is_night
+            world.inputs['Color'].default_value = NIGHT_SKY if is_night else day[0]
+            world.inputs['Strength'].default_value = 0.35 if is_night else day[1]
+            sun.energy = NIGHT_SUN if is_night else day[2]
+            _glow(is_night)
+            scene.render.filepath = os.path.join(OUT, f'pb_{item}{"-tun" if is_night else ""}.png')
+            bpy.ops.render.render(write_still=True)
+    print(f'KIT premium bezak rasmlar: {len(kit_pdecor.ITEMS)} × 2')
 
 
 main()

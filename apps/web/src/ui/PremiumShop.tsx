@@ -1,4 +1,5 @@
 /** Do‘konning "Premium" bo‘limi: faqat pulga (karta so'm yoki Telegram Stars), tangaga sotilmaydi. Uylar · Bezaklar · Mashinalar · Tanga paketlari. */
+import { isPdecor, pdecorById, type PdecorGroup } from '../../../../packages/shared/src/premiumDecor.ts';
 import { tryDecor } from '../app/actions.ts';
 import { fmt, useT, type Key } from '../app/i18n.ts';
 import { setting, toast, useApp } from '../app/store.ts';
@@ -58,14 +59,20 @@ function Soon({ text }: { readonly text: Key }): React.JSX.Element {
 function PremiumGood({ row, isPicked, onPick }: { readonly row: CatalogRow; readonly isPicked: boolean; readonly onPick: () => void }): React.JSX.Element {
   const t = useT();
   const lang = useApp((s) => s.lang);
+  // 31-qadam: premium bezakning tungi ko'rinishi — karta ustiga kelganda (telefonda — bosib turganda).
+  const hasNight = isPdecor(row.id);
   // Bot bilan bir xil: 50 yulduzdan (starsMin) kam bo'lsa Stars narxi ko'rsatilmaydi.
   const stars = starsFromUzs(row.uzs, setting<{ readonly starsRate?: number }>('premium', {}).starsRate);
   const starsMin = setting<{ readonly starsMin?: number }>('premium', {}).starsMin ?? 50;
   return (
     <button type="button" className="good premium" aria-label={row[lang]} aria-pressed={isPicked} data-id={row.id} onClick={onPick}>
-      <span className="frame"><DecorImage model={row.model} /></span>
+      <span className={`frame${hasNight ? ' has-night' : ''}`}><DecorImage model={row.model} />
+        {hasNight && <span className="night"><DecorImage model={row.model} isNight /><em>{t('nightView')}</em></span>}
+      </span>
       <b>{row[lang]}</b>
-      <span className="row between"><span className="cost">{fmt(row.uzs)} {t('som')}</span>{stars >= starsMin && <small><Icon name="star" />{fmt(stars)}</small>}</span>
+      {/* 31-qadam: premium bezak faqat Stars bilan — narx yulduzda. */}
+      {hasNight ? <span className="row between"><span className="cost"><Icon name="star" />{fmt(stars)}</span></span>
+        : <span className="row between"><span className="cost">{fmt(row.uzs)} {t('som')}</span>{stars >= starsMin && <small><Icon name="star" />{fmt(stars)}</small>}</span>}
     </button>
   );
 }
@@ -78,6 +85,21 @@ function PremiumBar({ row }: { readonly row: CatalogRow }): React.JSX.Element {
       <button type="button" className="btn soft" aria-label={`${row[lang]}: ${t('tryIt')}`} onClick={() => { if (!tryDecor(row)) toast(t('noHouse'), true); }}>{t('tryIt')}</button>
       {row.left === 0 ? <button type="button" className="btn soft" disabled>{t('soldOut')}</button> : <BotBuy code={`d_${row.id}`} />}
     </div>
+  );
+}
+
+/** 31-qadam: Premium → Bezaklar: "Obro‘" va "Do‘stlar bilan" guruhlari (qolgan premium bezaklar — oxirida). */
+const GROUPS: readonly (readonly [PdecorGroup, Key])[] = [['obro', 'pgObro'], ['dost', 'pgDost']];
+function DecorGroups({ rows, picked, onPick }: { readonly rows: readonly CatalogRow[]; readonly picked: string | undefined; readonly onPick: (id: string) => void }): React.JSX.Element {
+  const t = useT();
+  const groupOf = (c: CatalogRow): PdecorGroup | null => pdecorById(c.id)?.group ?? null;
+  const card = (c: CatalogRow): React.JSX.Element => <PremiumGood key={c.id} row={c} isPicked={c.id === picked} onPick={() => onPick(c.id)} />;
+  const rest = rows.filter((c) => groupOf(c) === null);
+  return (
+    <>
+      {GROUPS.map(([g, title]) => { const list = rows.filter((c) => groupOf(c) === g); return list.length > 0 && <div key={g} className="good-group"><h3 className="group-title">{t(title)}</h3><div className="goods">{list.map(card)}</div></div>; })}
+      {rest.length > 0 && <div className="goods">{rest.map(card)}</div>}
+    </>
   );
 }
 
@@ -101,7 +123,8 @@ export function PremiumShop({ parts, wallet, tab, onTab, picked, onPick }: Premi
       {current?.tab === 'packs' && <><CoinPacks /><SalutePremium /></>}
       {current?.tab === 'houses' && <DesignShop />}
       {current && current.tab !== 'packs' && current.rows.length === 0 && !(current.tab === 'houses' && hasDesigns) && <Soon text={SOON[current.tab]} />}
-      {current && current.rows.length > 0 && <div className="goods">{current.rows.map((c) => <PremiumGood key={c.id} row={c} isPicked={c.id === row?.id} onPick={() => onPick(c.id)} />)}</div>}
+      {current && current.rows.length > 0 && current.tab === 'decor' && <DecorGroups rows={current.rows} picked={row?.id} onPick={onPick} />}
+      {current && current.rows.length > 0 && current.tab !== 'decor' && <div className="goods">{current.rows.map((c) => <PremiumGood key={c.id} row={c} isPicked={c.id === row?.id} onPick={() => onPick(c.id)} />)}</div>}
     </Sheet>
   );
 }

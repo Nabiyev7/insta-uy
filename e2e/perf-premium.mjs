@@ -1,4 +1,4 @@
-/** 30-qadam: dizaynli premium uylar unumdorligi — yonma-yon 6 ta villa uchastkasida (a) 5-level oddiy uy, (b) dizaynli uy (villa/shale/saroy).
+/** 30–31-qadam: unumdorlik — yonma-yon 6 ta villa uchastkasida (a) 5-level oddiy uy, (b) dizaynli uy (villa/shale/saroy), (c) oddiy uy + premium bezak va tomda neon.
  *  Arzon telefon taxmini: protsessor sekinlashtirilgan, past va o'rta sifat. Dev server ishlab turishi kerak (DEMO=1). */
 import { chromium } from 'playwright-core';
 
@@ -6,6 +6,7 @@ const site = process.env.SITE_URL ?? 'http://localhost:5173';
 const throttle = Number(process.argv[2] ?? 6);
 const MEASURE_MS = 6000;
 const DESIGNS = ['p_villa', 'p_shale', 'p_saroy'];
+const PDECOR = ['pb_vertolyot', 'pb_kino', 'pb_raqs', 'pb_shar', 'pb_prozhektor', 'pb_mushak'];
 
 const measure = (page, ms) => page.evaluate(async (t) => {
   const times = [];
@@ -44,16 +45,16 @@ for (const quality of ['low', 'mid']) {
     return { ids: six.map((p) => p.id), x: cx, z: cz };
   });
   // Oddiy uylar ikki marta (oldin va keyin): shahar yuklanishi o'lchovga ta'sir qilmasin.
-  for (const kind of ['oddiy-5', 'dizayn', 'oddiy-5b']) {
-    await page.evaluate(([sp, k, designs]) => {
+  for (const kind of ['oddiy-5', 'dizayn', 'bezak', 'oddiy-5b']) {
+    await page.evaluate(([sp, k, designs, pdecor]) => {
       const s = window.__app.getState();
       const m = new Map(s.houses);
       const base = { nick: 'sinov', tier: 5, wall: 0, roof: 0, decor: [], material: 0, frame: 0, door: 0, label: 'gold', badge: null, status: 'owned', expanded: false, hearts: 0 };
-      sp.ids.forEach((id, i) => m.set(id, { ...base, plot: id, design: k === 'dizayn' ? designs[i % 3] : null }));
+      sp.ids.forEach((id, i) => m.set(id, { ...base, plot: id, design: k === 'dizayn' ? designs[i % 3] : null, decor: k === 'bezak' ? [`old_hovli_chap:${pdecor[i % pdecor.length]}`, 'roof:pb_neon'] : [] }));
       window.__app.setState({ houses: m, panel: null });
       window.__setMode('city');
       Object.assign(window.__city, { view: { x: sp.x, z: sp.z, yaw: 0.6, height: 70 }, flight: null });
-    }, [spot, kind, DESIGNS]);
+    }, [spot, kind, DESIGNS, PDECOR]);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await page.waitForTimeout(3500);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
@@ -65,7 +66,7 @@ for (const quality of ['low', 'mid']) {
 }
 await browser.close();
 for (const q of ['low', 'mid']) {
-  const [a, b, c] = ['oddiy-5', 'dizayn', 'oddiy-5b'].map((k) => rows.find((r) => r.quality === q && r.kind === k));
-  process.stdout.write(`${q}: oddiy ${a.fps} → dizaynli ${b.fps} → yana oddiy ${c.fps} FPS (p95: ${a.p95ms} / ${b.p95ms} / ${c.p95ms} ms)
+  const [a, b, d, c] = ['oddiy-5', 'dizayn', 'bezak', 'oddiy-5b'].map((k) => rows.find((r) => r.quality === q && r.kind === k));
+  process.stdout.write(`${q}: oddiy ${a.fps} → dizaynli ${b.fps} → premium bezak ${d.fps} → yana oddiy ${c.fps} FPS (p95: ${a.p95ms} / ${b.p95ms} / ${d.p95ms} / ${c.p95ms} ms)
 `);
 }

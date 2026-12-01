@@ -16,6 +16,7 @@ from kit_houses import all_buildings  # noqa: E402
 from kit_levels import all_levels  # noqa: E402
 from kit_lux import lux_decor, lux_lods  # noqa: E402
 from kit_premium import premium_models  # noqa: E402
+from kit_pdecor import pdecor_models  # noqa: E402
 from kit_props import all_props  # noqa: E402
 from kit_yard import yard_decor  # noqa: E402
 
@@ -92,7 +93,8 @@ def main():
     if premium_out:
         for obj in list(bpy.context.scene.objects):
             bpy.data.objects.remove(obj, do_unlink=True)
-        for model in premium_models():  # uchburchak chegarasi o'zida tekshiriladi
+        # 30-qadam uylari va 31-qadam premium bezaklari bitta faylda (sayt kerak bo'lganda yuklaydi).
+        for model in [*premium_models(), *pdecor_models()]:  # uchburchak chegarasi o'zida tekshiriladi
             obj = model.build()
             print(f'KIT {model.name}: {sum(len(p.vertices) - 2 for p in obj.data.polygons)}')
         export(premium_out)

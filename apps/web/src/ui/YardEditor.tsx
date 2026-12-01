@@ -1,5 +1,7 @@
 /** Hovlini bezash: reja ustidagi nuqtani bosing → bezak tanlang, ko'chiring yoki olib qo'ying. */
 import { DESIGN_ANCHORS } from '../../../../packages/shared/src/premium.ts';
+import { PDECOR_ROOF, pdecorById } from '../../../../packages/shared/src/premiumDecor.ts';
+import { pdecorFits } from '../logic/placement.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
 import { useState, type FormEvent } from 'react';
 import { ANCHORS, REF_YARD, anchorById, decorSlots, usedSlots, type Anchor, type SpotKind } from '../../../../packages/shared/src/index.ts';
@@ -116,7 +118,9 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   const tier = isAdmin ? ADMIN_TIER : plot.tier;
   // 30-qadam: dizaynli hovli tayyor — faqat panjara, darvoza va nik lavhasi almashtiriladi (bazada ham shunday).
   const isDesign = useApp((s) => Boolean(s.houses.get(plot.plot)?.design));
-  const spots = isDesign ? ANCHORS.filter((a) => DESIGN_ANCHORS.has(a.id)) : ANCHORS;
+  // Dizaynli uyda: panjara, darvoza, lavha va tom (faqat neon, 31-qadam).
+  const spots = isDesign ? ANCHORS.filter((a) => DESIGN_ANCHORS.has(a.id) || a.id === PDECOR_ROOF) : ANCHORS;
+  const full = useApp((s) => s.plotById.get(plot.plot));
   const max = isAdmin ? Number.POSITIVE_INFINITY : decorSlots(plot.tier, setting<readonly number[] | undefined>('decor_slots', undefined));
   const used = usedSlots(places);
   const anchor = selected ? anchorById(selected) : undefined;
@@ -138,7 +142,9 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   /** Level yetmagan joy: faqat pulga olingan bezak, faqat pulli bezak nuqtasida. */
   const isPaidPlace = (c: CatalogRow, a: Anchor): boolean => a.minLevel > tier || (c.min > tier && c.premium !== true);
   const fits = (c: CatalogRow, a: Anchor): boolean => c.spots.includes(a.kind) && (!isPaidPlace(c, a) || (a.paidLevel <= tier && (paid[c.id] ?? 0) > 0));
-  const choices = anchor ? catalog.filter((c) => fits(c, anchor) && freeQty(c.id) > 0) : [];
+  const choices = anchor ? catalog.filter((c) => fits(c, anchor) && freeQty(c.id) > 0 && (!isDesign || anchor.id !== PDECOR_ROOF || c.id === 'pb_neon')) : [];
+  /** Vertolyot va kino kichik hovliga sig'maydi (bazada ham). */
+  const hasRoom = (c: CatalogRow, a: Anchor): boolean => { const d = pdecorById(c.id); return !d || !full || pdecorFits(full, a, d); };
   const paidOpen = new Set(spots.filter((a) => a.minLevel > tier && a.paidLevel <= tier && catalog.some((c) => (paid[c.id] ?? 0) > 0 && c.spots.includes(a.kind) && freeQty(c.id) > 0)).map((a) => a.id));
   const moves = current && anchor ? spots.filter((a) => a.id !== anchor.id && a.minLevel <= tier && !places[a.id] && (byId.get(current)?.spots.includes(a.kind) ?? false)) : [];
   const place = (id: string): void => { if (selected) save({ ...places, [selected]: id }); };
@@ -165,7 +171,8 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
             </label>
           )}
           {isFull && <p className="muted">{t('e_no_slots')}</p>}
-          {!isFull && (anchor.minLevel <= tier || paidOpen.has(anchor.id)) && choices.map((c) => <div className="row between" key={c.id}><DecorImage model={c.model} /><span className="grow">{c[lang]} <span className="muted">×{freeQty(c.id)}</span></span><button type="button" className="btn small" disabled={isBusy} onClick={() => place(c.id)}>{t('place')}</button></div>)}
+          {!isFull && (anchor.minLevel <= tier || paidOpen.has(anchor.id)) && choices.map((c) => <div className="row between" key={c.id}><DecorImage model={c.model} /><span className="grow">{c[lang]} <span className="muted">×{freeQty(c.id)}</span></span>{hasRoom(c, anchor) ? <button type="button" className="btn small" disabled={isBusy} onClick={() => place(c.id)}>{t('place')}</button> : <span className="tag" title={t('e_no_room')}>{t('pdNoRoom')}</span>}</div>)}
+          {!isFull && choices.some((c) => !hasRoom(c, anchor)) && <p className="muted small">{t('e_no_room')}</p>}
           {!isFull && choices.length === 0 && !current && <p className="muted">{t('noFit')}</p>}
         </div>
       )}

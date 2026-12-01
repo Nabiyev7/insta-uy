@@ -11,6 +11,7 @@ import { supabaseBackend } from '../src/supabase.ts';
 import { telegramApi } from '../src/telegram.ts';
 import type { Ctx, Env, ReplyMenu, Telegram, TgButton } from '../src/types.ts';
 import { md5 } from '../src/util.ts';
+import { PDECOR } from '../../packages/shared/src/premiumDecor.ts';
 
 const keys = makeKeys('test-secret');
 const ENV: Env = {
@@ -368,7 +369,8 @@ describe('Telegram Stars do‘koni', () => {
     await botUser(1501, 'yulduz_odam2');
     // 13-qadam: kichik paketlar yo'q — 3 ta paket (60 / 125 / 250 ⭐). Avval tovar kartasi, keyin to'lov.
     await webhook(message(1501, '/dokon'));
-    expect(sent.at(-1)!.buttons!.map((b) => b.data)).toEqual(['buy:pack1', 'buy:pack2', 'buy:pack3', 'buy:salute', undefined]);
+    // 31-qadam: 7 ta premium bezak ham botda (Stars, 60–120 ⭐).
+    expect(sent.at(-1)!.buttons!.map((b) => b.data)).toEqual(['buy:pack1', 'buy:pack2', 'buy:pack3', ...PDECOR.map((d) => `buy:d_${d.id}`), 'buy:salute', undefined]);
     await webhook(message(1501, '/start buy_pack1'));
     expect(sent.at(-1)!.text).toContain('5 000 tanga');
     expect(sent.at(-1)!.buttons!.map((b) => b.data)).toEqual(['pay:pack1']);

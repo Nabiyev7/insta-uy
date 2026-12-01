@@ -5,6 +5,7 @@ import {
   type Anchor, type Building, type Commerce, type DecorItem, type Expansion, type Plot, type SpotKind,
 } from '../../../../packages/shared/src/index.ts';
 import { DESIGN_ANCHORS, designById, type DesignInfo } from '../../../../packages/shared/src/premium.ts';
+import { BIG_SPOT_MIN, PDECOR_ROOF, pdecorById, type PdecorInfo } from '../../../../packages/shared/src/premiumDecor.ts';
 import { decorOf } from './decorCatalog.ts';
 import { WHITE, item, toWorld, yawOf, type Item, type Solid } from './item.ts';
 import { STADIUM } from './paving.ts';
@@ -81,7 +82,9 @@ const roofItem = (p: Plot, tier: number, model: string, y: number, tint: string 
   const [x, z] = toWorld(p, rx * scale, rz * scale - houseBack(p));
   return item(model, x, z, { y: y + ry * houseGrow(p, scale), yaw: yawOf(p.rot), tint });
 };
-const anchorItem = (p: Plot, anchor: Anchor, d: DecorItem, y: number, tier: number): Item | null => {
+const anchorItem = (p: Plot, s: HouseState, anchor: Anchor, d: DecorItem, y: number, tier: number): Item | null => {
+  const pd = pdecorById(d.id);
+  if (pd) { const f = pdecorFrame(p, s, anchor, pd); return item(pd.model, f.x, f.z, { y: f.y, yaw: f.yaw, sx: f.k, sy: f.k, sz: f.k }); }
   if (anchor.kind === 'roof') return roofItem(p, tier, d.model, y, d.tint);
   if (anchor.kind === 'fence' || anchor.kind === 'gate') return null;
   if (anchor.kind === 'luxe') return luxeItem(p, d.model, y);
@@ -138,6 +141,45 @@ const emptyPlot = (p: Plot, y: number): Item[] => {
   return [...trees, item(BOARD, x, z, { y, yaw, sx: BOARD_SIZE, sy: BOARD_SIZE, sz: BOARD_SIZE })];
 };
 
+/** Dizaynli hovlida: panjara, darvoza, lavha va tomda neon (bazada ham shunday). */
+export const designAllows = (anchor: string, decor: string): boolean => DESIGN_ANCHORS.has(anchor) || (anchor === PDECOR_ROOF && decor === 'pb_neon');
+
+/** 31-qadam: premium bezak turgan joy — dunyo koordinatasi, burilish va masshtab (harakatli qismlar ham shundan). */
+export interface PdecorFrame { readonly d: PdecorInfo; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly k: number }
+/** Neon taxtasi uy enining shuncha qismidan oshmaydi. */
+const NEON_SHARE = 0.85;
+/** Neon tom cho'qqisiga shuncha botib turadi, m. */
+const NEON_SINK = 0.35;
+const houseHalfWidth = (p: Plot, s: HouseState): number => {
+  const design = designOf(s);
+  if (design) return design.solid.hx;
+  return (HALF[s.tier]?.[0] ?? 6) * houseScale(p, s.tier);
+};
+export const pdecorFrame = (p: Plot, s: HouseState, a: Anchor, d: PdecorInfo): PdecorFrame => {
+  const yaw = yawOf(p.rot);
+  if (a.kind === 'roof') {
+    const top = houseTop(p, s);
+    const k = Math.min(1, (houseHalfWidth(p, s) * 2 * NEON_SHARE) / d.size.w);
+    return { d, x: top.x, y: top.y - NEON_SINK, z: top.z, yaw, k };
+  }
+  const [aw, ad] = [a.w * (p.w / REF_PLOT.w), a.d * (p.d / REF_PLOT.d)];
+  const k = Math.min(1, aw / d.size.w, ad / d.size.d);
+  const [x, z] = toWorld(p, a.x * (p.w / REF_PLOT.w) - d.center.x * k, a.z * (p.d / REF_PLOT.d) - d.center.z * k);
+  return { d, x, y: padHeight(p), z, yaw, k };
+};
+/** Uydagi barcha premium bezaklar. */
+export const pdecorFrames = (p: Plot, s: HouseState): PdecorFrame[] => {
+  const design = designOf(s);
+  return parsePlaced(s.decor).flatMap(({ anchor, decor }) => {
+    const a = anchorById(anchor);
+    const d = pdecorById(decor);
+    return a && d && (!design || designAllows(anchor, decor)) ? [pdecorFrame(p, s, a, d)] : [];
+  });
+};
+/** Vertolyot va kino uchun nuqta yetarlimi (kichik hovlida — yo'q; bazada `no_room`). */
+export const pdecorFits = (p: Plot, a: Anchor, d: PdecorInfo): boolean =>
+  !d.isBig || Math.min(a.w * (p.w / REF_PLOT.w), a.d * (p.d / REF_PLOT.d)) >= BIG_SPOT_MIN;
+
 /** Bitta uchastkaning barcha modellari. `isOpen` — tuman ochiqmi. */
 export const plotItems = (p: Plot, s: HouseState | undefined, isOpen: boolean): Item[] => {
   if (p.type === 'kvartira') return [];
@@ -148,7 +190,7 @@ export const plotItems = (p: Plot, s: HouseState | undefined, isOpen: boolean): 
   }
   const fx = p.w / REF_PLOT.w;
   const design = designOf(s);
-  const placed = parsePlaced(s.decor).filter(({ anchor }) => !design || DESIGN_ANCHORS.has(anchor)).flatMap(({ anchor, decor }) => { const a = anchorById(anchor); const d = decorOf(decor); return a && d ? [{ a, d }] : []; });
+  const placed = parsePlaced(s.decor).filter(({ anchor, decor }) => !design || designAllows(anchor, decor)).flatMap(({ anchor, decor }) => { const a = anchorById(anchor); const d = decorOf(decor); return a && d ? [{ a, d }] : []; });
   const own = (kind: SpotKind): DecorItem | undefined => placed.find((x) => x.a.kind === kind)?.d;
   const [gx, gz] = toWorld(p, 0, p.d / 2 - GATE_INSET);
   const wall = WALL_COLORS[s.wall] ?? WHITE;
@@ -162,7 +204,7 @@ export const plotItems = (p: Plot, s: HouseState | undefined, isOpen: boolean): 
     houseItem(p, s, false),
     item(fence?.model ?? LEVEL_FENCE[s.tier] ?? 'fence_basic', p.x, p.z, { y, yaw, sx: fx, sz, wall, roof: roofColor(s.tier, s.roof), tint: fence?.tint ?? null }),
     item(gate?.model ?? LEVEL_GATE[s.tier] ?? 'gate_basic', gx, gz, { y, yaw, sx: fx, tint: gate?.tint ?? null }),
-    ...(drive ? [item(drive, p.x, p.z, { y, yaw, sx: fx, sz })] : []), ...free, ...placed.map(({ a, d }) => anchorItem(p, a, d, y, s.tier)).filter((i): i is Item => i !== null),
+    ...(drive ? [item(drive, p.x, p.z, { y, yaw, sx: fx, sz })] : []), ...free, ...placed.map(({ a, d }) => anchorItem(p, s, a, d, y, s.tier)).filter((i): i is Item => i !== null),
   ];
 };
 /** plotItems boshidagi uy, panjara, darvoza (va avtomobil yo'li) — qolgani mayda bezak (faqat yaqindan ko'rinadi). */

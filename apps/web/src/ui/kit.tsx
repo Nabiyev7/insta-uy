@@ -68,8 +68,10 @@ export function Seg<T extends string>({ options, value, onPick, label }: SegProp
 }
 
 /** Bezakning 3D rasmi (`npm run models` da yasaladi). */
-export function DecorImage({ model }: { readonly model: string }): React.JSX.Element {
-  return <img className="thumb" src={`/assets/decor/${model}.webp`} alt="" width={128} height={128} loading="lazy" draggable={false} />;
+/** 31-qadam: premium bezak rasmi — `assets/premium/` (kunduzi va tunda). */
+export const decorImageUrl = (model: string, isNight = false): string => (model.startsWith('pb_') ? `/assets/premium/${model}${isNight ? '-tun' : ''}.webp` : `/assets/decor/${model}.webp`);
+export function DecorImage({ model, isNight = false }: { readonly model: string; readonly isNight?: boolean }): React.JSX.Element {
+  return <img className="thumb" src={decorImageUrl(model, isNight)} alt="" width={128} height={128} loading="lazy" draggable={false} />;
 }
 
 /** Amal: ikki marta bosishdan himoya + xatoni ko'rsatish. */

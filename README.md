@@ -132,6 +132,19 @@ Zamonaviy villa, tog' shaleti va ichki hovlili saroy — tayyor uy va hovli, faq
 - **Narx va yoqish:** admin → "Premium" (umumiy bayroq `premium_designs_enabled` sukutda o'chiq; har dizayn: sotuvda, narx ⭐, cheklov, bonus tanga, chegirma). Bot kodi: `hd_<uchastka>_<villa|shale|saroy>`.
 - **Sinov:** `node e2e/premium.mjs` (xarid oqimi + telefon skrinshotlari `docs/chat/premium-yangi/sayt-*.png`), `node e2e/perf-premium.mjs` (dev server kerak).
 
+## Premium bezaklar (31-qadam)
+
+7 ta bezak faqat Telegram Stars bilan (60–120 ⭐): vertolyot va maydoncha, ochiq havodagi kinoteatr, raqs maydonchasi va DJ, havo shari, neon nik yozuvi, mushakbozlik, prozhektorlar.
+
+- **Manba:** `blender/uslub-v2.blend` → sahna "Premium bezaklar", kolleksiyalar `B1_vertolyot` … `B7_mushak` (12×12 m maydon markazida).
+- **Modellar:** `npm run models` → `blender/scripts/kit_pdecor.py` → `premium-kit.glb` ga qo'shiladi (sayt faqat shunday bezak bo'lsa yuklaydi) va `packages/shared/data/premium-decor.json` (o'lcham, harakatli qismlar). Chegara: doimiy qism + harakatlar ≤ 1350 uchburchak (lyuks × 1,5), salyut alohida.
+- **Rasmlar:** `npm run models:premium-icons` → `apps/web/public/assets/premium/pb_<nom>.webp` va `-tun.webp` (do'kon kartasida ustiga kelganda — tungi ko'rinish).
+- **Joylash:** hovlining katta nuqtasi (old hovli, chapda), neon — tomga (1-leveldan; dizaynli uyda ham). Vertolyot va kino kichik hovliga (24×34) sig'maydi — `no_room`.
+- **Harakatlar:** `apps/web/src/logic/pdecorFx.ts` (parrak, shar, neon yurak, nur va kino ekrani tunda, raqs kataklari — kimdir raqsga tushsa tezroq). Kuchsiz telefonda harakatsiz. Neon matni — egasining Instagram niki (`world/NeonSigns.tsx`).
+- **Mushakbozlik:** uy oynasida "Mushak otish" — kuniga 1 marta (`my_fireworks`), 5 s salyut; jonli server bazadan tekshirib (`svc_fireworks_recent`) atrofdagilarga yuboradi.
+- **Narx:** katalogda `price_uzs` = ⭐ × `premium.starsRate` (200), admin → Katalog'da o'zgartiriladi. Baza: `0050_premium_bezak.sql`.
+- **Sinov:** `node e2e/premium-bezak.mjs` (do'kon, botda xarid, joy yetmasligi, har bezak kunduzi/tunda, mushak; skrinshotlar `docs/chat/premium-yangi/sayt-pb-*.jpg`), Instagram kadrlari `npm run insta` → `docs/insta/kadrlar/pbezak-*.jpg`.
+
 ## Instagram postlari
 `npm run insta` — 9 ta ochilish posti (1080 × 1350) lokal demo shahardan, saytning Foto rejimi grafikasi bilan. Batafsil: [docs/insta/README.md](docs/insta/README.md).
 

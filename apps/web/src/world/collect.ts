@@ -1,7 +1,7 @@
 /** Ko'rinishga qarab chiziladigan narsalar ro'yxati: uylar, daraxtlar, binolar, yorliqlar. */
 import { CIVIC, LUXE_MODELS, isFreeType, type Building, type MasterPlan, type Plot, type SpatialIndex } from '../../../../packages/shared/src/index.ts';
 import type { Item } from '../logic/item.ts';
-import { BOARD, buildingItem, houseItem, houseTop, plotItems, shellSize, type HouseState } from '../logic/placement.ts';
+import { BOARD, buildingItem, houseItem, houseTop, pdecorFrames, plotItems, shellSize, type HouseState } from '../logic/placement.ts';
 import { distanceFrom, type View } from '../logic/view.ts';
 import type { LabelInfo } from './labels.ts';
 import type { SignInfo } from './signs.ts';
@@ -43,7 +43,10 @@ const LABEL_GAP = 2;
 const labelOf = (p: Plot, s: HouseState, isMine: boolean): LabelInfo => {
   const top = houseTop(p, s);
   const size = p.type === 'qasr' ? 1.2 : p.type === 'villa' ? 1.1 : 1;
-  return { key: p.id, text: `@${s.nick}`, level: s.tier, premium: Boolean(s.design), isMine, kind: s.label, badge: s.badge, hearts: s.hearts, x: top.x, y: top.y + LABEL_GAP * size, z: top.z, size };
+  // 31-qadam: tomda neon nik yozuvi bo'lsa — yorliq uning tepasida.
+  const neon = s.decor.some((x) => x.endsWith(':pb_neon')) ? pdecorFrames(p, s).find((f) => f.d.code === 'neon') : undefined;
+  const lift = neon ? neon.y + neon.d.height * neon.k - top.y : 0;
+  return { key: p.id, text: `@${s.nick}`, level: s.tier, premium: Boolean(s.design), isMine, kind: s.label, badge: s.badge, hearts: s.hearts, x: top.x, y: top.y + lift + LABEL_GAP * size, z: top.z, size };
 };
 
 const fullItems = (src: CollectSource, p: Plot, s: HouseState | undefined): readonly Item[] => {
