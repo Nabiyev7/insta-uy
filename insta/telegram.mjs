@@ -1,7 +1,7 @@
 /** 29-qadam: tayyor postlarni egasining Telegram chatiga yuborish (u telefondan Instagram'ga joylaydi).
  *  Har post: sarlavha ("1/15 · Karusel C — nomi"), albom (slaydlar tartib bilan), izoh (bosganda nusxalanadi), ruscha izoh.
  *    npm run insta:telegram                    — hamma postlar, joylash tartibida (docs/insta/joylash/)
- *    npm run insta:telegram -- 03-karusel-A    — bitta post
+ *    npm run insta:telegram -- 01-karusel-C 02-karusel-B — tanlangan postlar
  *    npm run insta:telegram -- --ochir         — oxirgi yuborilganlarni o'chirish (docs/insta/joylash/.yuborilgan.json)
  *    npm run insta:telegram -- --ochir-oxirgi 78 — ro'yxat yo'q bo'lsa: botning oxirgi N xabarini o'chirish
  *  Bot tokeni (TELEGRAM_TOKEN) va egasi ID (ADMIN_TELEGRAM_ID) — faqat muhitdan yoki server/.dev.vars dan (gitga kirmaydi).
@@ -96,15 +96,16 @@ const main = async () => {
     return;
   }
   if (!existsSync(DIR)) throw new Error('docs/insta/joylash/ yo‘q — avval: npm run insta');
-  const only = args[0];
-  const folders = readdirSync(DIR).filter((f) => !f.startsWith('.') && (!only || f === only)).sort();
-  if (folders.length === 0) throw new Error(`Papka topilmadi: ${only}`);
+  const folders = readdirSync(DIR).filter((f) => !f.startsWith('.') && (args.length === 0 || args.includes(f))).sort();
+  if (folders.length === 0 || (args.length > 0 && folders.length !== args.length)) throw new Error(`Papka topilmadi: ${args.join(', ')}`);
+  const many = folders.length > 1;
   const names = titles();
   const total = folders.length;
-  if (!only) await text(`📌 <b>CityLand UZ — Instagram postlari (${total} ta)</b>\nYuqoridan pastga, shu tartibda joylang.\nHar post: rasmlarni saqlang → Instagram'da shu tartibda tanlang → izohni nusxalab qo'ying.`);
+  if (many) await text(`📌 <b>CityLand UZ — Instagram postlari (${total} ta)</b>\nYuqoridan pastga, shu tartibda joylang.\nHar post: rasmlarni saqlang → Instagram'da shu tartibda tanlang → izohni nusxalab qo'ying.`);
   try {
     for (const [i, f] of folders.entries()) await sendPost(f, i + 1, total, names);
-    if (!only) await text('✅ <b>Hammasi shu.</b>\nOxirida 3 ta karuselni profil tepasiga qadang — <b>Karusel A</b> eng tepada.');
+    const carousels = folders.filter((f) => f.includes('karusel')).length;
+    if (many) await text(`✅ <b>Hammasi shu.</b>${carousels > 1 ? `\nOxirida ${carousels} ta karuselni profil tepasiga qadang — oxirgi joylangan eng tepada turadi.` : ''}`);
   } finally {
     writeFileSync(SENT, JSON.stringify(sent));
   }
