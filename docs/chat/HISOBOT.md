@@ -505,3 +505,14 @@ Siz ruxsat bergan uch qism endi saytda.
   3. Keyingi xabardagi izohni nusxalab qo'ying.
   Yuborish uchun bot tokeni kompyuterga (`server/.dev.vars`) qo'yilishi kerak — keyin "Telegram'ga yubor" desangiz, yuboraman.
 - **Joylash tartibi:** C → B → A, keyin uchalasini profil tepasiga qadab qo'ying (A eng tepada).
+
+## 30-qadam — dizaynli premium uylar: villa, shale, saroy (2026-12-01)
+- **Uylar:** zamonaviy villa (150 ⭐), tog' shaleti (150 ⭐), ichki hovlili saroy (100 ⭐) — sizning Blender faylingizdan (`uslub-v2.blend` → "Premium uylar"), saytdagi uylar uslubida. Faqat bo'sh **villa** uchastkasiga, faqat Telegram Stars bilan.
+- **Saytda:** bo'sh villa uchastkasi oynasida "Dizaynli uylar" — 3 ta karta (rasm, nom, narx), **"Ko‘rish"** (uy shu joyda 3D ko'rinadi) va **"Olish"** (botda to'lov). Do'kon → Premium → Uylar — "Joy tanlash" eng yaqin bo'sh villa uchastkasiga olib boradi. To'lovdan keyin uy darhol quriladi, "Uyingiz tayyor!" chiqadi.
+- **Uy:** level o'rnida "Premium" (kuchaytirish yo'q), nik yorlig'ida oltin yulduz, reyting "Hashamatli"da +300 ball. Kechasi oynalar va chiroqlar yonadi; shale mo'risidan tutun, gulxan olovi, jakuzi bug'i, saroy favvorasi, villa basseyni suvi harakatlanadi (kuchsiz telefonda harakatsiz). Hovli tayyor — faqat panjara, darvoza va nik lavhasini almashtirish mumkin.
+- **Tezlik:** uylar alohida faylda (404 KB) — faqat shunday uy bo'lsa yoki ko'rilsa yuklanadi, boshqalar uchun sayt og'irlashmaydi. 6 ta dizaynli uy ko'rinib turganda arzon telefon taxminida FPS ~10–15% kam (90+ FPS).
+- **Tekshiruv:** testlar ✅, e2e xarid oqimi ✅ (sinov botida hisob-faktura → to'lov → uy), skrinshotlar: `docs/chat/premium-yangi/sayt-*.png`. Instagram kadrlari: `docs/insta/kadrlar/premium-*-kun.jpg`, `-tun.jpg`.
+- **Saytga chiqmagan** — ruxsatingiz kerak (baza 0049 → Worker → sayt). Chiqqandan keyin **siz yoqasiz:**
+  1. Admin → **"Premium"** → "Yoqish".
+  2. Narxni o'zgartirish: shu bo'limda har uy uchun "Narx ⭐" → Saqlash. Xohlasangiz: cheklov (necha dona), bonus tanga, chegirma % va tugash vaqti.
+  3. Yoqilmaguncha uylarni faqat siz (egasi-admin) ko'rasiz va botda "Olish (admin)" bilan sinab ko'rasiz.

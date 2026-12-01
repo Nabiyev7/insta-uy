@@ -56,6 +56,13 @@ const T = {
   liveWaking: ['Jonli rejim ulanmoqda…', 'Подключаем живой режим…'],
   loadFailed: ['Yuklab bo‘lmadi', 'Не удалось загрузить'],
   buyInBot: ['Botda sotib olish', 'Купить в боте'],
+  // 30-qadam: dizaynli premium uylar
+  designTitle: ['Dizaynli uylar', 'Дизайнерские дома'], designHint: ['Tayyor uy va hovli — darhol, faqat Telegram Stars bilan', 'Готовый дом и двор — сразу, только за Telegram Stars'],
+  designOnlyVilla: ['Dizaynli uylar villa uchastkasiga quriladi (30×42 m)', 'Дизайнерские дома строятся на участке виллы (30×42 м)'],
+  designSee: ['Ko‘rish', 'Посмотреть'], designHide: ['Ko‘rishni yopish', 'Скрыть'], designPlace: ['Joy tanlash', 'Выбрать место'],
+  designNoPlot: ['Bo‘sh villa uchastkasi hozircha yo‘q', 'Свободных участков виллы пока нет'], designBonus: ['bonus', 'бонус'],
+  e_premium_design: ['Dizaynli uy tayyor — level oshirilmaydi', 'Дизайнерский дом готов — уровень не повышается'], e_wrong_type: ['Dizaynli uy faqat villa uchastkasiga quriladi', 'Дизайнерский дом строится только на участке виллы'],
+  levelPremium: ['Premium', 'Премиум'], designYard: ['Dizaynli hovli tayyor: panjara, darvoza va nik lavhasini almashtirish mumkin', 'Дизайнерский двор готов: можно сменить забор, ворота и табличку'], designNoUpgrade: ['Dizaynli uy tayyor — level oshirilmaydi', 'Дизайнерский дом готов — уровень не повышается'],
   tabNew: ['Yangi', 'Новое'], tabYard: ['Hovli', 'Двор'], tabGarden: ['Bog‘', 'Сад'], tabCar: ['Mashina', 'Машины'], tabLuxe: ['Lyuks', 'Люкс'], tabPet: ['Hayvonlar', 'Животные'], tabSet: ['To‘plamlar', 'Наборы'], tabSpecial: ['Maxsus', 'Особое'], get: ['Olish', 'Взять'], getMore: ['Yana olish', 'Ещё'], atLevel: ['levelda', 'й уровень'], have: ['Sizda bor', 'У вас есть'], soldOut: ['Tugadi', 'Распродано'], seasonOver: ['Mavsumi tugagan', 'Сезон прошёл'], putYard: ['Hovliga qo‘yish', 'Поставить'], shopEmpty: ['Hozircha tovar yo‘q', 'Пока товаров нет'], kmh: ['km/soat', 'км/ч'], pickCar: ['Mashina tanlash', 'Выбор машины'],
   offline: ['Internet yo‘q. Ulanish tiklanishini kutyapmiz…', 'Нет интернета. Ждём соединения…'], serverDown: ['Server javob bermadi', 'Сервер не ответил'], wait: ['Yuklanmoqda…', 'Загрузка…'], listEmpty: ['Hozircha bo‘sh', 'Пока пусто'],
 } satisfies Record<string, Pair>;

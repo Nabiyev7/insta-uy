@@ -104,6 +104,7 @@ const T = {
   payOff: ['⏳ To‘lovlar tez kunda ochiladi. Hozircha tanga bilan oling.', '⏳ Оплата скоро откроется. Пока используйте монеты.'],
   starsUnavailable: ['Bu tovar Stars bilan sotilmaydi — saytda karta yoki tanga bilan oling.', 'Этот товар не продаётся за Stars — на сайте картой или монетами.'],
   notForSale: ['Hozircha sotuvda emas.', 'Пока не продаётся.'],
+  soldOut: ['Bu dizayndagi uylar tugadi.', 'Дома этого дизайна закончились.'],
   userMissing: ['Avval /start bosib akkaunt oching.', 'Сначала нажмите /start и создайте аккаунт.'],
   placeTaken: ['Bu joy band. Saytdan boshqasini tanlang.', 'Место занято. Выберите другое на сайте.'],
   tooManyOrders: ['Ochiq buyurtmalar ko‘p — avval ularni tugating.', 'Слишком много открытых заказов — сначала завершите их.'],

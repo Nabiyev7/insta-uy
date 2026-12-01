@@ -1,0 +1,136 @@
+{
+  "villa": {
+    "height": 9.6,
+    "tris": 2828,
+    "solid": {
+      "x": 1.35,
+      "z": -2.27,
+      "hx": 12.65,
+      "hz": 6.02
+    },
+    "fx": [
+      {
+        "kind": "water",
+        "model": "premium_villa_water",
+        "x": -7.0,
+        "y": 0.05,
+        "z": 12.0
+      }
+    ]
+  },
+  "shale": {
+    "height": 11.0,
+    "tris": 2783,
+    "solid": {
+      "x": 0.0,
+      "z": -4.17,
+      "hx": 7.5,
+      "hz": 7.43
+    },
+    "fx": [
+      {
+        "kind": "fire",
+        "model": "premium_shale_fire",
+        "x": -7.0,
+        "y": 0.05,
+        "z": 12.0
+      },
+      {
+        "kind": "smoke",
+        "model": "premium_shale_smoke",
+        "x": 3.2,
+        "y": 11.05,
+        "z": -7.0
+      },
+      {
+        "kind": "smoke",
+        "model": "premium_shale_smoke",
+        "x": 3.6,
+        "y": 11.75,
+        "z": -7.0
+      },
+      {
+        "kind": "smoke",
+        "model": "premium_shale_smoke",
+        "x": 4.1,
+        "y": 12.65,
+        "z": -7.0
+      },
+      {
+        "kind": "steam",
+        "model": "premium_shale_steam",
+        "x": 7.0,
+        "y": 1.0,
+        "z": 12.0
+      },
+      {
+        "kind": "steam",
+        "model": "premium_shale_steam",
+        "x": 7.5,
+        "y": 1.55,
+        "z": 12.0
+      },
+      {
+        "kind": "steam",
+        "model": "premium_shale_steam",
+        "x": 6.7,
+        "y": 2.15,
+        "z": 12.0
+      }
+    ]
+  },
+  "saroy": {
+    "height": 6.55,
+    "tris": 5250,
+    "solid": {
+      "x": 0.0,
+      "z": 2.79,
+      "hx": 12.3,
+      "hz": 18.59
+    },
+    "fx": [
+      {
+        "kind": "jet",
+        "model": "premium_saroy_jet",
+        "x": 0.5,
+        "y": 2.0,
+        "z": -2.0
+      },
+      {
+        "kind": "jet",
+        "model": "premium_saroy_jet",
+        "x": 0.25,
+        "y": 2.0,
+        "z": -2.43
+      },
+      {
+        "kind": "jet",
+        "model": "premium_saroy_jet",
+        "x": -0.25,
+        "y": 2.0,
+        "z": -2.43
+      },
+      {
+        "kind": "jet",
+        "model": "premium_saroy_jet",
+        "x": -0.5,
+        "y": 2.0,
+        "z": -2.0
+      },
+      {
+        "kind": "jet",
+        "model": "premium_saroy_jet",
+        "x": -0.25,
+        "y": 2.0,
+        "z": -1.57
+      },
+      {
+        "kind": "jet",
+        "model": "premium_saroy_jet",
+        "x": 0.25,
+        "y": 2.0,
+        "z": -1.57
+      }
+    ]
+  }
+}

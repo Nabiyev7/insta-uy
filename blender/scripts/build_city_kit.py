@@ -1,4 +1,6 @@
-"""Ishga tushirish: blender -b --factory-startup -P blender/scripts/build_city_kit.py -- <chiqish.glb>"""
+"""Ishga tushirish: blender -b --factory-startup -P blender/scripts/build_city_kit.py -- <chiqish.glb> [<premium.glb>]
+
+Premium (dizaynli) uylar alohida faylga — sayt ularni faqat kerak bo'lganda yuklaydi (30-qadam)."""
 import os
 import sys
 
@@ -13,6 +15,7 @@ from kit_decor import all_decor  # noqa: E402
 from kit_houses import all_buildings  # noqa: E402
 from kit_levels import all_levels  # noqa: E402
 from kit_lux import lux_decor, lux_lods  # noqa: E402
+from kit_premium import premium_models  # noqa: E402
 from kit_props import all_props  # noqa: E402
 from kit_yard import yard_decor  # noqa: E402
 
@@ -84,8 +87,20 @@ def main():
         total += tris
         print(f'KIT {model.name}: {tris}')
     print(f'KIT jami: {total}')
+    export(out)
+    premium_out = sys.argv[sys.argv.index('--') + 2] if len(sys.argv) > sys.argv.index('--') + 2 else None
+    if premium_out:
+        for obj in list(bpy.context.scene.objects):
+            bpy.data.objects.remove(obj, do_unlink=True)
+        for model in premium_models():  # uchburchak chegarasi o'zida tekshiriladi
+            obj = model.build()
+            print(f'KIT {model.name}: {sum(len(p.vertices) - 2 for p in obj.data.polygons)}')
+        export(premium_out)
+
+
+def export(path):
     bpy.ops.export_scene.gltf(
-        filepath=out, export_format='GLB', export_yup=True, export_normals=True, export_texcoords=True,
+        filepath=path, export_format='GLB', export_yup=True, export_normals=True, export_texcoords=True,
         export_vertex_color='ACTIVE', export_materials='EXPORT', export_animations=False, export_apply=False,
     )
 

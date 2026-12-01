@@ -1,6 +1,6 @@
 /** Har kadrda o'zgaradigan holat — React'dan tashqarida (qayta render bo'lmasin). */
 import type { HouseOrbit } from '../logic/houseOrbit.ts';
-import type { AvatarLook } from '../../../../packages/shared/src/index.ts';
+import type { AvatarLook, Season, Weather } from '../../../../packages/shared/src/index.ts';
 import { START_VIEW, type CityView, type Flight } from '../logic/cityCamera.ts';
 import type { Pose } from '../logic/cameraPath.ts';
 import type { CarState } from '../logic/drive.ts';
@@ -34,7 +34,8 @@ export const car: { state: CarState; id: string } = { state: { x: 0, z: 140, yaw
 /** "Uyimni suratga olish": Foto rejimida kamera faqat shu uy atrofida aylanadi (19-qadam). */
 export const houseShot: { orbit: HouseOrbit | null } = { orbit: null };
 /** Video yoki foto rejimida kamera tashqaridan boshqariladi. */
-export const director: { pose: Pose | null; dayFraction: number | null } = { pose: null, dayFraction: null };
+/** Video va reklama kadrlari: kamera, kun vaqti, fasl va ob-havo qotiriladi (null — haqiqiy). */
+export const director: { pose: Pose | null; dayFraction: number | null; season: Season | null; weather: Weather | null } = { pose: null, dayFraction: null, season: null, weather: null };
 /** Rejim almashganda kamera eski joyidan yangisiga silliq o'tadi. */
 export const transition: { from: Pose | null; at: number; last: Pose | null } = { from: null, at: 0, last: null };
 

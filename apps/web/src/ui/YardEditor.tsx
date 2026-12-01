@@ -1,4 +1,5 @@
 /** Hovlini bezash: reja ustidagi nuqtani bosing → bezak tanlang, ko'chiring yoki olib qo'ying. */
+import { DESIGN_ANCHORS } from '../../../../packages/shared/src/premium.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
 import { useState, type FormEvent } from 'react';
 import { ANCHORS, REF_YARD, anchorById, decorSlots, usedSlots, type Anchor, type SpotKind } from '../../../../packages/shared/src/index.ts';
@@ -36,8 +37,8 @@ const decorSrc = (model: string): string => `/assets/decor/${model}.webp`;
 
 /** Egasi-adminga hamma nuqta ochiq. */
 const ADMIN_TIER = 99;
-interface YardMapProps { readonly level: number; readonly places: Places; readonly selected: string | null; readonly onPick: (id: string) => void; /** Pulga olingan bezak uchun ochiq nuqtalar. */ readonly paidOpen: ReadonlySet<string>; /** Band nuqtadagi bezak modeli. */ readonly modelOf: (decor: string) => string }
-function YardMap({ level, places, selected, onPick, paidOpen, modelOf }: YardMapProps): React.JSX.Element {
+interface YardMapProps { /** Ko'rsatiladigan nuqtalar (dizaynli uyda — faqat panjara, darvoza, lavha). */ readonly anchors: readonly Anchor[]; readonly level: number; readonly places: Places; readonly selected: string | null; readonly onPick: (id: string) => void; /** Pulga olingan bezak uchun ochiq nuqtalar. */ readonly paidOpen: ReadonlySet<string>; /** Band nuqtadagi bezak modeli. */ readonly modelOf: (decor: string) => string }
+function YardMap({ anchors, level, places, selected, onPick, paidOpen, modelOf }: YardMapProps): React.JSX.Element {
   const t = useT();
   const lang = useApp((s) => s.lang);
   const { w, d } = REF_YARD;
@@ -47,7 +48,7 @@ function YardMap({ level, places, selected, onPick, paidOpen, modelOf }: YardMap
       <rect className="house" x={HOUSE.x} y={HOUSE.z} width={HOUSE.w} height={HOUSE.d} rx="0.5" />
       <rect className="path" x={DRIVE.x} y={DRIVE.z} width={DRIVE.w} height={DRIVE.d} />
       <rect className="path" x="-0.9" y="1" width="1.8" height="16" />
-      {ANCHORS.map((a) => {
+      {anchors.map((a) => {
         const [x, z] = markOf(a);
         // Yopiq nuqtada eski bezak tursa, uni olib qo'yish yoki ko'chirish mumkin.
         const isLocked = a.minLevel > level && !places[a.id] && !paidOpen.has(a.id);
@@ -113,6 +114,9 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   // Egasi-adminga level va joylar soni cheklovi yo'q (server ham shunday).
   const isAdmin = isOwnerAdmin(profile);
   const tier = isAdmin ? ADMIN_TIER : plot.tier;
+  // 30-qadam: dizaynli hovli tayyor — faqat panjara, darvoza va nik lavhasi almashtiriladi (bazada ham shunday).
+  const isDesign = useApp((s) => Boolean(s.houses.get(plot.plot)?.design));
+  const spots = isDesign ? ANCHORS.filter((a) => DESIGN_ANCHORS.has(a.id)) : ANCHORS;
   const max = isAdmin ? Number.POSITIVE_INFINITY : decorSlots(plot.tier, setting<readonly number[] | undefined>('decor_slots', undefined));
   const used = usedSlots(places);
   const anchor = selected ? anchorById(selected) : undefined;
@@ -135,8 +139,8 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   const isPaidPlace = (c: CatalogRow, a: Anchor): boolean => a.minLevel > tier || (c.min > tier && c.premium !== true);
   const fits = (c: CatalogRow, a: Anchor): boolean => c.spots.includes(a.kind) && (!isPaidPlace(c, a) || (a.paidLevel <= tier && (paid[c.id] ?? 0) > 0));
   const choices = anchor ? catalog.filter((c) => fits(c, anchor) && freeQty(c.id) > 0) : [];
-  const paidOpen = new Set(ANCHORS.filter((a) => a.minLevel > tier && a.paidLevel <= tier && catalog.some((c) => (paid[c.id] ?? 0) > 0 && c.spots.includes(a.kind) && freeQty(c.id) > 0)).map((a) => a.id));
-  const moves = current && anchor ? ANCHORS.filter((a) => a.id !== anchor.id && a.minLevel <= tier && !places[a.id] && (byId.get(current)?.spots.includes(a.kind) ?? false)) : [];
+  const paidOpen = new Set(spots.filter((a) => a.minLevel > tier && a.paidLevel <= tier && catalog.some((c) => (paid[c.id] ?? 0) > 0 && c.spots.includes(a.kind) && freeQty(c.id) > 0)).map((a) => a.id));
+  const moves = current && anchor ? spots.filter((a) => a.id !== anchor.id && a.minLevel <= tier && !places[a.id] && (byId.get(current)?.spots.includes(a.kind) ?? false)) : [];
   const place = (id: string): void => { if (selected) save({ ...places, [selected]: id }); };
   const moveTo = (to: string): void => {
     if (!selected || !current) return;
@@ -147,7 +151,8 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   return (
     <>
       <p className="row between"><b>{t('decor')}</b><span className="tag">{isAdmin ? used : `${used}/${max}`}</span></p>
-      <YardMap level={tier} places={places} selected={selected} onPick={setSelected} paidOpen={paidOpen} modelOf={(id) => byId.get(id)?.model ?? id} />
+      {isDesign && <p className="muted small with-icon"><Icon name="star" />{t('designYard')}</p>}
+      <YardMap anchors={spots} level={tier} places={places} selected={selected} onPick={setSelected} paidOpen={paidOpen} modelOf={(id) => byId.get(id)?.model ?? id} />
       <p className="muted">{t('yardHint')}</p>
       <ul className="yard-legend">{[...new Set(ANCHORS.map((a) => GROUP_OF[a.kind]))].map((g) => <li key={g}><Icon name={GROUP_ICON[g]} />{t(GROUP_TEXT[g])}</li>)}</ul>
       {anchor && (

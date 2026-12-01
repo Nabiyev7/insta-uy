@@ -9,6 +9,7 @@ import { Users } from './sections/Users.tsx';
 import { Catalog } from './sections/Catalog.tsx';
 import { Audit, Projects, Settings } from './sections/Settings.tsx';
 import { Videos } from './sections/Videos.tsx';
+import { Designs } from './sections/Designs.tsx';
 import { Economy } from './sections/Economy.tsx';
 import { Messages } from './sections/Messages.tsx';
 import { Disputes, Tickets } from './sections/Support.tsx';
@@ -17,7 +18,7 @@ import { Errors } from './sections/Errors.tsx';
 type SectionDef = readonly [id: string, title: string, perm: string | null, view: () => React.JSX.Element];
 const SECTIONS: readonly SectionDef[] = [
   ['stats', 'Statistika', null, Stats], ['houses', 'Uylar', 'plots', Houses], ['mod', 'Moderatsiya', null, Moderation], ['districts', 'Tumanlar', 'settings', Districts],
-  ['orders', "Buyurtma va to‘lov", 'orders', Orders], ['video', 'Video', 'video', Videos], ['users', 'Foydalanuvchilar', 'users', Users], ['catalog', 'Bezaklar', 'settings', Catalog], ['economy', 'Iqtisod', 'admin', Economy], ['messages', 'Xabarlar', 'admin', Messages], ['tickets', 'Murojaatlar', 'admin', Tickets], ['disputes', 'Nik nizolari', 'admin', Disputes],
+  ['orders', "Buyurtma va to‘lov", 'orders', Orders], ['video', 'Video', 'video', Videos], ['users', 'Foydalanuvchilar', 'users', Users], ['catalog', 'Bezaklar', 'settings', Catalog], ['economy', 'Iqtisod', 'admin', Economy], ['designs', 'Premium', 'admin', Designs], ['messages', 'Xabarlar', 'admin', Messages], ['tickets', 'Murojaatlar', 'admin', Tickets], ['disputes', 'Nik nizolari', 'admin', Disputes],
   ['projects', 'Loyihalar', 'settings', Projects], ['settings', 'Sozlamalar', 'settings', Settings], ['errors', 'Xatolar', 'admin', Errors], ['audit', 'Jurnal', 'admin', Audit],
 ];
 

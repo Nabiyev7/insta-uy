@@ -122,6 +122,16 @@ Admin paneldagi "Xarita" muharriri olib tashlandi. Daraxt, haykal, choyxona kabi
 4. Eksport o'zi tekshiradi (`node packages/shared/scripts/check-scenery.ts`): obyekt uchastka, yo'l yoki markaziy bino ustiga tushsa yoki model noma'lum bo'lsa — fayl o'zgarmaydi, xato chiqadi.
 5. `npm test` (`packages/shared/test/scenery.test.ts`) → commit → sayt yangi manzarani chizadi.
 
+## Dizaynli premium uylar (30-qadam)
+
+Zamonaviy villa, tog' shaleti va ichki hovlili saroy — tayyor uy va hovli, faqat Telegram Stars bilan, faqat villa uchastkasiga (30×42).
+
+- **Manba:** `blender/uslub-v2.blend` → sahna "Premium uylar", kolleksiyalar `P1_villa`, `P2_shale`, `P3_saroy` (gitda yo'q — zaxira qiling).
+- **Modellar:** `npm run models` → `blender/scripts/kit_premium.py` kit uslubiga o'tkazadi (qirra yumaloqlashsiz, kit materiallari; maysa, g'isht devor, trotuar, yo'l kirmaydi) → alohida `apps/web/public/assets/premium-kit.glb` (sayt faqat shunday uy bo'lsa yoki ko'rilsa yuklaydi) va `packages/shared/data/premium.json` (balandlik, uy qutisi, harakatli qismlar). Uchburchak chegarasi: uy ≤ 6000, uzoq shakli ≤ 700.
+- **Kartalar rasmi:** `npm run models:premium-icons` → `apps/web/public/assets/premium/<id>.webp`.
+- **Narx va yoqish:** admin → "Premium" (umumiy bayroq `premium_designs_enabled` sukutda o'chiq; har dizayn: sotuvda, narx ⭐, cheklov, bonus tanga, chegirma). Bot kodi: `hd_<uchastka>_<villa|shale|saroy>`.
+- **Sinov:** `node e2e/premium.mjs` (xarid oqimi + telefon skrinshotlari `docs/chat/premium-yangi/sayt-*.png`), `node e2e/perf-premium.mjs` (dev server kerak).
+
 ## Instagram postlari
 `npm run insta` — 9 ta ochilish posti (1080 × 1350) lokal demo shahardan, saytning Foto rejimi grafikasi bilan. Batafsil: [docs/insta/README.md](docs/insta/README.md).
 

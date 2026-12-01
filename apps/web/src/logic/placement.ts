@@ -4,6 +4,7 @@ import {
   anchorById, frameIndex, hash01, levelYard, padHeight, parsePlaced, roofColor,
   type Anchor, type Building, type Commerce, type DecorItem, type Expansion, type Plot, type SpotKind,
 } from '../../../../packages/shared/src/index.ts';
+import { DESIGN_ANCHORS, designById, type DesignInfo } from '../../../../packages/shared/src/premium.ts';
 import { decorOf } from './decorCatalog.ts';
 import { WHITE, item, toWorld, yawOf, type Item, type Solid } from './item.ts';
 import { STADIUM } from './paving.ts';
@@ -25,7 +26,18 @@ export interface HouseState {
   readonly expanded: boolean;
   /** Yuraklar soni (yorliqda). */
   readonly hearts?: number;
+  /** 30-qadam: dizaynli premium uy (p_villa, p_shale, p_saroy) — uy va hovli tayyor model. */
+  readonly design?: string | null;
 }
+/** Dizaynli uy modellari villa uchastkasiga (30×42) chizilgan. */
+const DESIGN_PLOT = { w: 30, d: 42 } as const;
+const designOf = (s: HouseState | undefined): DesignInfo | undefined => (s?.design ? designById(s.design) : undefined);
+const DESIGN_GLOW = 0.35;
+/** Deraza tunda yonadi, agar seed < 0.78 (kit shaderi) — dizaynli uyda doim yonsin. */
+const DESIGN_LIT = 0.7;
+/** Dizaynli uy: butun uchastka bitta model (markazda), uzoqda sodda shakli. */
+const designItem = (p: Plot, d: DesignInfo, isFar: boolean): Item =>
+  item(isFar ? d.lod : d.model, p.x, p.z, { y: padHeight(p), yaw: yawOf(p.rot), sx: p.w / DESIGN_PLOT.w, sz: p.d / DESIGN_PLOT.d, glow: DESIGN_GLOW, seed: hash01(p.id) * DESIGN_LIT });
 /** Uy modellari 25×34 m hovliga chizilgan: villa va qasrda uchastka o'lchamiga qarab kattalashadi. */
 const HOUSE_BACK = 7.5;
 const houseScale = (p: Plot, _tier?: number): number => (p.type === 'hovli' || p.type === 'kvartira' ? 1 : Math.min(p.w / REF_YARD.w, p.d / REF_YARD.d));
@@ -85,6 +97,8 @@ const lodOf = (tier: number, isSimple: boolean): string => `house${(isSimple ? S
 
 const FRAME_STRIDE = 16;
 export const houseItem = (p: Plot, s: HouseState, isFar: boolean, isSimple = false): Item => {
+  const design = designOf(s);
+  if (design) return designItem(p, design, isFar);
   const scale = houseScale(p, s.tier);
   const [x, z] = toWorld(p, 0, -houseBack(p));
   return item(isFar ? lodOf(s.tier, isSimple) : `house${s.tier}`, x, z, {
@@ -133,16 +147,17 @@ export const plotItems = (p: Plot, s: HouseState | undefined, isOpen: boolean): 
     return isOpen ? emptyPlot(p, y) : closedPlot(p, y);
   }
   const fx = p.w / REF_PLOT.w;
-  const placed = parsePlaced(s.decor).flatMap(({ anchor, decor }) => { const a = anchorById(anchor); const d = decorOf(decor); return a && d ? [{ a, d }] : []; });
+  const design = designOf(s);
+  const placed = parsePlaced(s.decor).filter(({ anchor }) => !design || DESIGN_ANCHORS.has(anchor)).flatMap(({ anchor, decor }) => { const a = anchorById(anchor); const d = decorOf(decor); return a && d ? [{ a, d }] : []; });
   const own = (kind: SpotKind): DecorItem | undefined => placed.find((x) => x.a.kind === kind)?.d;
   const [gx, gz] = toWorld(p, 0, p.d / 2 - GATE_INSET);
   const wall = WALL_COLORS[s.wall] ?? WHITE;
   const [fence, gate] = [own('fence'), own('gate')];
   // Egasi nuqtaga qo'ygan bezak leveldan tekin kelganini almashtiradi.
   const taken = new Set(placed.map((x) => x.a.id));
-  const free = levelYard(s.tier).filter((id) => !taken.has(FREE_ANCHOR[id] ?? '')).map((id) => (id === LUXE ? luxeItem(p, id, y) : yardItem(p, id, freeSpot(id, s.tier), y, null)));
+  const free = design ? [] : levelYard(s.tier).filter((id) => !taken.has(FREE_ANCHOR[id] ?? '')).map((id) => (id === LUXE ? luxeItem(p, id, y) : yardItem(p, id, freeSpot(id, s.tier), y, null)));
   const sz = p.d / REF_PLOT.d;
-  const drive = LEVEL_DRIVE[s.tier];
+  const drive = design ? undefined : LEVEL_DRIVE[s.tier];
   return [
     houseItem(p, s, false),
     item(fence?.model ?? LEVEL_FENCE[s.tier] ?? 'fence_basic', p.x, p.z, { y, yaw, sx: fx, sz, wall, roof: roofColor(s.tier, s.roof), tint: fence?.tint ?? null }),
@@ -203,6 +218,12 @@ export const projectItems = (projects: readonly ProjectInfo[]): Item[] => projec
 const HALF: Readonly<Record<number, readonly [number, number, number?]>> = { 1: [5.3, 4.4], 2: [7.5, 6.5, -1.6], 3: [10.1, 7], 4: [9.5, 6.5, 0.8], 5: [10.2, 5.9, 0.7] };
 export const houseSolid = (p: Plot, s: HouseState): Solid | null => {
   if (p.type === 'kvartira') return null;
+  const design = designOf(s);
+  if (design) {
+    const { x: sx, z: sz, hx, hz } = design.solid;
+    const [x, z] = toWorld(p, sx, sz);
+    return { x, z, hx: p.rot % 2 === 0 ? hx : hz, hz: p.rot % 2 === 0 ? hz : hx, h: design.height };
+  }
   const scale = houseScale(p, s.tier);
   const [a, b, shift = 0] = HALF[s.tier] ?? [6, 5];
   const [x, z] = toWorld(p, shift * scale, -houseBack(p));
@@ -211,10 +232,11 @@ export const houseSolid = (p: Plot, s: HouseState): Solid | null => {
 };
 /** Bosish qutisining balandligi: indeks = level (bo'sh uchastka — belgi bo'yi). */
 const TIER_HEIGHT = [1.2, 5.5, 5.8, 6, 6.4, 9.3] as const;
-export const pickHeight = (p: Plot, s: HouseState | undefined): number => (TIER_HEIGHT[s?.tier ?? 0] ?? 6) * (s ? houseGrow(p, houseScale(p)) : 1);
+export const pickHeight = (p: Plot, s: HouseState | undefined): number => designOf(s)?.height ?? (TIER_HEIGHT[s?.tier ?? 0] ?? 6) * (s ? houseGrow(p, houseScale(p)) : 1);
 /** Uy tomining ustki nuqtasi: nik yorlig'i shu yerda turadi. */
 export const houseTop = (p: Plot, s: HouseState): { readonly x: number; readonly y: number; readonly z: number } => {
-  const [x, z] = toWorld(p, 0, -houseBack(p));
+  const design = designOf(s);
+  const [x, z] = design ? toWorld(p, design.solid.x, design.solid.z) : toWorld(p, 0, -houseBack(p));
   return { x, y: padHeight(p) + pickHeight(p, s), z };
 };
 export const buildingSolid = (b: Building): Solid => ({ x: b.x, z: b.z, hx: 22.2, hz: 8.2, h: b.floors * 3 + 2 });

@@ -403,6 +403,19 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .pack-price { display: inline-flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 700; }
 .pack-tag { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; background: rgba(243, 205, 104, 0.18); color: #f3cd68; }
 .pack-card .btn { align-self: stretch; width: 100%; margin-top: 6px; justify-content: center; white-space: normal; }
+/* 30-qadam: dizaynli premium uylar kartalari (uchastka oynasi va do'kon Premium → Uylar). */
+.design-cards { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+.design-card { display: grid; gap: 8px; min-width: 0; padding: 10px 12px 12px; border-radius: 16px; background: linear-gradient(160deg, rgba(243, 205, 104, 0.12), rgba(255, 255, 255, 0.04) 55%); border: 1px solid rgba(243, 205, 104, 0.35); }
+.design-card img { display: block; width: 100%; height: auto; max-height: 150px; object-fit: contain; }
+.design-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.design-head b { font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.design-price { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 18px; font-weight: 800; color: var(--gold-ink); }
+.design-price .icon { width: 18px; height: 18px; }
+.design-price s { margin-left: 4px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.design-card .row.two { align-items: stretch; }
+.design-card .grow { display: flex; min-width: 0; }
+.design-card .grow .btn { flex: 1; justify-content: center; white-space: normal; }
+.designs h3 { margin: 0 0 4px; font-size: 16px; }
 .banner.salute { background: var(--main); color: var(--on-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .tag.best { background: var(--gold-a); color: var(--on-gold); }
 .tag.popular { background: var(--main); color: var(--on-main); }

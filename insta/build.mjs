@@ -89,6 +89,8 @@ const cam = (u, v, dist, up, turn = 0, th = 1.2) => (c) => {
 };
 /** Birga-kadrlar kunduzi (oltin soat haqiqiy vaqtga bog'liq — kadr vaqt o'tishi bilan qorong'ilashmasin). */
 const DAY = 0.55;
+/** Tungi reklama kadri (kamera qotirilgan). */
+const NIGHT = 0.95;
 const ODAMLAR = {
   hovli: [P('dostim', -2.5, -6, 5, 0.6), P('qoshnim', 0.5, -4.5, 4, 0.5), P('sening_niking', 1.6, -7.5, 3, 0.2)],
   kocha: [P('sening_niking', -4, 3, 1, Math.PI / 2), P('dostim', -1.3, 3.6, 3, 0.4), P('qoshnim', 1.3, 3, 1, -Math.PI / 2), P('mahalla_boshi', 3.8, 3.6, 0, 0)],
@@ -114,6 +116,18 @@ Object.assign(KADRLAR, {
   'nik-tun': { at: (c) => ({ ...ahead(c.house, 0.75, 9), yaw: 0.75, height: 13 }), photo: D('mid'), prep: { nick: 'sening_niking', label: 'gold', tier: 5 }, nicks: 'one' },
 });
 const ROW_NICKS = ['qoshnim', 'sening_niking', 'dostim_uyi'];
+// 30-qadam: dizaynli premium uylar — eng yaqin villa uchastkasida, kunduzi va kechasi (oltin nik, Premium yulduzi).
+const onVilla = (f) => (c) => f({ ...c, house: c.villa });
+const PREMIUM_POSE = { villa: [2, -17, 38, 20, 0.55, 3], shale: [0, -17, 36, 20, 0.6, 4], saroy: [0, -19, 40, 24, 0.5, 2] };
+for (const code of ['villa', 'shale', 'saroy']) {
+  const [u, v, dist, up, turn, th] = PREMIUM_POSE[code];
+  // Reklama kadri: yoz, ochiq havo (qishda qor hovlini yopmasin); tun — aniq kechki vaqt (kamera qotirilganda Foto yorug'ligi ishlamaydi).
+  const base = { season: 'yoz', weather: 'ochiq', design: `p_${code}`, at: (c) => ({ x: c.villa.x, z: c.villa.z, yaw: 0.6, height: 30 }), pose: onVilla(cam(u, v, dist, up, turn, th)), nicks: 'one' };
+  KADRLAR[`premium-${code}-kun`] = { ...base, day: DAY, photo: A('mid') };
+  KADRLAR[`premium-${code}-tun`] = { ...base, day: NIGHT, photo: D('mid') };
+}
+/** Postlarda hali ishlatilmasa ham yasaladigan kadrlar (egasiga tayyor turadi). */
+const EXTRA_FRAMES = Object.keys(KADRLAR).filter((id) => id.startsWith('premium-'));
 
 /** Bezakli hovli (5-level): yangi bezaklar — mashina, basseyn, stol, daraxtlar, gulzor, kuchuk, chiroqlar. */
 const FULL_DECOR = ['garaj_oldi:avto_sedan', 'old_hovli_chap:dam_basseyn', 'old_hovli_ong:dam_stol', 'burchak_1:daraxt_olma', 'burchak_2:daraxt_gilos', 'burchak_3:daraxt_palma', 'darvoza_yoni:gul_zor', 'p1:pet_dog', 'lamps:light_lamps', 'path:path_stone', 'fence:fence_ornate', 'gate:gate_carved'];
@@ -141,7 +155,9 @@ const shootFrames = async (browser, ids) => {
     for (const a of pts) { const k = pts.filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 45).length; if (k > n) { n = k; best = a; } }
     const open = new Set(s.boot.districts.filter((d) => d.open).map((d) => d.id));
     const free = s.plan.plots.filter((p) => p.type === 'hovli' && open.has(p.districtId) && !s.houses.has(p.id)).sort((a, b) => Math.hypot(a.x - best.x, a.z - best.z) - Math.hypot(b.x - best.x, b.z - best.z))[0];
-    return { spot: { x: best.x, z: best.z }, house: { id: best.id, x: best.x, z: best.z, rot: best.rot, w: best.w, d: best.d }, free: { id: free.id, x: free.x, z: free.z } };
+    const villas = s.plan.plots.filter((p) => p.type === 'villa' && !s.houses.has(p.id)).sort((a, b) => Number(!open.has(a.districtId)) - Number(!open.has(b.districtId)) || Math.hypot(a.x - best.x, a.z - best.z) - Math.hypot(b.x - best.x, b.z - best.z));
+    const v = villas[0];
+    return { spot: { x: best.x, z: best.z }, house: { id: best.id, x: best.x, z: best.z, rot: best.rot, w: best.w, d: best.d }, free: { id: free.id, x: free.x, z: free.z }, villa: { id: v.id, x: v.x, z: v.z, rot: v.rot, w: v.w, d: v.d } };
   });
   const base = await page.evaluate((id) => window.__named.get(id), c.house.id);
   for (const id of ids) {
@@ -153,6 +169,13 @@ const shootFrames = async (browser, ids) => {
       m.set(hid, mode === 'none' ? { ...h, nick: null } : h);
       window.__app.setState({ houses: m });
     }, [c.house.id, prep, k.nicks ?? 'none']);
+    if (k.design) {
+      await page.evaluate(([vid, b, design]) => {
+        const m = new Map(window.__app.getState().houses);
+        m.set(vid, { ...b, plot: vid, tier: 5, design, decor: [], nick: 'sening_niking', label: 'gold', hearts: 0 });
+        window.__app.setState({ houses: m });
+      }, [c.villa.id, base, k.design]);
+    }
     // Ko'cha bo'ylab yonma-yon uylar (asosiy uy va qo'shnilari), tartib — ko'cha yo'nalishida.
     if (k.row) {
       await page.evaluate(([hid, b, tiers, nicks]) => {
@@ -180,7 +203,7 @@ const shootFrames = async (browser, ids) => {
         window.__remotes.clear();
         for (const [i, r] of list.entries()) window.__remotes.set(`soxta${i}`, { id: `soxta${i}`, nick: r.nick, look: {}, x: r.x, z: r.z, yaw: r.yaw, tx: r.x, tz: r.z, tyaw: r.yaw, anim: r.a });
       }, (k.people ?? []).map((p) => { const q = plotPoint(c.house, p.u, p.v); return { nick: p.nick, x: q.x, z: q.z, yaw: q.yaw + p.f, a: p.a }; }));
-      await page.evaluate(([v, pose, day]) => { window.__setMode('city'); Object.assign(window.__city, { view: v, flight: null }); window.__director.pose = pose; window.__director.dayFraction = day; }, [k.at(c), k.pose ? k.pose(c) : null, k.day ?? null]);
+      await page.evaluate(([v, pose, day, season, weather]) => { window.__setMode('city'); Object.assign(window.__city, { view: v, flight: null }); Object.assign(window.__director, { pose, dayFraction: day, season, weather }); }, [k.at(c), k.pose ? k.pose(c) : null, k.day ?? null, k.season ?? null, k.weather ?? null]);
       await page.waitForTimeout(2600);
     }
     const b64 = await page.evaluate(async () => {
@@ -371,7 +394,7 @@ const main = async () => {
   const left = founders ? Math.max(0, founders.limit - founders.taken) : null;
   const posts = fillPosts(parsePosts(readFileSync(path.join(OUT, 'matnlar.md'), 'utf8')), coins, left);
   mkdirSync(FRAMES, { recursive: true });
-  const need = [...new Set(posts.flatMap((p) => p.slides.flatMap((s) => [s.kadr, s.kadr2].filter(Boolean))))];
+  const need = [...new Set([...posts.flatMap((p) => p.slides.flatMap((s) => [s.kadr, s.kadr2].filter(Boolean))), ...EXTRA_FRAMES])];
   const missing = need.filter((id) => isFresh || !existsSync(path.join(FRAMES, `${id}.jpg`)));
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   try {

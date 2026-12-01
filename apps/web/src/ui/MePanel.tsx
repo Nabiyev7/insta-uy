@@ -1,4 +1,5 @@
 /** Uyim: uy kartasi va bo'limlar; avatar. */
+import { designById } from '../../../../packages/shared/src/premium.ts';
 import { addressOf, openHousePhoto } from '../app/actions.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
 import { useState } from 'react';
@@ -22,10 +23,11 @@ function HouseCard({ plot }: { readonly plot: MyPlot }): React.JSX.Element {
   // Manzil tanlangan tilda (server matni faqat o'zbekcha edi — 25-qadam).
   const address = full ? addressOf(full) : plot.address;
   const tier = TIERS.find((x) => x.id === plot.tier)?.[lang] ?? '';
+  const design = designById(useApp((s) => s.houses.get(plot.plot)?.design));
   const isOwned = plot.status === 'owned';
   return (
     <section className="house-card">
-      <div className="row between"><span className={`tag ${plot.tier >= MAX_TIER ? 'gold' : ''}`}><Icon name="star" />L{plot.tier} · {plot.tier >= MAX_TIER ? t('maxShort') : tier}</span><span className="tag free">{t('owned')}</span></div>
+      <div className="row between">{design ? <span className="tag gold"><Icon name="star" />{t('levelPremium')} · {design[lang]}</span> : <span className={`tag ${plot.tier >= MAX_TIER ? 'gold' : ''}`}><Icon name="star" />L{plot.tier} · {plot.tier >= MAX_TIER ? t('maxShort') : tier}</span>}<span className="tag free">{t('owned')}</span></div>
       {plot.instagram && <p className="nick">@{plot.instagram}</p>}
       <p className="muted with-icon"><Icon name="pin" />{address}</p>
       <button type="button" className="btn block" onClick={() => goToPlot(plot.plot)}><Icon name="home" />{t('goHome')}</button>

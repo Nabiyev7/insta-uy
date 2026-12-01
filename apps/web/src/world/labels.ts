@@ -7,7 +7,7 @@ import { ICONS, type IconName } from '../ui/icons.tsx';
 export interface LabelInfo {
   readonly key: string; readonly text: string; readonly kind: LabelKind; readonly badge: string | null; /** Nishondan boshqa belgi. */ readonly icon?: IconName; /** Yuraklar soni (0 — ko'rsatilmaydi). */ readonly hearts?: number;
   readonly x: number; readonly y: number; readonly z: number; readonly size?: number;
-  /** O'z uyim: sariq yorliq + uy belgisi. */ readonly isMine?: boolean; /** Uy leveli — yorliq ichida kichik "L5". */ readonly level?: number;
+  /** O'z uyim: sariq yorliq + uy belgisi. */ readonly isMine?: boolean; /** Uy leveli — yorliq ichida kichik "L5". */ readonly level?: number; /** Dizaynli premium uy: level o'rnida oltin yulduz. */ readonly premium?: boolean;
 }
 
 const CACHE_MAX = 90;
@@ -17,6 +17,20 @@ const STYLES: Readonly<Record<LabelKind, readonly [bg: string, fg: string, borde
 };
 const MINE: readonly [bg: string, fg: string, border: string] = ['#ffd23f', '#2b1d00', '#9c6b00'];
 const LEVEL_FONT = '700 26px system-ui, "Segoe UI", Roboto, sans-serif';
+
+/** Premium uy yulduzi (oltin) — shakl sifatida chiziladi (matn belgisi emas). */
+const PREMIUM_STAR = '#f2c14e';
+const STAR_CHIP = 46;
+const drawStar = (g: CanvasRenderingContext2D, cx: number, cy: number, r: number): void => {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const k = i % 2 === 0 ? r : r * 0.45;
+    g.lineTo(cx + Math.cos(a) * k, cy + Math.sin(a) * k);
+  }
+  g.closePath();
+  g.fill();
+};
 
 const drawLabel = (info: LabelInfo): { texture: CanvasTexture; aspect: number } => {
   const canvas = document.createElement('canvas');
@@ -31,7 +45,7 @@ const drawLabel = (info: LabelInfo): { texture: CanvasTexture; aspect: number } 
   const heartsW = hearts ? Math.ceil(g.measureText(hearts).width) + ICON_SIZE + 14 : 0;
   const level = info.level ? `L${info.level}` : '';
   g.font = LEVEL_FONT;
-  const levelW = level ? Math.ceil(g.measureText(level).width) + 22 : 0;
+  const levelW = info.premium ? STAR_CHIP : level ? Math.ceil(g.measureText(level).width) + 22 : 0;
   g.font = font;
   const right = heartsW + levelW;
   const w = Math.min(760, Math.ceil(g.measureText(text).width) + 48 + left + right);
@@ -56,17 +70,18 @@ const drawLabel = (info: LabelInfo): { texture: CanvasTexture; aspect: number } 
   g.textBaseline = 'middle';
   g.textAlign = 'center';
   g.fillText(text, (w + left - right) / 2, 35, w - 36 - left - right);
-  if (level) {
+  if (levelW > 0) {
     // Level — kichik to'q nishoncha (yuraklardan oldin).
     const lx = w - 18 - heartsW - levelW + 6;
     g.beginPath();
     g.roundRect(lx, 17, levelW - 8, 34, 12);
-    g.fillStyle = 'rgba(0,0,0,0.12)';
+    g.fillStyle = info.premium ? 'rgba(40,28,0,0.6)' : 'rgba(0,0,0,0.12)'; // oltin yulduz har qanday yorliqda ko'rinsin
     g.fill();
     g.font = LEVEL_FONT;
-    g.fillStyle = fg;
+    g.fillStyle = info.premium ? PREMIUM_STAR : fg;
     g.textAlign = 'center';
-    g.fillText(level, lx + (levelW - 8) / 2, 35);
+    if (info.premium) drawStar(g, lx + (levelW - 8) / 2, 34, 12);
+    else g.fillText(level, lx + (levelW - 8) / 2, 35);
     g.font = font;
   }
   if (hearts) {
@@ -100,7 +115,7 @@ export class Labels {
   private readonly cache = new Map<string, { texture: CanvasTexture; aspect: number }>();
 
   private entry(info: LabelInfo): { texture: CanvasTexture; aspect: number } {
-    const id = `${info.key}|${info.text}|${info.kind}|${info.badge ?? ''}|${info.icon ?? ''}|${info.hearts ?? 0}|${info.level ?? 0}|${info.isMine ? 1 : 0}`;
+    const id = `${info.key}|${info.text}|${info.kind}|${info.badge ?? ''}|${info.icon ?? ''}|${info.hearts ?? 0}|${info.level ?? 0}|${info.premium ? 1 : 0}|${info.isMine ? 1 : 0}`;
     const known = this.cache.get(id);
     if (known) {
       this.cache.delete(id);

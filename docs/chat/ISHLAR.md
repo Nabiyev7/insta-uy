@@ -50,6 +50,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **27. Instagram: "Do'stlar bilan birga o'yna" — 10–12-postlar** — `docs/chat/INSTA-BIRGA.md` (26-qadamdan keyin) (2026-11-30 — tayyor)
 - [x] **28. Yangi logotip — sayt, admin, PWA, ulashish rasmi, postlar** — `docs/chat/LOGO-28.md` (27-qadamdan keyin; 27-qadam postlari ham yangi logo bilan) (2026-11-30 — kod tayyor, saytga chiqarish egasi ruxsatini kutmoqda)
 - [x] **29. Instagram: 3 ta karusel × 6 slayd — saytdagi hamma imkoniyatlar, har slayd rasmi matniga mos** — `docs/chat/INSTA-3KARUSEL.md` (28-qadamdan keyin — yangi logo bilan) (2026-11-30 — tayyor, `docs/insta/joylash/`)
+- [x] **30. Dizaynli premium uylar: villa 150⭐, shale 150⭐, saroy 100⭐** — `docs/chat/PREMIUM-30.md` (2026-12-01 — kod tayyor, saytga chiqarish egasi ruxsatini kutmoqda)
 
 ## Har qadamdan keyin
 

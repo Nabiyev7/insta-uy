@@ -12,21 +12,27 @@ import { findBlender } from './find-blender.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 mkdirSync(path.join(root, 'assets'), { recursive: true });
 mkdirSync(path.join(root, 'apps/web/public/assets'), { recursive: true });
-const raw = path.join(root, 'assets/city-kit.glb');
-const out = path.join(root, 'apps/web/public/assets/city-kit.glb');
+const kits = [
+  { raw: path.join(root, 'assets/city-kit.glb'), out: path.join(root, 'apps/web/public/assets/city-kit.glb') },
+  // 30-qadam: dizaynli premium uylar — alohida fayl, sayt faqat kerak bo'lganda yuklaydi.
+  { raw: path.join(root, 'assets/premium-kit.glb'), out: path.join(root, 'apps/web/public/assets/premium-kit.glb') },
+];
 
-const log = execFileSync(findBlender(), ['-b', '--factory-startup', '-P', path.join(root, 'blender/scripts/build_city_kit.py'), '--', raw], { encoding: 'utf8' });
+const log = execFileSync(findBlender(), ['-b', '--factory-startup', '-P', path.join(root, 'blender/scripts/build_city_kit.py'), '--', ...kits.map((k) => k.raw)], { encoding: 'utf8' });
 process.stdout.write(`${log.split('\n').filter((l) => /^KIT|Error|Traceback|File "/.test(l)).join('\n')}\n`);
 
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-const doc = await io.read(raw);
-for (const mesh of doc.getRoot().listMeshes()) {
-  const semantics = mesh.listPrimitives()[0]?.listSemantics() ?? [];
-  for (const need of ['POSITION', 'NORMAL', 'TEXCOORD_0', 'TEXCOORD_1', 'COLOR_0']) {
-    if (!semantics.includes(need)) throw new Error(`${mesh.getName()}: ${need} yo'q (${semantics})`);
+for (const { raw, out } of kits) {
+  const doc = await io.read(raw);
+  for (const mesh of doc.getRoot().listMeshes()) {
+    const semantics = mesh.listPrimitives()[0]?.listSemantics() ?? [];
+    for (const need of ['POSITION', 'NORMAL', 'TEXCOORD_0', 'TEXCOORD_1', 'COLOR_0']) {
+      if (!semantics.includes(need)) throw new Error(`${mesh.getName()}: ${need} yo'q (${semantics})`);
+    }
   }
+  await doc.transform(dedup(), weld(), prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizeTexcoord: 14, quantizeColor: 8, quantizePosition: 14 }));
+  await io.write(out, doc);
+  process.stdout.write(`${out}: ${(statSync(out).size / 1024).toFixed(0)} KB
+`);
 }
-await doc.transform(dedup(), weld(), prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizeTexcoord: 14, quantizeColor: 8, quantizePosition: 14 }));
-await io.write(out, doc);
-process.stdout.write(`${out}: ${(statSync(out).size / 1024).toFixed(0)} KB\n`);

@@ -1,5 +1,5 @@
 import { SCENERY } from '../../../../packages/shared/src/sceneryData.ts';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera } from 'three';
 import { SpatialIndex, dayFraction, holidayOf, seasonOf, weatherOf, type MasterPlan } from '../../../../packages/shared/src/index.ts';
@@ -14,11 +14,12 @@ import { closedDistrictItems } from '../logic/streets.ts';
 import { HIGH_ALTITUDE, cityView, groundView, type View } from '../logic/view.ts';
 import { worldIndex } from '../logic/worldIndex.ts';
 import { camera as cam, city, director, here, session } from '../app/runtime.ts';
-import { getApp, setting, useApp, type Preview } from '../app/store.ts';
+import { getApp, setting, useApp, type DesignPreview, type Preview } from '../app/store.ts';
 import { Ads } from './Ads.tsx';
 import { collect, type CollectSource, type NickCandidate } from './collect.ts';
 import { FAR_CHUNK, Ground } from './ground.ts';
-import { kitUniforms, type Kit } from './kit.ts';
+import { PREMIUM_KIT_URL } from '../../../../packages/shared/src/premium.ts';
+import { kitUniforms, loadPremiumKit, type Kit } from './kit.ts';
 import { Labels, type LabelInfo } from './labels.ts';
 import { FarNicks } from './nicks.ts';
 import { placeLabels } from './placeLabels.ts';
@@ -69,6 +70,12 @@ const withPreview = (houses: ReadonlyMap<string, HouseState>, preview: Preview |
   return new Map(houses).set(preview.plot, { ...h, decor });
 };
 
+/** 30-qadam: bo'sh villa uchastkasida dizaynli uyni ko'rish — vaqtincha "uy" (niksiz). */
+const withDesign = (houses: ReadonlyMap<string, HouseState>, d: DesignPreview | null): ReadonlyMap<string, HouseState> => {
+  if (!d || houses.has(d.plot)) return houses;
+  return new Map(houses).set(d.plot, { ...freshHouse(d.plot), tier: 5, design: d.design });
+};
+
 const without = (houses: ReadonlyMap<string, HouseState>, plot: string | null): ReadonlyMap<string, HouseState> =>
   (plot && houses.has(plot) ? new Map([...houses].filter(([id]) => id !== plot)) : houses);
 
@@ -81,10 +88,20 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const level = useApp((s) => s.quality);
   const saved = useApp((s) => s.houses);
   const preview = useApp((s) => s.preview);
+  const designPreview = useApp((s) => s.designPreview);
   const building = useApp((s) => s.building);
   const lang = useApp((s) => s.lang);
   /** Qurilayotgan uy effekt tugaguncha oddiy ro'yxatda ko'rinmaydi. */
-  const houses = useMemo(() => without(withPreview(saved, preview), building?.plot ?? null), [saved, preview, building]);
+  const houses = useMemo(() => without(withDesign(withPreview(saved, preview), designPreview), building?.plot ?? null), [saved, preview, designPreview, building]);
+  /** Dizaynli uylar modellari: shunday uy bo'lsa yoki ko'rib chiqilsa yuklanadi, keyin ro'yxat qayta yig'iladi. */
+  const hasDesign = useMemo(() => [...houses.values()].some((h) => h.design), [houses]);
+  const [premiumReady, setPremiumReady] = useState(false);
+  useEffect(() => {
+    if (!hasDesign || premiumReady) return;
+    let alive = true;
+    void loadPremiumKit(kit, PREMIUM_KIT_URL).then((ok) => { if (alive && ok) setPremiumReady(true); });
+    return () => { alive = false; };
+  }, [hasDesign, premiumReady, kit]);
   const authState = useApp((s) => s.authState);
   const boot = useApp((s) => s.boot);
   const catalog = useApp((s) => s.catalog);
@@ -119,7 +136,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     last.current = FRESH;
     world.ground.setState({ openDistricts: open });
     world.farGround.setState({ openDistricts: open });
-  }, [houses, open, extras, world, level, catalog, mine, profile?.free_used, profile?.plots.length, authState]);
+  }, [houses, open, extras, world, level, catalog, mine, profile?.free_used, profile?.plots.length, authState, premiumReady]);
   useEffect(() => { world.boards.setLang(lang); }, [lang, world]);
   /** Bo'sh shahar: markazga eng yaqin ~20 bo'sh joy (uy olinganda qayta hisoblanadi). */
   useEffect(() => { world.beacons.set(waitingPlots(plan.plots, saved, open)); }, [plan, saved, open, world]);
@@ -227,8 +244,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
 
   const updateLight = (x: number, z: number, isHigh: boolean, seconds: number): void => {
     const now = Date.now();
-    const weather = weatherOf(now);
-    const season = seasonOf(now);
+    const weather = director.weather ?? weatherOf(now);
+    const season = director.season ?? seasonOf(now);
     // Foto rejimida tanlangan yorug'lik (oltin soat / tun); chiqqanda — o'yindagi vaqt.
     const app = getApp();
     const forced = app.isPhoto && director.pose === null ? lightOf(app.photo.light) : null;

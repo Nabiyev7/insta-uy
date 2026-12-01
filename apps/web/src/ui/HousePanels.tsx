@@ -63,6 +63,9 @@ export function UpgradeButton({ plot }: PlotProps): React.JSX.Element | null {
   const prices = setting<Prices | null>('prices', null);
   const coins = setting<CoinPrices>('coins', {});
   const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
+  // 30-qadam: dizaynli uy — "Premium", kuchaytirish yo'q (adminga ham — uy modeli leveldan qat'i nazar bir xil).
+  const isDesign = useApp((s) => Boolean(s.houses.get(plot.plot)?.design));
+  if (isDesign) return <p className="muted small with-icon"><Icon name="star" />{t('designNoUpgrade')}</p>;
   const setTier = (tier: number): void => { void run(async () => { await rpc('my_admin_tier', { p_plot: plot.plot, p_tier: tier }); await refreshMine(); if (full && tier > plot.tier) startConstruction(full, tier); }); };
   const adminTiers = isAdmin && <div className="seg admin-tiers" role="group" aria-label={`${t('adminTag')}: ${t('levelWord')}`}>{TIERS.map((x) => <button type="button" key={x.id} aria-pressed={x.id === plot.tier} disabled={isBusy} onClick={() => setTier(x.id)}>{x.id}</button>)}</div>;
   // 23-qadam: eng yuqori levelda katta tugma yo'q — uy kartasida kichik "L5 · maksimal" belgisi.

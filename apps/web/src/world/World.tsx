@@ -8,6 +8,7 @@ import { CityLayer } from './CityLayer.tsx';
 import { LifeLayer } from './LifeLayer.tsx';
 import { PhotoLayer } from './PhotoLayer.tsx';
 import { PlayerLayer } from './PlayerLayer.tsx';
+import { PremiumFx } from './PremiumFx.tsx';
 
 export function World(): React.JSX.Element | null {
   const kit = useApp((s) => s.kit);
@@ -26,6 +27,7 @@ export function World(): React.JSX.Element | null {
       <PlayerLayer plan={plan} kit={kit} />
       <CityLayer kit={kit} plan={plan} />
       <LifeLayer kit={kit} />
+      <PremiumFx kit={kit} />
       <PhotoLayer />
     </Canvas>
   );

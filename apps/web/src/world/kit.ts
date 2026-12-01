@@ -134,3 +134,18 @@ export const loadKit = async (onProgress: (share: number) => void): Promise<Kit>
   gltf.scene.traverse((o) => { if (o instanceof Mesh) geometries.set(o.name, bake(o)); });
   return { geometries, material: createKitMaterial() };
 };
+
+/** 30-qadam: dizaynli premium uylar alohida faylda — shaharda shunday uy bo'lsa yoki ko'rib chiqilsa, bir marta yuklanadi. */
+let premiumLoad: Promise<boolean> | null = null;
+export const loadPremiumKit = (kit: Kit, url: string): Promise<boolean> => {
+  premiumLoad ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((gltf) => {
+    gltf.scene.updateMatrixWorld(true);
+    const target = kit.geometries as Map<string, BufferGeometry>;
+    gltf.scene.traverse((o) => { if (o instanceof Mesh) target.set(o.name, bake(o)); });
+    return true;
+  }).catch(() => {
+    premiumLoad = null; // keyingi safar qayta urinadi
+    return false;
+  });
+  return premiumLoad;
+};

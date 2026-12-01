@@ -97,7 +97,7 @@ export function LifeLayer({ kit }: LifeLayerProps): null {
       const isPlaza = Math.hypot(fx, fz) < 120;
       pools.set(isPlaza ? [...cars, ...critters(t)] : cars);
     }
-    const w = weatherOf(Date.now());
+    const w = director.weather ?? weatherOf(Date.now());
     const isSnow = w === 'qor';
     precip.visible = q.particles > 0 && (isSnow || w === 'yomgir') && !director.pose && !isHigh;
     if (!precip.visible) return;

@@ -7,6 +7,8 @@ import { fmt, useT } from '../app/i18n.ts';
 import { getApp, openAuth, openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
 import { UpgradeButton } from './HousePanels.tsx';
 import { BotBuy } from './BotBuy.tsx';
+import { DesignPlot } from './DesignHouses.tsx';
+import { designById } from '../../../../packages/shared/src/premium.ts';
 import { BADGE_ICONS } from './badges.ts';
 import { Icon } from './icons.tsx';
 import { Field, LoadState, RowLink, Sheet, useAction, useLoad } from './kit.tsx';
@@ -122,6 +124,7 @@ function FreePlot({ plot, full }: InfoProps & { readonly full: Plot }): React.JS
       {(plot.open || isAdmin) && isFreeType(plot.type) && <ClaimForm plot={plot} />}
       {plot.open && plot.type === 'kvartira' && !isAdmin && <p className="muted">{t('e_apartments_closed')}</p>}
       {plot.open && isSale && setting('premium_house_enabled', false) && <BuyPlot plot={plot} />}
+      {(plot.open || isAdmin) && plot.type !== 'kvartira' && <DesignPlot plot={plot} />}
       {isAdmin && <AdminPlace plot={plot} />}
     </>
   );
@@ -151,11 +154,13 @@ function Owner({ info, isMine }: { readonly info: PlotInfo; readonly isMine: boo
   const lang = useApp((s) => s.lang);
   const catalog = useApp((s) => s.catalog);
   const tier = TIERS.find((x) => x.id === info.tier);
+  const design = designById(useApp((s) => s.houses.get(info.id)?.design));
   return (
     <>
       <div className="row between"><p className="nick">{info.instagram ? `@${info.instagram}` : t(info.status)}</p>{info.instagram && !isMine && <a className="btn small" href={instagramUrl(info.instagram)} target="_blank" rel="noopener noreferrer"><Icon name="instagram" />Instagram</a>}</div>
       <div className="row tags">
-        {tier && info.type !== 'kvartira' && <span className={`tag ${isMine && tier.id >= MAX_TIER ? 'gold' : ''}`}><Icon name="star" />L{tier.id} · {isMine && tier.id >= MAX_TIER ? t('maxShort') : tier[lang]}</span>}
+        {design && <span className="tag gold"><Icon name="star" />{t('levelPremium')} · {design[lang]}</span>}
+        {!design && tier && info.type !== 'kvartira' && <span className={`tag ${isMine && tier.id >= MAX_TIER ? 'gold' : ''}`}><Icon name="star" />L{tier.id} · {isMine && tier.id >= MAX_TIER ? t('maxShort') : tier[lang]}</span>}
         {listOf<string>(info.badges).filter((b): b is BadgeId => b in BADGES).map((b) => <span className="tag gold" key={b}><Icon name={BADGE_ICONS[b]} />{BADGES[b][lang]}</span>)}
         {listOf<PlotInfo['rare'][number]>(info.rare).map((r) => <span className="tag gold" key={`${r.id}${r.serial}`}><Icon name="diamond" />{catalog.find((c) => c.id === r.id)?.[lang].replace(/ \(.*\)$/, '') ?? r.id} №{r.serial} / {r.stock}</span>)}
       </div>

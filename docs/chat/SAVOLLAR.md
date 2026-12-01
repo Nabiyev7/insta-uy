@@ -395,3 +395,12 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 2. **B4 "Mehmonga bor, sovg'a qil"** — sovg'a kartasi oynasi o'rniga do'st uyi kadri belgilar bilan (Do'stingiz uyi · Yurak · Sovg'a): ketma-ket ikki telefon slayd bo'lib qolmasin.
 3. **Do'kon oynasidagi narxlar** mahalliy demo katalogdan olinadi — saytdagi narxlar admin'da o'zgargan bo'lsa, rasmda farq qilishi mumkin. Tanga bonuslari (kunlik, 7 kun, kanal, do'st, haftaning hovlisi) esa saytdagi sozlamadan.
 4. **Telegram'ga yuborish** skripti tayyor, lekin bot tokeni kompyuterda yo'q (faqat Worker maxfiy sozlamasida). Yuborish uchun `server/.dev.vars` ga `TELEGRAM_TOKEN` va `ADMIN_TELEGRAM_ID` yozilishi kerak; yuborishdan oldin egasidan so'raladi.
+
+## 30-qadam: dizaynli premium uylar (2026-12-01)
+1. **Uylar alohida faylda** (`premium-kit.glb`, 404 KB): asosiy kitga qo'shilsa hamma uchun +20% yuklanish bo'lardi; endi faqat shunday uy bor joyda yuklanadi.
+2. **Blender'dagi qirra yumaloqlash (Bevel) olinmadi** — saytdagi uylar ham tekis qirrali; uchburchaklar 7–21 ming → 2,8–5,3 ming. Saroyda yumaloq qismlar (gumbaz, ustun, arklar) qo'shimcha soddalashtirildi, gul to'plarining yarmi qoldi.
+3. **Hovli bezaklari:** dizaynli hovli tayyor (basseyn, gulxan, favvora joylari band) — faqat panjara, darvoza va nik lavhasi almashtiriladi (bazada ham shunday).
+4. **"Premium" bazada tier = 5** (bezak joylari soni, yorliq). Level oshirish (tanga ham, pul ham) — yo'q.
+5. **Saroy old fasadi** (peshtoq, minoralar) uchastka chizig'ida, trotuarga ~0,5 m chiqadi — dizayningiz shunday, o'zgartirilmadi.
+6. **Chegirma** mavjud bezak chegirmalari jadvaliga ulanmaydi (u faqat bezaklar uchun) — har uy sozlamasida "chegirma %" va "tugash vaqti" (sukutda 0).
+7. **Instagram kadrlari** yozgi, ochiq havoda olinadi (hozir saytda qish — qor hovlini yopardi): `director` ga fasl/ob-havo qo'shildi (faqat kadr va video uchun).

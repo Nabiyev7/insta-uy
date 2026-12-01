@@ -1,0 +1,41 @@
+/** 30-qadam: dizaynli premium uylar — sotuvdagilar va narxi (bazadagi qoida bilan bir xil). Sof hisob. */
+import { DESIGNS, DESIGN_PLOT_TYPE, type DesignInfo } from '../../../../packages/shared/src/premium.ts';
+import type { Plot } from '../../../../packages/shared/src/index.ts';
+
+/** settings.premium.designs elementi (adminda o'zgaradi). */
+export interface DesignSetting {
+  readonly id: string; readonly stars: number; readonly enabled?: boolean; readonly limit?: number | null;
+  readonly bonusCoins?: number; readonly discountPct?: number; readonly discountUntil?: string | null;
+}
+export interface DesignOffer { readonly info: DesignInfo; readonly stars: number; readonly oldStars: number | null; readonly bonusCoins: number }
+
+/** Chegirma: 1–90%, muddati o'tmagan (muddat yo'q — doimiy). */
+const discountOf = (d: DesignSetting, now: number): number => {
+  const pct = d.discountPct ?? 0;
+  if (pct < 1 || pct > 90) return 0;
+  return !d.discountUntil || Date.parse(d.discountUntil) > now ? pct : 0;
+};
+export const designStars = (d: DesignSetting, now = Date.now()): number => Math.max(1, Math.round((d.stars * (100 - discountOf(d, now))) / 100));
+
+/** Sotuvdagi dizaynlar: umumiy bayroq yoqilgan bo'lsa (egasi-adminga — sinov uchun doim). O'chirilgani ko'rinmaydi. */
+export const designOffers = (settings: readonly DesignSetting[] | undefined, isOn: boolean, isAdmin: boolean, now = Date.now()): readonly DesignOffer[] => {
+  if (!isOn && !isAdmin) return [];
+  return DESIGNS.flatMap((info) => {
+    const s = settings?.find((x) => x.id === info.id) ?? { id: info.id, stars: info.stars };
+    if (s.enabled === false) return [];
+    const stars = designStars(s, now);
+    return [{ info, stars, oldStars: stars < s.stars ? s.stars : null, bonusCoins: s.bonusCoins ?? 0 }];
+  });
+};
+
+/** Do'kondan: eng yaqin bo'sh villa uchastkasi (ochiq tumanda). */
+export const nearestFreeVilla = (plots: Iterable<Plot>, taken: ReadonlySet<string> | ReadonlyMap<string, unknown>, open: ReadonlySet<number>, x: number, z: number): Plot | null => {
+  let best: Plot | null = null;
+  let bestD = Infinity;
+  for (const p of plots) {
+    if (p.type !== DESIGN_PLOT_TYPE || taken.has(p.id) || !open.has(p.districtId)) continue;
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (d < bestD) { best = p; bestD = d; }
+  }
+  return best;
+};

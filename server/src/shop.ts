@@ -13,6 +13,9 @@ export const parseProduct = (code: string): Product | null => {
   if (pack) return { kind: 'coins', payload: { pack: Number(pack) } };
   const decor = /^d_([a-z0-9_]{1,40})$/.exec(code)?.[1];
   if (decor) return { kind: 'decor', payload: { id: decor } };
+  // 30-qadam: dizaynli premium uy — hd_<uchastka>_<villa|shale|saroy>.
+  const design = /^hd_([A-Z0-9]{1,8})_(villa|shale|saroy)$/.exec(code);
+  if (design) return { kind: 'plot', payload: { plot: design[1], design: `p_${design[2]}` } };
   const house = /^([ht])_([A-Z0-9]{1,8})_([1-9])$/.exec(code);
   if (house) return { kind: house[1] === 'h' ? 'plot' : 'tier', payload: { plot: house[2], tier: Number(house[3]) } };
   return null;
@@ -20,7 +23,7 @@ export const parseProduct = (code: string): Product | null => {
 
 const ERRORS: readonly (readonly [string, TextKey])[] = [
   ['payments_off', 'payOff'], ['stars_unavailable', 'starsUnavailable'], ['not_for_sale', 'notForSale'], ['user_not_found', 'userMissing'], ['not_free', 'placeTaken'],
-  ['too_many_orders', 'tooManyOrders'], ['no_links', 'noLinks'], ['banned_word', 'badWord'], ['too_long', 'tooLong'],
+  ['too_many_orders', 'tooManyOrders'], ['sold_out', 'soldOut'], ['wrong_type', 'notForSale'], ['no_links', 'noLinks'], ['banned_word', 'badWord'], ['too_long', 'tooLong'],
 ];
 const errorKey = (error: unknown): TextKey => {
   const code = error instanceof Error ? error.message : '';

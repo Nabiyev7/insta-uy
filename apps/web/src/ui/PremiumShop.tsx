@@ -2,9 +2,11 @@
 import { tryDecor } from '../app/actions.ts';
 import { fmt, useT, type Key } from '../app/i18n.ts';
 import { setting, toast, useApp } from '../app/store.ts';
+import { isOwnerAdmin } from '../logic/admin.ts';
 import type { CatalogRow } from '../logic/decorCatalog.ts';
 import { premiumTabs, type PremiumTab } from '../logic/shopTabs.ts';
 import { BotBuy } from './BotBuy.tsx';
+import { DesignShop } from './DesignHouses.tsx';
 import { starsFromUzs } from '../logic/stars.ts';
 import { Icon } from './icons.tsx';
 import { DecorImage, Section, Sheet } from './kit.tsx';
@@ -87,6 +89,7 @@ export function PremiumShop({ parts, wallet, tab, onTab, picked, onPick }: Premi
   const t = useT();
   const catalog = useApp((s) => s.catalog);
   const tabs = premiumTabs(catalog);
+  const hasDesigns = useApp((s) => isOwnerAdmin(s.profile)) || setting('premium_designs_enabled', false);
   const current = tabs.find((x) => x.tab === tab) ?? tabs[1];
   const row = current?.rows.find((c) => c.id === picked) ?? current?.rows[0];
   return (
@@ -96,7 +99,8 @@ export function PremiumShop({ parts, wallet, tab, onTab, picked, onPick }: Premi
         {tabs.map((x) => <button type="button" role="tab" key={x.tab} aria-selected={x.tab === current?.tab} onClick={() => onTab(x.tab)}>{t(TAB_NAMES[x.tab])}</button>)}
       </div>
       {current?.tab === 'packs' && <><CoinPacks /><SalutePremium /></>}
-      {current && current.tab !== 'packs' && current.rows.length === 0 && <Soon text={SOON[current.tab]} />}
+      {current?.tab === 'houses' && <DesignShop />}
+      {current && current.tab !== 'packs' && current.rows.length === 0 && !(current.tab === 'houses' && hasDesigns) && <Soon text={SOON[current.tab]} />}
       {current && current.rows.length > 0 && <div className="goods">{current.rows.map((c) => <PremiumGood key={c.id} row={c} isPicked={c.id === row?.id} onPick={() => onPick(c.id)} />)}</div>}
     </Sheet>
   );

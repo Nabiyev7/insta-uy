@@ -56,6 +56,8 @@ const readMuted = (): readonly Muted[] => {
 
 /** Sotib olishdan oldin sinab ko'rish: faqat shu odamda, saqlanmaydi. */
 export interface Preview { readonly plot: string; readonly decor: string; readonly anchor: string }
+/** 30-qadam: bo'sh villa uchastkasida dizaynli uyni 3D ko'rish (faqat shu ekranda). */
+export interface DesignPreview { readonly plot: string; readonly design: string }
 
 export interface AppState {
   readonly stage: Stage;
@@ -101,6 +103,9 @@ export interface AppState {
   readonly catalog: readonly CatalogRow[];
   readonly sets: readonly SetRow[];
   readonly preview: Preview | null;
+  readonly designPreview: DesignPreview | null;
+  /** Botda to'lanayotgan dizaynli uy: shaharda paydo bo'lishi bilan tabrik chiqadi. */
+  readonly designPending: DesignPreview | null;
   /** Hozir qurilayotgan uy (effekt). */
   readonly building: Construction | null;
   readonly chat: readonly ChatLine[];
@@ -114,7 +119,7 @@ export interface AppState {
 export type AuthState = 'unknown' | 'guest' | 'user';
 export const useApp = create<AppState>(() => ({
   stage: 'loading', progress: 0, error: '', kit: null, plan: null, plotById: new Map(), boot: null, houses: new Map(), profile: null, authState: 'unknown', panel: null, trail: [], toasts: [],
-  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, building: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
+  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, building: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
 }));
 export const setApp = useApp.setState;
 export const getApp = useApp.getState;
@@ -155,7 +160,7 @@ export const markNewSeen = (ids: readonly string[]): void => setApp((s) => {
 });
 
 /** Uy ranglari tanlanmaydi: har level o'z standart rangida (bazadagi eski qiymatlar e'tiborsiz). */
-const toHouse = (r: CityRow): HouseState => ({ plot: r[0], nick: r[1], tier: r[2], wall: 0, roof: 0, decor: r[5], label: r[6], badge: r[7], status: r[8], expanded: r[9], material: 0, frame: 0, door: 0, hearts: r[13] ?? 0 });
+const toHouse = (r: CityRow): HouseState => ({ plot: r[0], nick: r[1], tier: r[2], wall: 0, roof: 0, decor: r[5], label: r[6], badge: r[7], status: r[8], expanded: r[9], material: 0, frame: 0, door: 0, hearts: r[13] ?? 0, design: r[14] ?? null });
 
 export const loadPlan = async (): Promise<void> => {
   const res = await fetch('/assets/masterplan.json');
@@ -181,7 +186,11 @@ export const refreshHouses = async (source: 'snap' | 'live' = 'live'): Promise<v
   const text = JSON.stringify(rows);
   if (text === lastRows) return;
   lastRows = text;
-  setApp({ houses: new Map(rows.map((r) => [r[0], toHouse(r)])) });
+  const houses = new Map(rows.map((r) => [r[0], toHouse(r)]));
+  const pending = getApp().designPending;
+  const isReady = pending !== null && houses.get(pending.plot)?.design === pending.design;
+  setApp(isReady ? { houses, designPending: null, designPreview: null, cheer: { plot: pending.plot, tier: 5, isBuilt: true } } : { houses });
+  if (isReady) void refreshProfile();
 };
 export const refreshProfile = async (): Promise<void> => {
   try {
