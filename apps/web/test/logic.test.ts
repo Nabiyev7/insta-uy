@@ -192,6 +192,9 @@ describe('harakat', () => {
     expect(movePlayer({ x: -CITY_LIMIT + 1, z: 0 }, -500, 0, []).x).toBe(-CITY_LIMIT);
     expect(movePlayer({ x: 1400, z: -1400 }, 0, -500, []).z).toBe(-CITY_LIMIT);
     expect(CITY_LIMIT_MAX).toBeGreaterThan(LAGOON.x1);
+    // Orol burchagidan boshqa joyda shahar chegarasi avvalgidek.
+    expect(movePlayer({ x: 1400, z: -1000 }, 500, 0, []).x).toBe(CITY_LIMIT);
+    expect(movePlayer({ x: 1400, z: 1700 }, 0, 0, []).z).toBe(1700);
   });
   test('kamera devor orqasida qolmaydi', () => {
     expect(cameraDistance({ x: 5, z: 0 }, 1, 0, 6, 2, [wall])).toBeLessThan(3);

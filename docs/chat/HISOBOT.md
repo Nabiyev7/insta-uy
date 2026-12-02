@@ -602,6 +602,7 @@ Siz ruxsat bergan uch qism endi saytda.
 - **Tezlik (oldin → keyin, protsessor ÷6):** o'rta sifat — piyoda 92 → 98, shahar 85 → 126, baland 94 → 107 FPS (tushmadi); kuchsiz — piyoda 130 → 132, shahar 95 → 87 (−8%), baland 103 → 97 (−6%).
 - **Rasmlar:** `docs/palma-orol/37-kirish/` — `koprikdan-*`, `yuqoridan-*`, `uzoqdan-*`, `orol-*` (kun/tun), `xarita.jpg`, e2e bosqichlari `e2e-*.jpg`. **Iltimos, ark va ko'prikni ko'rib tasdiqlang.**
 - **Sinov:** shared, baza va sayt testlari; `node e2e/palma.mjs` ✅ (ko'prik → ark → bulvar → tunnel → barg → "Tez kunda", mashina, suv).
+- **Tekshiruvchi:** blokerlar yo'q. Uning eslatmalari bo'yicha tuzatildi: chegara faqat orol burchagida kengayadi (boshqa chetlar avvalgidek), olib tashlangan uchastkaga yurak/ovoz/salyut ham yozilmaydi, buyurtma yo'li testi, aniq xato matni, kuchsiz telefonda kranlar bir marta qo'yiladi. Asosiy `npm run e2e` ✅.
 - **Savollar:** `SAVOLLAR.md` → "37-qadam" (8 ta uchastka 28 m, mahalla markazi "burni", orolda mashina/yo'lovchi yo'q, golf va sharshara joyi, eski ko'l ko'prigi loyihasi).
 
 ### Saytga chiqarish — ruxsatingiz kerak

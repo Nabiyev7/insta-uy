@@ -1,10 +1,12 @@
-import { CITY_HALF, WORLD_MAX, isPalmaWater } from '../../../../packages/shared/src/index.ts';
+import { CITY_HALF, LAGOON, WORLD_MAX, isPalmaWater } from '../../../../packages/shared/src/index.ts';
 import type { Solid } from './item.ts';
 
 export const PLAYER_RADIUS = 0.45;
 export const CITY_LIMIT = CITY_HALF + 60;
 /** 37-qadam: janubi-sharqda Palma orol bilan shahar kengaygan. */
 export const CITY_LIMIT_MAX = WORLD_MAX;
+/** Kengaytma laguna yonidagi chiziqdan boshlanadi. */
+const PALMA_SIDE = 60;
 
 export interface Point { readonly x: number; readonly z: number }
 
@@ -31,8 +33,10 @@ export const movePlayer = (from: Point, dx: number, dz: number, solids: readonly
   const target = { x: from.x + dx, z: from.z + dz };
   const pushed = solids.reduce<Point>((p, s) => pushOut(p, s, radius), target);
   const dry = keepOffWater(from, pushed);
-  const clamp = (v: number): number => Math.max(-CITY_LIMIT, Math.min(CITY_LIMIT_MAX, v));
-  return { x: clamp(dry.x), z: clamp(dry.z) };
+  // Shahar chegarasidan faqat orol tomonda (janubi-sharq burchagi) tashqariga chiqiladi.
+  const hi = (other: number): number => (other > LAGOON.z0 - PALMA_SIDE ? CITY_LIMIT_MAX : CITY_LIMIT);
+  const clamp = (v: number, other: number): number => Math.max(-CITY_LIMIT, Math.min(hi(other), v));
+  return { x: clamp(dry.x, dry.z), z: clamp(dry.z, dry.x) };
 };
 
 /** Kamera va odam orasida devor bo'lsa, masofani qisqartiradi. */

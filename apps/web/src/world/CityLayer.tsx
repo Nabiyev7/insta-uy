@@ -118,6 +118,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   // 37-qadam: palma-kit — orolga yaqinlashganda (useFrame ichida) bir marta yuklanadi.
   const [palmaReady, setPalmaReady] = useState(false);
   const palmaAsked = useRef(false);
+  /** Kuchsiz telefonda kranlar bir marta qo'yiladi (harakatsiz). */
+  const cranesStill = useRef(false);
   const askPalma = (x: number, z: number): void => {
     if (palmaAsked.current || Math.hypot(x - PALMA_O, z - PALMA_O) > PALMA_LOAD_RANGE) return;
     palmaAsked.current = true;
@@ -197,6 +199,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     };
   }, [scene, world, sun, hemi, fog]);
 
+  useEffect(() => { cranesStill.current = false; }, [level]);
   useEffect(() => { world.lamps.setExtra(BRIDGE_REFLECTIONS.map(([x, z]) => [x, WATER_Y + 0.05 - 0.45, z] as const)); }, [world]);
   useEffect(() => {
     gl.shadowMap.enabled = q.hasShadows;
@@ -326,8 +329,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     updateWorks();
     askPalma(s.x, s.z);
     // Qurilish kranlari sekin aylanadi (kuchsiz telefonda — harakatsiz).
-    const spin = level === 'low' ? 0 : clock.elapsedTime * CRANE_SPIN;
-    world.cranes.set(spin === 0 ? PALMA_CRANES : PALMA_CRANES.map((c, i) => ({ ...c, yaw: c.yaw + spin * (i % 2 ? 1 : -0.8) })));
+    if (level !== 'low') { const spin = clock.elapsedTime * CRANE_SPIN; world.cranes.set(PALMA_CRANES.map((c, i) => ({ ...c, yaw: c.yaw + spin * (i % 2 ? 1 : -0.8) }))); }
+    else if (!cranesStill.current) { world.cranes.set(PALMA_CRANES); cranesStill.current = true; }
     const app = getApp();
     // Oyna ochiq bo'lsa yorliqlar xira (panel ostida xalaqit bermasin).
     const dim = app.panel !== null ? 0.4 : 1;

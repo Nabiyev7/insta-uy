@@ -35,6 +35,10 @@ begin
   return new;
 end $$;
 create trigger plot_state_not_removed before insert or update on public.plot_state for each row execute function private.plot_not_removed();
+-- Yurak, haftaning hovlisi ovozi va salyut ham olib tashlangan uchastkaga yozilmaydi.
+create trigger hearts_not_removed before insert on public.hearts for each row execute function private.plot_not_removed();
+create trigger yard_votes_not_removed before insert on public.yard_votes for each row execute function private.plot_not_removed();
+create trigger fireworks_not_removed before insert on public.fireworks for each row execute function private.plot_not_removed();
 
 create table public.palma_plots (
   id text primary key check (id ~ '^PO-B[0-9]{2}-[0-9]{2}$'), frond int not null check (frond between 1 and 13), n int not null,

@@ -52,6 +52,10 @@ describe('Palma orol (baza)', () => {
     await expect(as(uid, 'my_claim', { p_plot: removed[0] })).rejects.toThrow();
     await expect(sql("insert into plot_state (plot_id, status, owner) values ($1, 'owned', $2)", [removed[1], uid])).rejects.toThrow(/plot_removed/);
     await expect(as(uid, 'my_claim', { p_plot: 'PO-B01-01' })).rejects.toThrow();
+    // Buyurtma (bron) yo'li ham yopiq: buyurtma ham saqlanmaydi.
+    await expect(as(uid, 'my_order', { p_kind: 'plot', p_payload: { plot: removed[2] } })).rejects.toThrow();
+    await expect(sql("insert into hearts (plot_id, user_id) values ($1, $2)", [removed[3], uid])).rejects.toThrow(/plot_removed/);
+    expect(Number((await sql("select count(*) n from orders where payload ->> 'plot' = any($1)", [removed]))[0]?.n)).toBe(0);
     expect(Number((await sql('select count(*) n from plot_state s join plots_removed r on r.plot_id = s.plot_id'))[0]?.n)).toBe(0);
   });
 

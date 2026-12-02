@@ -15,8 +15,10 @@ const plan = decodePlan(JSON.parse(readFileSync(new URL('../../../packages/share
 
 describe('shahar kamerasi', () => {
   test('balandlik va shahar chegarasi', () => {
-    expect(clampView({ x: 9999, z: -9999, yaw: 7, height: 5 }, 190)).toMatchObject({ x: WORLD_MAX, z: -CITY_HALF, height: MIN_HEIGHT });
-    expect(clampView({ x: -9999, z: 9999, yaw: 0, height: 50 }, 190)).toMatchObject({ x: -CITY_HALF, z: WORLD_MAX });
+    expect(clampView({ x: 9999, z: -9999, yaw: 7, height: 5 }, 190)).toMatchObject({ x: CITY_HALF, z: -CITY_HALF, height: MIN_HEIGHT });
+    expect(clampView({ x: -9999, z: 9999, yaw: 0, height: 50 }, 190)).toMatchObject({ x: -CITY_HALF, z: CITY_HALF });
+    // Faqat orol burchagida kengaygan.
+    expect(clampView({ x: 9999, z: 1200, yaw: 0, height: 50 }, 190)).toMatchObject({ x: WORLD_MAX, z: 1200 });
     expect(clampView({ ...START_VIEW, height: 9999 }, 190).height).toBe(190);
     expect(pitchOf(15)).toBeLessThan(pitchOf(200));
   });

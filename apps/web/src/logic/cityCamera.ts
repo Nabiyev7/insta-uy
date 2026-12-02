@@ -1,5 +1,5 @@
 /** "Shahar" rejimi: erkin kamera. Holat — qaralayotgan nuqta, burilish va balandlik; qolgani shundan hisoblanadi. */
-import { CITY_HALF, WORLD_MAX, padHeight, type Plot } from '../../../../packages/shared/src/index.ts';
+import { CITY_HALF, LAGOON, WORLD_MAX, padHeight, type Plot } from '../../../../packages/shared/src/index.ts';
 import type { Pose } from './cameraPath.ts';
 
 export interface CityView { readonly x: number; readonly z: number; readonly yaw: number; readonly height: number }
@@ -12,6 +12,7 @@ const FULL_PITCH_HEIGHT = 450;
 const LIMIT = CITY_HALF;
 /** 37-qadam: janubi-sharqda Palma orol. */
 const LIMIT_MAX = WORLD_MAX;
+const PALMA_SIDE = 60;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -20,7 +21,7 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 export const pitchOf = (height: number): number => LOW_PITCH + (HIGH_PITCH - LOW_PITCH) * clamp((height - MIN_HEIGHT) / (FULL_PITCH_HEIGHT - MIN_HEIGHT), 0, 1);
 
 export const clampView = (v: CityView, maxHeight: number): CityView => ({
-  x: clamp(v.x, -LIMIT, LIMIT_MAX), z: clamp(v.z, -LIMIT, LIMIT_MAX), yaw: wrap(v.yaw), height: clamp(v.height, MIN_HEIGHT, maxHeight),
+  x: clamp(v.x, -LIMIT, v.z > LAGOON.z0 - PALMA_SIDE ? LIMIT_MAX : LIMIT), z: clamp(v.z, -LIMIT, v.x > LAGOON.x0 - PALMA_SIDE ? LIMIT_MAX : LIMIT), yaw: wrap(v.yaw), height: clamp(v.height, MIN_HEIGHT, maxHeight),
 });
 
 export const cityPose = (v: CityView, ground = 0): Pose => {
