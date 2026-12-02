@@ -6,15 +6,17 @@ import { setting, useApp } from '../app/store.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
 import { Icon } from './icons.tsx';
 
-interface BotBuyProps { readonly code: string; readonly label?: string; readonly isDisabled?: boolean }
-export function BotBuy({ code, label, isDisabled = false }: BotBuyProps): React.JSX.Element {
+/** `start` — boshqa bot havolasi (36-qadam: `lot_<bino>` — bino kartasi, stavka). */
+/** `text` — tugmaning butun matni (sukut: "… · Botda sotib olish"). */
+interface BotBuyProps { readonly code: string; readonly label?: string; readonly isDisabled?: boolean; readonly start?: string; readonly text?: string }
+export function BotBuy({ code, label, isDisabled = false, start, text }: BotBuyProps): React.JSX.Element {
   const t = useT();
   const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
   const bot = setting('telegram_bot', '');
   const head = label ? `${label} · ` : '';
   if ((!setting('payments_enabled', false) && !isAdmin) || !bot) return <button type="button" className="btn soft pay-soon" disabled>{head}{t('soon')}</button>;
   if (isDisabled) return <button type="button" className="btn gold bot-buy" disabled><Icon name="telegram" />{head}{t('buyInBot')}</button>;
-  const url = `https://t.me/${bot}?start=buy_${code}`;
+  const url = start ? `https://t.me/${bot}?start=${start}` : `https://t.me/${bot}?start=buy_${code}`;
   // Telegram ichida (Mini App) — bot suhbatiga o'tadi, brauzerda — oddiy havola.
   const open = (e: React.MouseEvent): void => {
     const wa = miniApp();
@@ -22,5 +24,5 @@ export function BotBuy({ code, label, isDisabled = false }: BotBuyProps): React.
     e.preventDefault();
     wa.openTelegramLink(url);
   };
-  return <a className="btn gold bot-buy" href={url} target="_blank" rel="noopener noreferrer" onClick={open}><Icon name="telegram" />{head}{t('buyInBot')}</a>;
+  return <a className="btn gold bot-buy" href={url} target="_blank" rel="noopener noreferrer" onClick={open}><Icon name="telegram" />{text ?? `${head}${t('buyInBot')}`}</a>;
 }

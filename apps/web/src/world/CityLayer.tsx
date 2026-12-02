@@ -21,6 +21,7 @@ import { FAR_CHUNK, Ground } from './ground.ts';
 import { PREMIUM_KIT_URL } from '../../../../packages/shared/src/premium.ts';
 import { kitUniforms, loadPremiumKit, type Kit } from './kit.ts';
 import { LampPools } from './lampPools.ts';
+import { lotLabels, lotSpots } from '../logic/lots.ts';
 import { Labels, type LabelInfo } from './labels.ts';
 import { FarNicks } from './nicks.ts';
 import { placeLabels } from './placeLabels.ts';
@@ -140,6 +141,9 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     world.farGround.setState({ openDistricts: open });
   }, [houses, open, extras, world, level, catalog, mine, profile?.free_used, profile?.plots.length, authState, premiumReady]);
   useEffect(() => { world.boards.setLang(lang); }, [lang, world]);
+  // 36-qadam: bino egasi yoki auksion o'zgarsa — yorliqlar qayta.
+  const lots = useApp((s) => s.lots);
+  useEffect(() => { last.current = FRESH; }, [lots]);
   /** Bo'sh shahar: markazga eng yaqin ~20 bo'sh joy (uy olinganda qayta hisoblanadi). */
   useEffect(() => { world.beacons.set(waitingPlots(plan.plots, saved, open)); }, [plan, saved, open, world]);
   /** Oynasi ochiq bo'sh joy sariq ramkada. */
@@ -216,7 +220,9 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
       return [{ key: `work-${p.id}`, text: `${p.uz} · ${p.status === 'done' ? '100%' : `${pct}%`}`, kind: p.status === 'done' ? 'gold' : 'plain', badge: null, icon: 'bank', x: at.x, y: 12, z: at.z, size: 1.6 } satisfies LabelInfo];
     });
     // Ekranga joylash kameraga bog'liq — `placeNow` (kadrlarda, tez-tez emas) yangi kamera bilan qiladi.
-    pending.current = { fixed: [...heroLabel, ...works], detail: labels, nicks };
+    // 36-qadam: egali binolar — oltin nik va "Egasi" lavhasi; auksiondagi bino — "Auksion".
+    const lotTags = lotLabels(getApp().lots, lotSpots(plan), v.x, v.z, lang);
+    pending.current = { fixed: [...heroLabel, ...works, ...lotTags], detail: labels, nicks };
     placedAt.current = 0;
     placedCam.current = '';
   };

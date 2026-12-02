@@ -5,6 +5,7 @@ import { FIREWORKS_SECONDS } from '../../../../packages/shared/src/premiumDecor.
 import { setCatalog, type CatalogRow, type SetRow } from '../logic/decorCatalog.ts';
 import type { Construction } from '../logic/construction.ts';
 import type { HouseState } from '../logic/placement.ts';
+import type { LotRow } from '../logic/lots.ts';
 import type { Mode } from './runtime.ts';
 import { initialQuality, type QualityLevel } from '../logic/quality.ts';
 import type { Kit } from '../world/kit.ts';
@@ -12,7 +13,7 @@ import { rpc, type Boot, type CityRow, type Profile, snap, snapCity } from './ap
 
 export type Panel =
   | { readonly kind: 'plot' | 'bio' | 'yard'; readonly id: string } | { readonly kind: 'congrats'; readonly id: string; /** Bor bo'lsa — level oshdi, aks holda uy qurildi. */ readonly tier?: number }
-  | { readonly kind: 'civic'; readonly id: string } | { readonly kind: 'gifts'; readonly to?: string } | { readonly kind: 'building'; readonly id: number } | { readonly kind: 'commerce'; readonly id: string } | { readonly kind: 'street'; readonly id: number }
+  | { readonly kind: 'civic'; readonly id: string } | { readonly kind: 'gifts'; readonly to?: string } | { readonly kind: 'building'; readonly id: number } | { readonly kind: 'commerce'; readonly id: string } | { readonly kind: 'street'; readonly id: number } | { readonly kind: 'lot'; readonly id: string }
   | { readonly kind: 'auth' | 'me' | 'map' | 'rank' | 'coins' | 'notes' | 'city' | 'gazette' | 'settings' | 'help' | 'rules' | 'avatar' | 'orders' | 'menu' | 'ads' | 'privacy' | 'chat' | 'shop' | 'cars' };
 export type Stage = 'loading' | 'intro' | 'play' | 'error';
 export interface Toast { readonly id: number; readonly text: string; readonly isError: boolean }
@@ -109,6 +110,9 @@ export interface AppState {
   readonly designPending: DesignPreview | null;
   /** 31-qadam: mushak otilayotgan uylar — uchastka → boshlangan vaqt (performance.now). */
   readonly fireworks: ReadonlyMap<string, number>;
+  /** 36-qadam: sotuvdagi va egali binolar (auksion); men so'rov qoldirgan binolar. */
+  readonly lots: ReadonlyMap<string, LotRow>;
+  readonly lotRequests: ReadonlySet<string>;
   /** Hozir qurilayotgan uy (effekt). */
   readonly building: Construction | null;
   readonly chat: readonly ChatLine[];
@@ -122,7 +126,7 @@ export interface AppState {
 export type AuthState = 'unknown' | 'guest' | 'user';
 export const useApp = create<AppState>(() => ({
   stage: 'loading', progress: 0, error: '', kit: null, plan: null, plotById: new Map(), boot: null, houses: new Map(), profile: null, authState: 'unknown', panel: null, trail: [], toasts: [],
-  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), building: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
+  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), building: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
 }));
 export const setApp = useApp.setState;
 export const getApp = useApp.getState;
@@ -176,6 +180,12 @@ export const refreshBoot = async (): Promise<Boot> => {
   // O'zgarmagan bo'lsa eski obyekt qoladi — bilbord va xarita bekorga qayta qurilmasin.
   if (JSON.stringify(boot) !== JSON.stringify(getApp().boot)) setApp({ boot });
   return getApp().boot ?? boot;
+};
+/** 36-qadam: binolar (auksion) — ochiq ro'yxat va mening so'rovlarim (kirgan bo'lsa). Xato bo'lsa eski holat qoladi. */
+export const refreshLots = async (): Promise<void> => {
+  const rows = await rpc<readonly LotRow[]>('api_lots').catch(() => null);
+  const mine = getApp().profile ? await rpc<readonly string[]>('my_lot_requests').catch(() => null) : [];
+  setApp({ ...(rows ? { lots: new Map(rows.map((r) => [r.id, r])) } : {}), ...(mine ? { lotRequests: new Set(mine) } : {}) });
 };
 export const refreshCatalog = async (): Promise<void> => {
   const [catalog, sets] = await Promise.all([snap<readonly CatalogRow[]>('catalog', 'api_catalog'), snap<readonly SetRow[]>('sets', 'api_sets')]);

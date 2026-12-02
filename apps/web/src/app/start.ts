@@ -6,7 +6,11 @@ import { onSession, rpc, supabase } from './api.ts';
 import { startAudio } from './audio.ts';
 import { applyLoginLink } from './login.ts';
 import { connectMultiplayer, isLiveConnected } from './multiplayer.ts';
-import { getApp, loadPlan, openPanel, refreshBoot, refreshCatalog, refreshHouses, refreshProfile, setApp, setting, toast, write } from './store.ts';
+import { getApp, loadPlan, openPanel, openRoot, refreshBoot, refreshCatalog, refreshHouses, refreshLots, refreshProfile, setApp, setting, toast, write } from './store.ts';
+import { civicById } from '../../../../packages/shared/src/index.ts';
+import { lotSpots } from '../logic/lots.ts';
+import { viewOfPoint } from '../logic/cityCamera.ts';
+import { flyTo } from './modes.ts';
 import { newNeighbourNick } from '../logic/lively.ts';
 import { jittered } from '../logic/cityDelta.ts';
 import { translate } from './i18n.ts';
@@ -58,6 +62,16 @@ const openWanted = (): void => {
   }
 };
 
+/** 36-qadam: ?bino=M1_maktab — o'sha bino (auksion) oynasi, kamera binoga. */
+const LOT_VIEW_HEIGHT = 60;
+const openLot = (id: string | null): void => {
+  if (!id || !/^[A-Za-z0-9_]{1,16}$/.test(id)) return;
+  const plan = getApp().plan;
+  const spot = plan ? lotSpots(plan).get(id) : undefined;
+  if (!spot) return;
+  flyTo(viewOfPoint(spot.x, spot.z, 0, LOT_VIEW_HEIGHT));
+  openRoot(civicById(id) ? { kind: 'civic', id } : id.startsWith('B') ? { kind: 'commerce', id } : { kind: 'lot', id });
+};
 /** ?uy=P0001 — o'sha uyga teleport; ?ref= — taklif kodi. */
 const applyLink = (): void => {
   applyLang();
@@ -70,6 +84,7 @@ const applyLink = (): void => {
     }
   }
   goToPlot(params.get('uy') ?? '', true);
+  openLot(params.get('bino'));
   if (!isVideoMode) playIntro(params.get('uy'));
   countVisit();
   rememberSource(params.get('from'));
@@ -87,6 +102,7 @@ export const start = async (): Promise<void> => {
       loadKit(() => bump(0.28)), loadPlan().then(() => bump(0.16)), refreshBoot().then(() => bump(0.08)), refreshCatalog().then(() => bump(0.04)), refreshHouses('snap').then(() => bump(0.16)),
     ]);
     applyLink();
+    void refreshLots();
     let seen = false;
     try {
       seen = localStorage.getItem('intro') === '1';
@@ -145,7 +161,7 @@ const runBackground = async (): Promise<void> => {
     // Supabase qulfi ichida so'rov yubormaslik uchun navbatga qo'yiladi.
     setTimeout(() => {
       // Kirgan odamga uylar bir marta bazadan to'g'ridan-to'g'ri (o'z uyi darhol ko'rinsin); mehmon — snapshotdan.
-      void (s ? refreshProfile().then(sendSource).then(() => refreshHouses('live')) : Promise.resolve(setApp({ profile: null, authState: miniSignIn ? 'unknown' : 'guest' })));
+      void (s ? refreshProfile().then(sendSource).then(() => Promise.all([refreshHouses('live'), refreshLots()])) : Promise.resolve(setApp({ profile: null, authState: miniSignIn ? 'unknown' : 'guest', lotRequests: new Set() })));
       void connectMultiplayer().catch(() => undefined);
     }, 0);
   });
@@ -154,7 +170,7 @@ const runBackground = async (): Promise<void> => {
       refreshLoop();
       if (document.hidden) return;
       ticks += 1;
-      void Promise.allSettled([refreshCity(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot()] : [])]);
+      void Promise.allSettled([refreshCity(), refreshLots(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot()] : [])]);
     }, jittered(REFRESH_MS, REFRESH_JITTER_MS));
   };
   refreshLoop();

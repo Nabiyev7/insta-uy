@@ -8,6 +8,7 @@ import { viewOfPoint } from '../logic/cityCamera.ts';
 import { pickNearest, type PickBox, type Ray } from '../logic/motion.ts';
 import { commerceSolid, pickHeight } from '../logic/placement.ts';
 import { worldIndex } from '../logic/worldIndex.ts';
+import { lotSpots } from '../logic/lots.ts';
 import { activeMarkers } from './markers.ts';
 
 const TAP_MOVE = 8;
@@ -23,6 +24,8 @@ const boxes = (plan: MasterPlan): PickBox[] => {
     ...index.plots.query(at.x, at.z, REACH[session.mode]).map((p): PickBox => { const y = padHeight(p); return { id: p.id, ...footprint(p), y0: y - 1, y1: y + pickHeight(p, houses.get(p.id)) }; }),
     ...CIVIC.map((c): PickBox => ({ id: c.id, ...civicRect(c), y0: 0, y1: c.height * 0.7 })),
     ...plan.buildings.map((b): PickBox => ({ id: `#${b.id}`, x: b.x, z: b.z, hx: 22, hz: 8, y0: 0, y1: b.floors * 3 + 1 })),
+    // 36-qadam: mahalla markazlaridagi binolar (maktab, kafe, do'kon) — auksion lotlari.
+    ...[...lotSpots(plan).values()].filter((l) => l.id.startsWith('M')).map((l): PickBox => ({ id: l.id, x: l.x, z: l.z, hx: l.hx, hz: l.hz, y0: 0, y1: l.top })),
     ...index.commerce.query(at.x, at.z, COMMERCE_REACH[session.mode]).map((c): PickBox => (c.type === 'bilbord'
       ? { id: c.id, x: c.x, z: c.z, hx: c.rot % 2 ? 0.6 : 4, hz: c.rot % 2 ? 4 : 0.6, y0: 4, y1: 7.5 }
       : { id: c.id, ...footprint(c), y0: 0, y1: commerceSolid(c)?.h ?? 5 })),
@@ -44,6 +47,7 @@ const openPicked = (id: string): void => {
     if (plot && isCity) goToHouse(plot);
     openRoot({ kind: 'plot', id });
   } else if (id.startsWith('B')) openRoot({ kind: 'commerce', id });
+  else if (/^M\d+_/.test(id)) openRoot({ kind: 'lot', id });
   else if (id.startsWith('#')) openRoot({ kind: 'building', id: Number(id.slice(1)) });
 };
 

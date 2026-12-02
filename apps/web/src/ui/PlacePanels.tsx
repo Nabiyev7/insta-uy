@@ -8,6 +8,7 @@ import { openAuth, openPanel, setting, useApp } from '../app/store.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { LoadState, RowLink, Section, Sheet, useAction, useLoad } from './kit.tsx';
 import { listOf } from '../logic/safe.ts';
+import { LotSection } from './LotPanel.tsx';
 
 interface IdProps { readonly id: string }
 
@@ -63,6 +64,7 @@ export function CivicPanel({ id }: IdProps): React.JSX.Element | null {
     <Sheet title={civic[lang]} variant="half">
       {panel === 'city' ? <CityHint /> : <p className="muted">{t('civicNote')}</p>}
       {panel && panel !== 'city' && <div className="menu-list"><RowLink icon={CIVIC_LINKS[panel][0]} text={t(CIVIC_LINKS[panel][1])} onClick={() => openPanel({ kind: panel })} /></div>}
+      <LotSection id={id} />
     </Sheet>
   );
 }
@@ -76,8 +78,10 @@ export function CommercePanel({ id }: IdProps): React.JSX.Element {
   const { data } = loaded;
   const isClosed = setting<readonly string[]>('commerce_closed', []).includes(id);
   const isSale = data?.free === true && !isClosed && setting('payments_enabled', false);
+  // 36-qadam: bino auksionda yoki egali bo'lsa — "sotuvda emas" belgisi chiqmaydi.
+  const hasLot = useApp((st) => st.lots.has(id));
   /** Ijarada emas va sotilmaydi. */
-  const isShut = data !== null && !isSale && (data.free || isClosed) && !data.title;
+  const isShut = data !== null && !isSale && (data.free || isClosed) && !data.title && !hasLot;
   if (tower) return <Sheet title={TOWER_NAMES[tower.look][lang]} variant="half" extra={<span className="tag">{t('notForSale')}</span>}><p className="muted">{t('towerNote')}</p></Sheet>;
   return (
     <Sheet title={data ? t(`t_${data.type}`) : t('business')} variant="half" extra={isShut && <span className="tag">{t('notForSale')}</span>}>
@@ -89,6 +93,7 @@ export function CommercePanel({ id }: IdProps): React.JSX.Element {
         <div className="row between"><span className="tag free">{t('free')}</span><b>{fmt(data.price)} {t('som')} / {t('perMonth')}</b></div>
         <p className="muted">{t('paidSoon')}</p>
       </>}
+      <LotSection id={id} />
     </Sheet>
   );
 }

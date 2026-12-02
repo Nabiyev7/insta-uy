@@ -155,3 +155,16 @@ describe('so‘rov → auksion → g‘olib', () => {
     expect(a).toMatchObject({ lot_id: 'B001', status: 'open', step: 10 });
   });
 });
+
+describe('sayt bilan mos', () => {
+  test('bazadagi har lot saytda joyiga ega (bosish, yorliq)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { decodePlan } = await import('../../packages/shared/src/index.ts');
+    const { lotSpots } = await import('../../apps/web/src/logic/lots.ts');
+    const plan = decodePlan(JSON.parse(readFileSync(new URL('../../packages/shared/data/masterplan.json', import.meta.url), 'utf8')));
+    const spots = lotSpots(plan);
+    const ids = (await sql('select id from lots')).map((r) => r.id as string);
+    expect(ids.filter((id) => !spots.has(id))).toEqual([]);
+    expect(ids.length).toBe(spots.size);
+  });
+});
