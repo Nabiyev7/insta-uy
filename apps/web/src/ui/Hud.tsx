@@ -1,7 +1,7 @@
 /** Ekran: yuqori qator, o'ng ustun (rejimlar), pastdagi karta va panel. Elementlar faqat chetda, o'rta ochiq (telefon birinchi). */
 import { PhotoPanel } from './PhotoPanel.tsx';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { inPlaza, streetLabel, zoneAt } from '../../../../packages/shared/src/index.ts';
+import { inLagoon, inPlaza, streetLabel, zoneAt } from '../../../../packages/shared/src/index.ts';
 import { BUZZ, buzz } from '../app/actions.ts';
 import { fmt, useT, type Key } from '../app/i18n.ts';
 import { setMode } from '../app/modes.ts';
@@ -86,7 +86,8 @@ function PlacePill(): React.JSX.Element {
   const isPlaza = inPlaza(at.x, at.z);
   const districtName = d ? (lang === 'uz' ? d.name_uz : d.name_ru) : t('outskirts');
   const streetName = street ? streetLabel(street, boot?.streets[String(street)], lang) : '';
-  const place = isPlaza ? t('plaza') : zoneAt(at.x, at.z)?.[lang] ?? (streetName || districtName);
+  // 37-qadam: laguna va orolda — "PALMA OROL".
+  const place = inLagoon(at.x, at.z) ? t('palma') : isPlaza ? t('plaza') : zoneAt(at.x, at.z)?.[lang] ?? (streetName || districtName);
   // Ko'cha oynasi yo'q: joy nomi xaritani ochadi.
   const open = (): void => openRoot({ kind: 'map' });
   return <button type="button" className="pill place glass" aria-label={`${place}, ${districtName}`} title={districtName} onClick={open}><Icon name="pin" /><b>{place}</b></button>;

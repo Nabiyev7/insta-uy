@@ -585,3 +585,24 @@ Siz ruxsat bergan uch qism endi saytda.
 
 ### Saytga chiqarish — ruxsatingiz kerak
 34 va 36 kod tayyor. Ruxsat bersangiz: zaxira → baza 0051 → server → sayt va jonli server → `e2e/prod.mjs`.
+
+## 2026-12-02 — 34 va 36 saytga, 37-qadam (Palma orol)
+### 34 va 36 — saytga chiqdi (13:04–13:10)
+- Zaxira (`.zaxira/oldin-34-36-qadam-20261202-1304.json` va Telegram) → baza 0051 → server → sayt va jonli server.
+- `e2e/prod.mjs` ✅ (sayt 3 soniyada ochildi, xato yo'q). Haqiqiy bazada auksion ishlaydi (hozircha sotuvda bino yo'q — admin → Auksion'da yoqasiz).
+
+### 37-qadam — "PALMA OROL" shaharga joylashtirildi (saytga chiqmagan)
+- **Avval tekshiruv:** lagunaga tushadigan 195 ta eski villa uchastkasida egasi, bron, buyurtma, to'lov, sovg'a — hech narsa yo'q (haqiqiy bazada). Shuning uchun davom etildi.
+- **Eski uchastkalar o'chirilmadi:** ular "olib tashlangan" ro'yxatida — xaritada yo'q, sotib olinmaydi. Boshqa barcha uchastkalar va ID'lar o'zgarmadi (bosh reja fayli va xeshi avvalgidek).
+- **Orol:** Ko'l bo'yi o'rnida laguna, 13 barg, 246 ta villa uchastkasi (`PO-B01-01` … `PO-B13-10`), tana-bulvar, favvorali toj, yarim oy (2 ochiq yo'lak, 2 mayoq, yo'l), suv osti tunneli (portaldan portalga), tana bo'ylab monorels estakadasi. Orol shahar chegarasidan chiqadi — xarita, kamera va yurish chegarasi kengaydi.
+- **Kirish:** keng chiroqli ko'prik (2×2 polosa, piyoda yo'laklari, krem panjara, har 20 m da oltin fonar, kechasi yorug' doiralar va suvda aks), ~30 m darvoza-ark — ikki tomonda oltin "PALMA OROL" harflari, tepada oltin palma; kechasi harflar va ustun chiziqlari yumshoq yonadi.
+- **Villalar yopiq:** uchastka bosilsa — "PALMA OROL villalari tez kunda ochiladi", sotib olish va bron yo'q. Har barg boshida "Tez kunda" lavhasi. Admin → Sozlamalar → `palma_villas_open` (o'chiq).
+- **Keyingi joylar:** mehmonxona, aquapark, plyaj klubi, yana 2 mehmonxona, golf, sharshara — panjara, aylanadigan kran (kuchsiz telefonda harakatsiz), "Tez orada: …" lavhasi.
+- **Sayr:** xarita → "PALMA OROL" tugmasi ko'prik boshiga olib boradi; piyoda va mashinada kirish mumkin, suvga tushib bo'lmaydi.
+- **Tezlik (oldin → keyin, protsessor ÷6):** o'rta sifat — piyoda 92 → 98, shahar 85 → 126, baland 94 → 107 FPS (tushmadi); kuchsiz — piyoda 130 → 132, shahar 95 → 87 (−8%), baland 103 → 97 (−6%).
+- **Rasmlar:** `docs/palma-orol/37-kirish/` — `koprikdan-*`, `yuqoridan-*`, `uzoqdan-*`, `orol-*` (kun/tun), `xarita.jpg`, e2e bosqichlari `e2e-*.jpg`. **Iltimos, ark va ko'prikni ko'rib tasdiqlang.**
+- **Sinov:** shared, baza va sayt testlari; `node e2e/palma.mjs` ✅ (ko'prik → ark → bulvar → tunnel → barg → "Tez kunda", mashina, suv).
+- **Savollar:** `SAVOLLAR.md` → "37-qadam" (8 ta uchastka 28 m, mahalla markazi "burni", orolda mashina/yo'lovchi yo'q, golf va sharshara joyi, eski ko'l ko'prigi loyihasi).
+
+### Saytga chiqarish — ruxsatingiz kerak
+37 kod tayyor. Ruxsat bersangiz: zaxira → baza 0052 → server → sayt va jonli server → `e2e/prod.mjs`.

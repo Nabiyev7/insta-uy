@@ -435,3 +435,15 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 8. **G'olib nomi:** so'z filtri bilan, 40 belgigacha; Instagram — faqat instagram.com havolasi (yoki nik). Admin o'zgartira oladi.
 9. **Sinov:** sinov botida to'liq oqim (`node e2e/auksion.mjs`) va bot testlari; auksionning tugashi (g'olib) bazada va bot testlarida tekshirildi, e2e'da g'olib ko'rinishi faqat brauzerda ko'rsatildi.
 
+## 37-qadam: Palma orol (2026-12-02)
+1. **Bosh reja fayli o'zgarmadi.** `masterplan.json` va uning qulf xeshi (`masterplan.lock`) avvalgidek. Orol alohida qulflangan ro'yxatda (`palma.lock`). Lagunaga tushgan 195 ta eski villa uchastkasi bazada o'chirilmadi — `plots_removed` ga yozildi: xaritada chizilmaydi, hech qanday yo'l bilan olinmaydi. Ularning egasi, broni, buyurtmasi, sovg'asi, yuragi va so'rovnomasi yo'qligi haqiqiy bazada tekshirildi (hammasi bo'sh).
+2. **8 ta uchastka 28 m chuqurlikda** (qolgani 24×30). Tasdiqlangan chizmada qo'shni barglar uchida orqa burchaklar 1,6 m gacha ustma-ust tushardi: PO-B01-15, PO-B01-17, PO-B02-14, PO-B02-16, PO-B07-16, PO-B07-18, PO-B08-13, PO-B08-15. Soni 246 ta qoldi.
+3. **Mahalla markazi "burunda":** laguna chegarasi (x = 690) 8-mahalla markaziga (686, 1067) tegardi — kafe va do'kon suvda qolardi. Laguna chetida shu markaz uchun kichik quruqlik "burni" qoldirildi.
+4. **Orolda mashinalar va yo'lovchilar yo'q.** Orol yo'llari alohida chiziladi, shahar harakati ularga ulanmagan. Siz o'zingiz piyoda va mashinada yura olasiz. Kerak bo'lsa — keyingi qadamda qo'shiladi.
+5. **Tunnel ichi yo'q** (topshiriq bo'yicha): portalga kirgan odam yoki mashina narigi portaldan chiqadi.
+6. **Golf va sharshara joyi:** rejada ular materikda (ko'prik yonida) edi, u yer shahar bilan band. Yarim oy uchlariga qo'yildi (226° va −44°). Mehmonxona yarim oy tepasidan 8° yonga surildi — tunnel chiqishi bilan to'qnashmasin.
+7. **Eski "Ko'l ko'prigi" loyihasi** (shahar loyihalari ro'yxatida, yig'ilgan 0) ko'l bilan birga laguna ichida qoldi. Saytda chizilmaydi. Admin'da yopishni tavsiya qilaman.
+8. **Daryo:** shaharda daryo suvi chizilmagan (faqat yashil yo'lak) — yo'lak lagunaga tutashadi. Suvli daryo kerak bo'lsa — alohida ish.
+9. **Villalar yopiq:** `palma_villas_open` (admin → Sozlamalar) hozircha hech narsani ochmaydi — sotuv kodi keyingi qadamda (villa modellari bilan) yoziladi.
+10. **Tezlik:** o'rta sifatda orol ko'rinib turganda FPS tushmadi (laguna o'rnidagi eski uylar va daraxtlar yo'qoldi); kuchsiz sifatda shahar tepasidan −6–8%.
+
