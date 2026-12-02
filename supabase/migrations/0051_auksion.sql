@@ -141,7 +141,8 @@ create function private.lot_request(uid uuid, p_lot text, p_on boolean) returns 
 declare l public.lots; n int; need int := private.auction_num('requests', 15);
 begin
   perform private.rate('lot:' || uid, 30, 3600);
-  select * into l from public.lots where id = p_lot;
+  -- Lot qatori qulflanadi: bir vaqtdagi so'rovlar chegarani ikki marta (yoki umuman) o'tkazib yubormasin.
+  select * into l from public.lots where id = p_lot for update;
   if l.id is null then perform private.fail('not_found'); end if;
   if p_on then
     if not l.for_sale or l.owner is not null or exists (select 1 from public.auctions where lot_id = l.id and status = 'open') then perform private.fail('not_for_sale'); end if;
@@ -183,7 +184,7 @@ declare l public.lots; a public.auctions; hours int := coalesce(p_hours, private
 begin
   select * into l from public.lots where id = p_lot for update;
   if l.id is null then perform private.fail('not_found'); end if;
-  if l.owner is not null or l.grp = 'state' then perform private.fail('not_for_sale'); end if;
+  if l.owner is not null or l.grp in ('state', 'business') then perform private.fail('not_for_sale'); end if;
   if p_stars is null or p_stars < 1 or p_stars > 1000000 or hours not between 1 and 720 or step not between 1 and 100000 then perform private.fail('bad_format'); end if;
   if exists (select 1 from public.auctions where lot_id = l.id and status = 'open') then perform private.fail('already_open'); end if;
   update public.lots set for_sale = true where id = l.id;
@@ -352,10 +353,11 @@ begin
       update public.bids set status = 'won' where id = top.id;
       update public.auctions set status = 'closed', closed_at = now(), winner = top.user_id, final_stars = top.stars where id = a.id;
       update public.lots set owner = top.user_id, won_at = now(), won_stars = top.stars, for_sale = false where id = l.id;
-      delete from public.lot_requests where lot_id = l.id;
       nick := (select instagram from public.profiles where user_id = top.user_id);
       perform private.notify(top.user_id, 'auction_won', private.lot_name(l) || jsonb_build_object('stars', top.stars));
+      -- Natija: stavka qo'yganlar va so'rov qoldirganlarga (so'rovlar shundan keyin o'chiriladi).
       perform private.notify(u, 'auction_result', private.lot_name(l) || jsonb_build_object('nick', nick, 'stars', top.stars)) from private.lot_participants(a.id) u where u <> top.user_id;
+      delete from public.lot_requests where lot_id = l.id;
       insert into public.channel_posts (kind, data) values ('auction_won', private.lot_name(l) || jsonb_build_object('nick', nick, 'stars', top.stars));
     end if;
     v_closed := v_closed + 1;
@@ -409,7 +411,8 @@ begin
   select * into l from public.lots where id = p_id for update;
   if l.id is null then perform private.fail('not_found'); end if;
   if p_for_sale is not null then
-    if p_for_sale and l.grp = 'state' then perform private.fail('not_for_sale'); end if;
+    -- Davlat binolari va biznes markazi (ofislar) hozir sotilmaydi.
+    if p_for_sale and l.grp in ('state', 'business') then perform private.fail('not_for_sale'); end if;
     update public.lots set for_sale = p_for_sale where id = l.id;
   end if;
   if p_title is not null then update public.lots set title = nullif(private.clean_text(p_title, 40, true), '') where id = l.id; end if;

@@ -97,7 +97,10 @@ export const processRefunds = async (ctx: Ctx): Promise<number> => {
     try {
       if (r.provider === 'stars') {
         if (!ctx.tg || !r.telegram || !r.external) continue;
-        await ctx.tg.refundStars(r.telegram, r.external);
+        await ctx.tg.refundStars(r.telegram, r.external).catch((error: unknown) => {
+          // Avval qaytarilgan (bazaga yozilmay qolgan) — endi belgilanadi; boshqa xato — keyingi safar qayta.
+          if (!/ALREADY_REFUNDED|already refunded/i.test(error instanceof Error ? error.message : '')) throw error;
+        });
       }
       await ctx.db.rpc('svc_auction_refunded', { p_bid: r.bid });
       done += 1;

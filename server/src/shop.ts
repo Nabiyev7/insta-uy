@@ -23,7 +23,7 @@ export const parseProduct = (code: string): Product | null => {
 
 const ERRORS: readonly (readonly [string, TextKey])[] = [
   ['payments_off', 'payOff'], ['stars_unavailable', 'starsUnavailable'], ['not_for_sale', 'notForSale'], ['user_not_found', 'userMissing'], ['not_free', 'placeTaken'],
-  ['too_many_orders', 'tooManyOrders'], ['sold_out', 'soldOut'], ['wrong_type', 'notForSale'], ['no_links', 'noLinks'], ['banned_word', 'badWord'], ['too_long', 'tooLong'],
+  ['too_many_orders', 'tooManyOrders'], ['sold_out', 'soldOut'], ['bid_low', 'bidLow'], ['already_leading', 'bidLeading'], ['auction_closed', 'auctionClosed'], ['trade_needs_house', 'lotNeedHouse'], ['wrong_type', 'notForSale'], ['no_links', 'noLinks'], ['banned_word', 'badWord'], ['too_long', 'tooLong'],
 ];
 const errorKey = (error: unknown): TextKey => {
   const code = error instanceof Error ? error.message : '';

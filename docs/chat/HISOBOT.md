@@ -554,3 +554,34 @@ Siz ruxsat bergan uch qism endi saytda.
 - **Tezlik:** 6 ta qo'shni uyning hammasida premium bezak bo'lsa, o'rta sifatda ~18% sekinroq (70+ FPS), kuchsiz telefonda ~6% sekinroq.
 - **Saytga chiqmagan** — ruxsatingiz kerak (baza 0050 → server → sayt → jonli server).
 - **Narxni o'zgartirish:** Admin → Katalog → bezak → narx so'mda. ⭐ = so'm ÷ 200, masalan 24 000 so'm = 120 ⭐.
+
+## 2026-12-02 — 31-qadam saytga, 34 va 36-qadamlar
+### 31-qadam — premium bezaklar saytga chiqdi (05:01–05:20)
+- Zaxira (`.zaxira/oldin-31-qadam-20261202-0501.json` va Telegram) → baza 0050 → server → sayt va jonli server.
+- Haqiqiy saytda: do'kon → Premium → Bezaklar — "Obro‘" va "Do‘stlar bilan" guruhlari, 7 ta karta, xato yo'q (`docs/chat/premium-yangi/sayt-pb-prod-dokon.jpg`). `e2e/prod.mjs` ikkinchi urinishda o'tdi (birinchisida sayt yangilanish paytida sekin ochildi).
+
+### 34-qadam — tungi ko'rinish va realroq ko'chalar (saytga chiqmagan)
+- **Tun:** osmon to'q (deyarli qora), umumiy yorug'lik ~6 baravar kam. Uylarda derazalarning taxminan yarmi yonadi, hammasi emas. Neon, LED va chiroqlar "porlab ketmaydi". Foto rejimidagi "Tun" ham shunga mos.
+- **Chiroq ostida iliq yorug'lik doirasi** — yo'l va maysa kechasi qorong'i, faqat chiroq tushgan joy yorug'. Telefonni og'irlashtirmaydi.
+- **Ko'chalar:** mahalla ko'chalarida trotuarda navbat bilan chiroq va har xil daraxtlar (darvoza va mashina yo'lidan chetda), ko'cha katta yo'lga chiqadigan joyda zebra, katta chorrahalarda svetofor.
+- **Uylar:** qo'shni uylar bir xil ko'rinmasin deb rang yorqinligi uyga qarab ±6% farq qiladi (siz tanlagan rang o'zgarmaydi). Piyodalar biroz ko'paydi.
+- **Uylar va uchastkalar joyidan siljimadi** (bosh reja qulfi).
+- **Tezlik (o'rta telefon):** −5% gacha (talab: 10% dan ko'p emas).
+- **Rasmlar (oldin / keyin):** `docs/chat/tun-oldin-keyin/` — markaz, mahalla, Ko'l bo'yi (`oldin-*`, `keyin-*`), kunduzi (`kun-*`), Foto rejimi (`*-foto-tun.jpg`). **Iltimos, tunni ko'rib tasdiqlang.**
+
+### 36-qadam — binolar auksioni (saytga chiqmagan)
+- **Nima sotiladi:** 5 ta jamoat binosi (kasalxona, teatr, o't o'chirish, univermag, bozor), 8 mahalla markazidagi maktab, kafe va do'kon, 100 ta do'kon. Ofislar va davlat binolari sotilmaydi. **Hammasi sukutda sotuvda emas** — siz yoqasiz.
+- **Qanday ishlaydi:**
+  1. Admin → **"Auksion"** → binoni toping (masalan `M1_maktab`) → "Sotuvda" belgisini qo'ying.
+  2. Odamlar saytda binoni bosib (yoki botda) **"Sotib olmoqchiman"** bosadi — "N/15".
+  3. 15 ta so'rov to'lganda **botga xabar keladi**: botda `/auksion M1_maktab 300` deb yozing (300 — boshlang'ich narx ⭐) yoki admin → Auksion → "Auksionni ochish".
+  4. So'rov qoldirganlarga xabar va kanalga post ketadi. Auksion 1 kun.
+  5. Stavka faqat botda, Stars bilan oldindan. Kimdir oshirsa — oldingi odamning puli **avtomatik qaytadi** va unga "qayta oshirasizmi?" xabari boradi.
+  6. Oxirgi 5 daqiqada stavka tushsa — +5 daqiqa. 1 soat qolganda eslatma.
+  7. G'olib: bino unga o'tadi — binoda oltin nik va "Egasi: @nik" lavhasi; u saytda bino nomini va Instagram havolasini kiritadi. Kanalga post.
+  8. Stavka bo'lmasa — botga xabar; admin → Auksion'da narxni pasaytirib qayta oching yoki qoldiring. Bekor qilsangiz — hamma stavka qaytadi.
+- **Sozlamalar** (admin → Auksion, tepada): so'rov soni (15), muddat (24 soat), qadam (10 ⭐), cho'zish (5 daq), eslatma (60 daq).
+- **Sinov:** baza, bot va sayt testlari, sinov botida to'liq oqim (so'rov → narx → stavka → oshirish → qaytarish). Rasmlar: `docs/chat/auksion/sayt-*.jpg`.
+
+### Saytga chiqarish — ruxsatingiz kerak
+34 va 36 kod tayyor. Ruxsat bersangiz: zaxira → baza 0051 → server → sayt va jonli server → `e2e/prod.mjs`.

@@ -198,7 +198,7 @@ const T = {
   auctionUsage: ['Foydalanish: /auksion <bino_id> <narx ⭐> [soat]\nMasalan: /auksion M1_maktab 300', 'Использование: /auksion <id_здания> <цена ⭐> [часы]\nНапример: /auksion M1_maktab 300'],
   n_lot_ready: ['🏛 {name} — {n} ta so‘rov! Boshlang‘ich narxni kiriting: /auksion {lot} <narx ⭐> yoki admin panel → Auksion.', '🏛 {name} — {n} заявок! Укажите стартовую цену: /auksion {lot} <цена ⭐> или админ-панель → Аукцион.'],
   n_auction_open: ['🔨 Auksion ochildi: {name}! Boshlang‘ich narx {stars} ⭐. Stavka qo‘ying 👇', '🔨 Аукцион открыт: {name}! Старт {stars} ⭐. Делайте ставку 👇'],
-  n_outbid: ['⚠️ {name}ga @{nick} {stars} ⭐ qo‘ydi. Pulingiz Stars bo‘lib qaytarildi. Qayta oshirasizmi? (kamida {min} ⭐)', '⚠️ На {name} @{nick} поставил {stars} ⭐. Ваши Stars возвращены. Перебьёте? (от {min} ⭐)'],
+  n_outbid: ['⚠️ {name}ga @{nick} {stars} ⭐ qo‘ydi. Pulingiz Stars bo‘lib qaytariladi. Qayta oshirasizmi? (kamida {min} ⭐)', '⚠️ На {name} @{nick} поставил {stars} ⭐. Ваши Stars вернутся. Перебьёте? (от {min} ⭐)'],
   n_bid_late: ['⏱ {name}: stavkangiz ({stars} ⭐) kech qoldi — pul qaytariladi.', '⏱ {name}: ваша ставка ({stars} ⭐) опоздала — Stars вернутся.'],
   n_auction_soon: ['⏳ {name} auksioni 1 soatdan keyin tugaydi. Hozirgi stavka: {top} ⭐.', '⏳ Аукцион {name} закончится через час. Текущая ставка: {top} ⭐.'],
   n_auction_won: ['🏆 Tabriklaymiz! {name} endi sizniki ({stars} ⭐). Saytda bino nomini va Instagram havolangizni kiriting.', '🏆 Поздравляем! {name} теперь ваше ({stars} ⭐). На сайте укажите название здания и ссылку на Instagram.'],

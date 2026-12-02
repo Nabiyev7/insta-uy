@@ -423,3 +423,15 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 4. **Haqiqiy chiroq manbalari o'rniga** yerga yorug'lik doiralari (telefon og'irlashmaydi). Mahalla ko'chalarida har ikkinchi uchastka oldida chiroq, qolganida daraxt (trotuarda, darvoza va mashina yo'lidan chetda).
 5. **Svetofor** faqat katta yo'llar chorrahasida (8 ta). Zebra — mahalla ko'chasi katta yo'lga chiqadigan joyda.
 6. **Tezlik (o'rta sifat, CPU ÷6):** piyoda 194 → 204, shahar tepasidan 98 → 98, mashinada 65 → 62 FPS (−5%). Kuchsiz sifatda −8–10%.
+
+## 36-qadam: binolar auksioni (2026-12-02)
+1. **Qaysi binolar lot:** 5 ta jamoat binosi (kasalxona, teatr, o't o'chirish, univermag, bozor), 8 mahalla markazidagi maktab, kafe va do'kon (24 ta), 100 ta do'kon. Ofislar (biznes markazi, 30 ta) va davlat binolari (prezident, hokimiyat, sud, masjid) — sotilmaydi. Hammasi sukutda **sotuvda emas**: admin → Auksion'da belgilaysiz.
+2. **"Maktab"** shahar markazlarida alohida yo'q edi — mahalla markazlaridagi 8 ta maktab lot qilindi (`M1_maktab` … `M8_maktab`).
+3. **Stavka tugmalari:** botda uchta tayyor narx (eng kam, +5 qadam, +10 qadam) — o'zi narx yozish yo'q (xato kamroq).
+4. **Kanal posti** rasmsiz (binolar rasmi hali yo'q) — matn va "Binoni ko'rish" havolasi.
+5. **Qaytarish:** oshirib yuborilgan stavka to'lovdan keyin darhol, bo'lmasa har 10 daqiqada (cron) Telegram'da qaytariladi. Telegram xato bersa — keyingi safar qayta urinadi.
+6. **Muddat aniqligi:** auksion har 10 daqiqada yopiladi — tugash vaqti o'tgach ~10 daqiqagacha (lekin muddat o'tgan stavka qabul qilinmaydi).
+7. **Bir odam bir nechta binoga** so'rov va stavka qila oladi (cheklov yo'q). Kerak bo'lsa — ayting.
+8. **G'olib nomi:** so'z filtri bilan, 40 belgigacha; Instagram — faqat instagram.com havolasi (yoki nik). Admin o'zgartira oladi.
+9. **Sinov:** sinov botida to'liq oqim (`node e2e/auksion.mjs`) va bot testlari; auksionning tugashi (g'olib) bazada va bot testlarida tekshirildi, e2e'da g'olib ko'rinishi faqat brauzerda ko'rsatildi.
+

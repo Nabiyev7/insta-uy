@@ -52,6 +52,9 @@ describe('lotlar', () => {
     expect((await sql("select id from lots where id in ('kasalxona', 'M1_maktab', 'B001')")).length).toBe(3);
     expect(await svc('api_lots')).toEqual([]); // sukut: hech biri sotuvda emas
     await expect(as(admin.uid, 'admin_lot_set', { p_id: 'hokimiyat', p_for_sale: true })).rejects.toThrow('not_for_sale');
+    // Biznes markazi (ofislar) — keyin qayta loyihalanadi, hozir sotilmaydi.
+    const ofis = (await sql("select id from lots where grp = 'business' limit 1"))[0]!.id;
+    await expect(as(admin.uid, 'admin_lot_set', { p_id: ofis, p_for_sale: true })).rejects.toThrow('not_for_sale');
     const plain = await user();
     await expect(as(plain.uid, 'admin_lots')).rejects.toThrow();
   });

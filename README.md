@@ -145,6 +145,15 @@ Zamonaviy villa, tog' shaleti va ichki hovlili saroy — tayyor uy va hovli, faq
 - **Narx:** katalogda `price_uzs` = ⭐ × `premium.starsRate` (200), admin → Katalog'da o'zgartiriladi. Baza: `0050_premium_bezak.sql`.
 - **Sinov:** `node e2e/premium-bezak.mjs` (do'kon, botda xarid, joy yetmasligi, har bezak kunduzi/tunda, mushak; skrinshotlar `docs/chat/premium-yangi/sayt-pb-*.jpg`), Instagram kadrlari `npm run insta` → `docs/insta/kadrlar/pbezak-*.jpg`.
 
+## Binolar auksioni (36-qadam)
+
+Shahardagi tayyor binolar (jamoat binolari, mahalla markazlari, do'konlar) — har biri bitta egaga, abadiy. Baza: `0051_auksion.sql`.
+
+- **Jarayon:** admin binoni sotuvga qo'yadi → foydalanuvchilar (Telegram + uyi bor) saytda yoki botda "Sotib olmoqchiman" → N ta so'rov (`settings.auction.requests`, 15) → adminga bot xabari → admin narx kiritadi (admin → Auksion yoki botda `/auksion <bino> <⭐> [soat]`) → 1 kunlik auksion.
+- **Stavka** faqat botda, Telegram Stars bilan oldindan (`bid:<auksion>:<⭐>` → hisob-faktura). To'lov oldidan (`pre_checkout`) va to'lovdan keyin stavka qayta tekshiriladi; oshirib yuborilgan yoki kech qolgan stavka avtomatik qaytariladi (`svc_auction_refunds` → `refundStars`).
+- **Tugash:** oxirgi 5 daqiqada stavka — +5 daqiqa; 1 soat qolganda eslatma; cron (`svc_auction_tick`) g'olibni yozadi, kanalga post. G'olib saytda bino nomi va Instagram havolasini kiritadi; binoda oltin nik va "Egasi: @nik" lavhasi.
+- **Sayt:** bino oynasi (`ui/LotPanel.tsx`), havola `?bino=M1_maktab`; bot: `/start lot_<bino>`. Sinov: `node e2e/auksion.mjs`.
+
 ## Instagram postlari
 `npm run insta` — 9 ta ochilish posti (1080 × 1350) lokal demo shahardan, saytning Foto rejimi grafikasi bilan. Batafsil: [docs/insta/README.md](docs/insta/README.md).
 

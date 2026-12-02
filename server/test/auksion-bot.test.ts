@@ -119,6 +119,9 @@ describe('bot: auksion', () => {
     const valiInv = lastInvoice();
     await press(101, `bid:${auction}:120`); // Ali o'zi yetakchi — buyurtma ochilmaydi
     expect(lastInvoice()).toBe(valiInv);
+    expect(sent.at(-1)!.text).toContain('yetakchisiz');
+    await press(102, `bid:${auction}:90`); // eski tugma: past stavka — tushunarli xabar
+    expect(sent.at(-1)!.text).toContain('Stavka past');
     expect((await payInvoice(102, valiInv)).startsWith('precheckout:true')).toBe(true);
     // Ali oshirib yuborildi: Stars darhol qaytdi.
     expect(refunds).toEqual([`101:${aliCharge}`]);
