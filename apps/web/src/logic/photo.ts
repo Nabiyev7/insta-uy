@@ -21,9 +21,9 @@ export const sunDirection = (elevationDeg: number, azimuthDeg: number): readonly
 export const GOLDEN: Daylight = {
   sun: sunDirection(20, 35), sunColor: hex('#ffc98a'), sunIntensity: 2.4, skyTop: hex('#7fbcef'), skyHorizon: hex('#ffe2bd'), ambient: 0.98, night: 0,
 };
-/** Tun: to'q ko'k osmon, oy yorug'i kuchsiz; derazalar va chiroqlar yonadi (`night` = 1). */
+/** Tun: to'q ko'k osmon, oy yorug'i kuchsiz; derazalar va chiroqlar yonadi (`night` = 1). 34-qadam: o'yindagi tunga mos, bloom kuchsizroq. */
 export const NIGHT: Daylight = {
-  sun: sunDirection(38, 210), sunColor: hex('#9fb4ff'), sunIntensity: 0.32, skyTop: hex('#0b1533'), skyHorizon: hex('#1d2d57'), ambient: 0.5, night: 1,
+  sun: sunDirection(38, 210), sunColor: hex('#9fb4ff'), sunIntensity: 0.26, skyTop: hex('#070c1c'), skyHorizon: hex('#16213f'), ambient: 0.36, night: 1,
 };
 export const lightOf = (mode: PhotoLight): Daylight | null => (mode === 'golden' ? GOLDEN : mode === 'night' ? NIGHT : null);
 
@@ -33,7 +33,7 @@ export interface Grade { readonly saturation: number; readonly warmth: number; r
 export const gradeOf = (light: PhotoLight, tilt: PhotoTilt): Grade => {
   const sat = tilt === 'off' ? 1.05 : 1.14;
   if (light === 'golden') return { saturation: sat + 0.04, warmth: 0.07, coolShadows: 0.05, bloom: 0, exposure: 1.06, night: 0 };
-  if (light === 'night') return { saturation: sat - 0.12, warmth: 0.02, coolShadows: 0, bloom: 0.8, exposure: 0.46, night: 1 };
+  if (light === 'night') return { saturation: sat - 0.12, warmth: 0.02, coolShadows: 0, bloom: 0.5, exposure: 0.55, night: 1 };
   return { saturation: sat, warmth: 0, coolShadows: 0, bloom: 0, exposure: 1, night: 0 };
 };
 

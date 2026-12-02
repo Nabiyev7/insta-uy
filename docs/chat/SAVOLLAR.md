@@ -415,3 +415,11 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 7. **Tom pulli bezak uchun 1-leveldan ochildi** (neon uchun) — shu sababli pulga olingan quyosh paneli ham 1-level uyga qo'yiladi.
 8. **Mushak** boshqa o'yinchilarga faqat jonli server ulanganda ko'rinadi (server uxlab yotsa — faqat egasiga).
 9. **Mushak xabari** jonli serverda hammaga yuboriladi, lekin salyut faqat yaqin (140 m) o'yinchilarda chiziladi. Kun Toshkent vaqti bilan yarim tunda almashadi.
+
+## 34-qadam: tungi ko'rinish va realroq shahar (2026-12-02)
+1. **Uylar rangi:** egasi tanlagan rang saqlanadi, faqat yorqinligi uyga qarab ±6% farq qiladi (qo'shni uylar bir xil ko'rinmasin). Standart (tanlanmagan) uylarga butunlay boshqa rang berish xavfli — egasi rangni ataylab tanlagan bo'lishi mumkin. Kerak bo'lsa ayting.
+2. **Maysa rangidagi farqlar** qilinmadi — bo'sh uchastkalarda allaqachon ikki xil maysa bor; yer bo'laklariga rang farqi berilsa, chiziqlar ko'rinib qolishi mumkin.
+3. **Mashina faralari** qo'shilmadi (mashinalar soni o'zgarmadi — 54 ta); piyodalar ko'paytirildi: o'rta sifatda 14 → 20, yuqorida 24 → 32, kuchsiz telefonda 6 (o'zgarmadi).
+4. **Haqiqiy chiroq manbalari o'rniga** yerga yorug'lik doiralari (telefon og'irlashmaydi). Mahalla ko'chalarida har ikkinchi uchastka oldida chiroq, qolganida daraxt (trotuarda, darvoza va mashina yo'lidan chetda).
+5. **Svetofor** faqat katta yo'llar chorrahasida (8 ta). Zebra — mahalla ko'chasi katta yo'lga chiqadigan joyda.
+6. **Tezlik (o'rta sifat, CPU ÷6):** piyoda 194 → 204, shahar tepasidan 98 → 98, mashinada 65 → 62 FPS (−5%). Kuchsiz sifatda −8–10%.

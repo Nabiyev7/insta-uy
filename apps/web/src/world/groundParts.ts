@@ -194,13 +194,28 @@ const zebras = (): Mark[] => [0, 1, 2, 3].flatMap((k) => {
   const r: Road = { x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, w: 20, d: RING.w, kind: 'halqa', angle: a + Math.PI / 2 };
   return Array.from({ length: ZEBRA.n }, (_, i) => (i - (ZEBRA.n - 1) / 2) * 1.9).map((v) => markQuad(r, true, -ZEBRA.length / 2, ZEBRA.length / 2, v - ZEBRA.half, v + ZEBRA.half));
 });
+/** 34-qadam: mahalla ko'chasi boshqa yo'lga tutashgan joyda (uchidan biroz ichkarida) piyodalar yo'lagi. */
+const KOCHA_ZEBRA = { n: 5, length: 2.6, half: 0.42, gap: 1.6, inset: 2.4 } as const;
+const kochaZebras = (plan: MasterPlan): Mark[] => plan.roads.filter((r) => !isWide(r) && r.angle === undefined).flatMap((r) => {
+  const isU = r.w > r.d;
+  const len = isU ? r.w : r.d;
+  const [dx, dz] = isU ? [1, 0] : [0, 1];
+  return [-1, 1].flatMap((k) => {
+    const [ex, ez] = [r.x + (k * dx * r.w) / 2, r.z + (k * dz * r.d) / 2];
+    if (!isOnRoad(plan, ex + k * dx * JOIN, ez + k * dz * JOIN, 0, (o) => o === r)) return [];
+    const u1 = k * (len / 2 - KOCHA_ZEBRA.inset);
+    const u0 = u1 - k * KOCHA_ZEBRA.length;
+    return Array.from({ length: KOCHA_ZEBRA.n }, (_, i) => (i - (KOCHA_ZEBRA.n - 1) / 2) * KOCHA_ZEBRA.gap)
+      .map((v) => markQuad(r, isU, Math.min(u0, u1), Math.max(u0, u1), v - KOCHA_ZEBRA.half, v + KOCHA_ZEBRA.half));
+  });
+});
 const inBulvar = (m: Mark): boolean => inBox(ZONES.bulvar.rect, m.x, m.z) || inBox(ZONES.bulvarKichik.rect, m.x, m.z);
 const markCache = new WeakMap<MasterPlan, SpatialIndex<Mark>>();
 const marksOf = (plan: MasterPlan): SpatialIndex<Mark> => {
   const known = markCache.get(plan);
   if (known) return known;
   const dashes = plan.roads.filter(isWide).flatMap((r) => dashesOf(plan, r)).filter((m) => !inBulvar(m));
-  const made = new SpatialIndex([...dashes, ...zebras()]);
+  const made = new SpatialIndex([...dashes, ...zebras(), ...kochaZebras(plan)]);
   markCache.set(plan, made);
   return made;
 };

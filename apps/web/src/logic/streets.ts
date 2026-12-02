@@ -82,7 +82,39 @@ const freeLand = (plan: MasterPlan): Item[] => {
   return out;
 };
 
-export const staticItems = (plan: MasterPlan): Item[] => [...roadItems(plan), ...greenItems(plan), ...buildingItems(plan), ...openLand(plan), ...freeLand(plan), ...landscapeItems()];
+// ---------- 34-qadam: realroq ko'chalar (joylashuv o'zgarmaydi) ----------
+/** Mahalla ko'chasi trotuari: uchastka old chetidan shuncha tashqarida (trotuar o'rtasi), m. */
+const WALK_OUT = 0.8;
+/** Uchastka old chetining shu ulushida (o'ngda) — darvoza va avtomobil yo'lidan uzoq. */
+const FRONT_SIDE = 0.3;
+const SIDEWALK_TREES = ['tree_round', 'tree_tall'] as const;
+/** Mahalla ko'chalarida har uchastka oldida trotuarda bitta narsa: navbat bilan chiroq va daraxt (har xil o'lcham va burilish). */
+const sidewalkItems = (plan: MasterPlan): Item[] => plan.plots.filter((p) => p.type !== 'kvartira' && p.unit <= 1).flatMap((p) => {
+  const a = (p.rot * Math.PI) / 2;
+  const at = (lx: number, lz: number): readonly [number, number] => [p.x + lx * Math.cos(a) + lz * Math.sin(a), p.z - lx * Math.sin(a) + lz * Math.cos(a)];
+  const [fx, fz] = at(p.w * FRONT_SIDE, p.d / 2 + WALK_OUT);
+  // isOnRoad dagi shart — e'tiborga olinmaydigan yo'llar: faqat mahalla ko'chasi hisoblanadi.
+  if (!isOnRoad(plan, fx, fz, 0, (r) => r.kind !== 'kocha') || inLake(fx, fz, 6)) return [];
+  const k = Math.round((p.rot % 2 === 0 ? p.x : p.z) / p.w);
+  if (k % 2 === 0) return [item('street_lamp', fx, fz)];
+  const size = 0.5 + hash01(`sw${p.id}`) * 0.25;
+  return [item(SIDEWALK_TREES[hash01(`st${p.id}`) < 0.5 ? 0 : 1], fx, fz, { yaw: hash01(`sy${p.id}`) * 6, sx: size, sy: size, sz: size })];
+});
+/** Katta yo'llar chorrahasida ikki qarama-qarshi burchakda svetofor. */
+const SIGNAL_OUT = 1;
+const trafficLights = (plan: MasterPlan): Item[] => {
+  const straight = plan.roads.filter((r) => isWide(r) && r.angle === undefined && r.kind !== 'halqa');
+  const xs = straight.filter((r) => r.w > r.d);
+  const zs = straight.filter((r) => r.d >= r.w);
+  return xs.flatMap((a) => zs.flatMap((b) => {
+    if (Math.abs(b.x - a.x) > a.w / 2 || Math.abs(a.z - b.z) > b.d / 2) return [];
+    const [cx, cz] = [b.x, a.z];
+    if (inPlaza(cx, cz) || inLake(cx, cz, 10) || inBox(ZONES.bulvar.rect, cx, cz)) return [];
+    return [1, -1].map((s) => item('svetofor', cx + s * (b.w / 2 + SIGNAL_OUT), cz + s * (a.d / 2 + SIGNAL_OUT), { yaw: s > 0 ? 0 : Math.PI }));
+  }));
+};
+
+export const staticItems = (plan: MasterPlan): Item[] => [...roadItems(plan), ...sidewalkItems(plan), ...trafficLights(plan), ...greenItems(plan), ...buildingItems(plan), ...openLand(plan), ...freeLand(plan), ...landscapeItems()];
 
 const CRANES = 4;
 /** Yopiq tuman: kranlar (PLAN §3); to'siq va poydevorlar uchastkalarning o'zida. */

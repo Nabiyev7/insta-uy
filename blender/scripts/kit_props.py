@@ -3,7 +3,7 @@ import math
 import random
 
 from kit_style import path_stone, trees
-from kit_core import (BRICK, CARVED, COARSE, CONCRETE, FACADE, GRASS, LEAF, M_GLOW, M_ROOF, M_WALL, NAQSH, PLAIN, PLASTER, ROOF, SOIL, STONE, WHITE, WOOD, Model)
+from kit_core import (BRICK, CARVED, COARSE, CONCRETE, FACADE, GRASS, LEAF, M_GLOW, M_ROOF, M_SOFT, M_WALL, NAQSH, PLAIN, PLASTER, ROOF, SOIL, STONE, WHITE, WOOD, Model)
 
 GOLD = '#d9a93f'
 IRON = '#4a4f57'
@@ -310,6 +310,19 @@ def lamp(name, h, color=IRON, head='#ffe9b0'):
     return m
 
 
+def svetofor():
+    """34-qadam: chorrahadagi svetofor — ustun, ikki tomonga qaragan uch chiroqli quti (tunda chiroqlari yumshoq yonadi)."""
+    m = Model('svetofor')
+    m.cyl(0, 0, 0, 0.25, 0.18, 0.14, 6, STONE, '#8d867a')
+    m.cyl(0, 0, 0.25, 3.4, 0.07, 0.06, 6, PLAIN, IRON, cap=False)
+    m.box(-0.22, -0.2, 2.3, 0.22, 0.2, 3.5, PLAIN, '#23272d')
+    for i, color in enumerate(('#ff4b3e', '#ffc23d', '#3ddc6a')):
+        z = 3.25 - i * 0.38
+        for y in (-0.205, 0.205):
+            m.box(-0.12, y - 0.01, z - 0.12, 0.12, y + 0.01, z + 0.12, PLAIN, color, M_SOFT)
+    return m
+
+
 def light_luxe():
     """Uy atrofidagi yer chiroqlari."""
     m = Model('light_luxe')
@@ -564,7 +577,7 @@ def all_props():
         yard_sori(), yard_tok(), yard_flowers(), water_pool(), fountain('water_fountain', 1.4, 1), fountain('plaza_fountain', 11, 3),
         car('car_van', 3.4, 1.5, 0.95, (-1.65, 1.65, 1.85), '#eef0f0'), car('car_sedan', 4.4, 1.75, 0.85, (-1.1, 1.5, 1.45), '#c9ced2'),
         car('car_sport', 4.4, 1.85, 0.72, (-0.7, 1.3, 1.18), '#c22a2a', '#151515'),
-        lamp('street_lamp', 4.6), light_lamps(), light_luxe(), animal('pet_dog', '#b5854f'), animal('pet_cat', '#d09a5a', 0.6, True),
+        lamp('street_lamp', 4.6), svetofor(), light_lamps(), light_luxe(), animal('pet_dog', '#b5854f'), animal('pet_cat', '#d09a5a', 0.6, True),
         peacock(), statue('special_statue'), hero_statue(), yurt(), bench(), billboard(), choyxona(), bozor_stall(), maktab(), crane(), barrier(),
         sign_nick(), foundation(), forsale(), pigeon(), stadium(), bridge(),
     ]

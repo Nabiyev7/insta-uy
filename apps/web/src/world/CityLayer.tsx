@@ -20,6 +20,7 @@ import { collect, type CollectSource, type NickCandidate } from './collect.ts';
 import { FAR_CHUNK, Ground } from './ground.ts';
 import { PREMIUM_KIT_URL } from '../../../../packages/shared/src/premium.ts';
 import { kitUniforms, loadPremiumKit, type Kit } from './kit.ts';
+import { LampPools } from './lampPools.ts';
 import { Labels, type LabelInfo } from './labels.ts';
 import { FarNicks } from './nicks.ts';
 import { placeLabels } from './placeLabels.ts';
@@ -110,7 +111,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const index = useMemo(() => worldIndex(plan), [plan]);
 
   const world = useMemo(() => ({
-    pools: new Pools(kit), ground: new Ground(plan, { openDistricts: new Set() }), farGround: new Ground(plan, { openDistricts: new Set() }, { chunk: FAR_CHUNK, hasTop: false }), sky: new Sky(), lake: new Lake(), labels: new Labels(), nicks: new FarNicks(), signs: new Signs(), boards: new Boards(), markers: new Markers(), selection: new Selection(), works: new Pools(kit), beacons: new Beacons(),
+    pools: new Pools(kit), ground: new Ground(plan, { openDistricts: new Set() }), farGround: new Ground(plan, { openDistricts: new Set() }, { chunk: FAR_CHUNK, hasTop: false }), sky: new Sky(), lake: new Lake(), labels: new Labels(), nicks: new FarNicks(), signs: new Signs(), boards: new Boards(), markers: new Markers(), selection: new Selection(), works: new Pools(kit), beacons: new Beacons(), lamps: new LampPools(),
   }), [kit, plan]);
   const sun = useMemo(() => new DirectionalLight('#fff', 2), []);
   const hemi = useMemo(() => new HemisphereLight('#fff', '#c9d6b4', 1), []);
@@ -147,13 +148,14 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
 
   useEffect(() => {
     scene.fog = fog;
-    const parts = [world.pools.group, world.ground.group, world.farGround.group, world.sky.group, world.lake.mesh, world.labels.group, world.nicks.mesh, world.signs.group, world.boards.mesh, world.markers.points, world.beacons.points, world.selection.group, world.works.group, sun, sun.target, hemi];
+    const parts = [world.pools.group, world.ground.group, world.farGround.group, world.sky.group, world.lake.mesh, world.labels.group, world.nicks.mesh, world.signs.group, world.boards.mesh, world.markers.points, world.beacons.points, world.selection.group, world.works.group, world.lamps.mesh, sun, sun.target, hemi];
     scene.add(...parts);
     activeMarkers.current = world.markers;
     activeBeacons.current = world.beacons;
     return () => {
       scene.remove(...parts);
       world.pools.dispose();
+      world.lamps.dispose();
       world.ground.dispose();
       world.farGround.dispose();
       world.labels.dispose();
@@ -199,6 +201,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     const src: CollectSource = { plots: index.plots, statics: index.statics, extras, commerce, plan, houses, open, building: building?.plot ?? null, mine, ...caches.current };
     const { items, labels, nicks, signs, boards, free } = collect(v, src, q.labels);
     world.pools.set(items);
+    world.lamps.set(items);
     world.signs.set(signs);
     world.boards.set(boards);
     // Uyi bor odamga (admin ham) "+" umuman chizilmaydi.
@@ -256,6 +259,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     // Tungi Foto kadrida derazalar va chiroqlar yorqinroq (umumiy yorqinlik pasaytirilgani uchun).
     kitUniforms.uNight.value = light.night * (forced && app.photo.light === 'night' ? PHOTO_NIGHT_GLOW : 1);
     world.boards.setNight(light.night);
+    world.lamps.setNight(light.night);
     kitUniforms.uSnow.value = snowAmount(season, weather);
     kitUniforms.uLeaf.value.set(...leafTint(season));
     sun.castShadow = q.hasShadows && !isHigh;

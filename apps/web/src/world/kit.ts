@@ -23,9 +23,9 @@ attribute vec2 uv1;
 #ifdef USE_INSTANCING
 attribute vec3 iWall; attribute vec3 iRoof; attribute vec4 iFx;
 #endif
-varying vec2 vTuv; varying vec2 vMat; varying vec3 vWall; varying vec3 vRoof; varying vec4 vFx; varying float vH; varying float vUp;`;
+varying vec2 vTuv; varying vec2 vMat; varying vec3 vWall; varying vec3 vRoof; varying vec4 vFx; varying float vH; varying float vUp; varying vec3 vPos;`;
 const VERTEX_BODY = `#include <begin_vertex>
-vTuv = uv; vMat = uv1; vH = position.y;
+vTuv = uv; vMat = uv1; vH = position.y; vPos = position;
 #ifdef USE_INSTANCING
 vWall = iWall; vRoof = iRoof; vFx = iFx;
 vUp = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal).y;
@@ -35,7 +35,7 @@ vWall = vec3(1.0); vRoof = vec3(1.0); vFx = vec4(0.0, 0.5, 1.0, 0.0); vUp = norm
 const FRAGMENT_HEAD = `#include <common>
 precision highp sampler2DArray;
 uniform sampler2DArray uTex; uniform float uNight; uniform float uSnow; uniform vec3 uLeaf;
-varying vec2 vTuv; varying vec2 vMat; varying vec3 vWall; varying vec3 vRoof; varying vec4 vFx; varying float vH; varying float vUp;
+varying vec2 vTuv; varying vec2 vMat; varying vec3 vWall; varying vec3 vRoof; varying vec4 vFx; varying float vH; varying float vUp; varying vec3 vPos;
 uniform vec3 uFrames[8]; uniform vec3 uDoors[8];
 float kitHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`;
 const FRAGMENT_COLOR = `#include <color_fragment>
@@ -60,11 +60,12 @@ if (uNight > 0.01) {
   vec3 kWarm = vec3(1.0, 0.68, 0.32);
   float kSeed = floor(vFx.y * 997.0 + 0.5); // interpolyatsiya xatosi donadorlik bermasin
   float kLit = 0.0;
-  if (kLayer == 9.0) kLit = kDark * step(vFx.y, 0.78) * 0.75;
+  // 34-qadam: uyning derazalarining ~yarmi yonadi (har deraza o'z katagida, uy bo'yicha barqaror), hammasi emas.
+  if (kLayer == 9.0) kLit = kDark * step(vFx.y, 0.78) * step(kitHash(floor(vPos.xz / 1.7) + vec2(floor(vPos.y / 2.6) * 7.0) + kSeed), 0.55) * 0.62;
   else if (kLayer == 12.0) kLit = kDark * step(kitHash(floor(vTuv * vec2(2.0, 1.0)) + kSeed), 0.42) * 0.6;
   else if (kLayer == 13.0) kLit = kDark * step(kitHash(floor(vTuv * vec2(4.0, 1.0)) + kSeed), 0.22) * 0.5;
-  else if (kMask > 0.65 && kMask < 0.9 && kLayer == 0.0) kLit = 1.6;
-  if (kMask > 0.9) totalEmissiveRadiance += diffuseColor.rgb * 0.55 * uNight; // yumshoq yorug'lik (gumbazlar)
+  else if (kMask > 0.65 && kMask < 0.9 && kLayer == 0.0) kLit = 1.3;
+  if (kMask > 0.9) totalEmissiveRadiance += diffuseColor.rgb * 0.4 * uNight; // yumshoq yorug'lik (gumbazlar, LED, neon) — porlab ketmasin
   totalEmissiveRadiance += kWarm * kLit * uNight;
   totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.78, 0.45) * vFx.x * uNight * (1.15 - smoothstep(0.0, 9.0, vH));
 }`;

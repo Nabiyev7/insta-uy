@@ -7,7 +7,7 @@ import { daylightAt, leafTint, snowAmount } from '../src/logic/atmosphere.ts';
 import { frameAt } from '../src/logic/cameraPath.ts';
 import { CITY_LIMIT, cameraDistance, lerpAngle, movePlayer, pickNearest, rayBox } from '../src/logic/motion.ts';
 import {
-  buildingItem, buildingSolid, commerceItem, commerceSolid, expansionItems, houseItem, houseSolid, pickHeight, plotItems, projectItems,
+  buildingItem, buildingSolid, commerceItem, commerceSolid, expansionItems, houseItem, houseJitter, houseSolid, pickHeight, plotItems, projectItems, shadeOf,
   type HouseState,
 } from '../src/logic/placement.ts';
 import { toWorld } from '../src/logic/item.ts';
@@ -80,9 +80,12 @@ describe('joylashtirish', () => {
   });
   test('4–5-level zamonaviy: tanlanmagan tom va ramka to‘q; tanlangani o‘zgarmaydi', () => {
     const p = plotOf('hovli');
-    expect(houseItem(p, state({ tier: 3 }), false).roof).toBe('#d9604a');
-    expect(houseItem(p, state({ tier: 4 }), false)).toMatchObject({ roof: '#4a5663', mat: 1 + 16 * 3 });
-    expect(houseItem(p, state({ tier: 5, roof: 3, frame: 2 }), false)).toMatchObject({ roof: '#4f9478', mat: 1 + 16 * 2 });
+    // 34-qadam: tanlangan rangning yorqinligi uyga qarab ±6% (qo'shni uylar bir xil ko'rinmasin).
+    const roof = (hex: string): string => shadeOf(hex, houseJitter(p.id, 'r'));
+    expect(houseItem(p, state({ tier: 3 }), false).roof).toBe(roof('#d9604a'));
+    expect(houseItem(p, state({ tier: 4 }), false)).toMatchObject({ roof: roof('#4a5663'), mat: 1 + 16 * 3 });
+    expect(houseItem(p, state({ tier: 5, roof: 3, frame: 2 }), false)).toMatchObject({ roof: roof('#4f9478'), mat: 1 + 16 * 2 });
+    expect(Math.abs(houseJitter(p.id, 'r'))).toBeLessThanOrEqual(0.06);
   });
   test('egasi olgan bezak level bezagidan ustun', () => {
     const models = plotItems(plotOf('hovli'), state({ tier: 5, decor: ['fence:fence_wood', 'luxe:light_luxe', 'path:path_stone'] }), true).map((i) => i.model);

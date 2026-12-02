@@ -99,6 +99,14 @@ const SIMPLE_LOD: Readonly<Record<number, number>> = { 2: 1 };
 const lodOf = (tier: number, isSimple: boolean): string => `house${(isSimple ? SIMPLE_LOD[tier] : undefined) ?? tier}_lod`;
 
 const FRAME_STRIDE = 16;
+/** 34-qadam: qo'shni uylar bir xil ko'rinmasin — tanlangan rangning yorqinligi uyga qarab ±6% (rang o'zi o'zgarmaydi). */
+const SHADE = 0.06;
+export const shadeOf = (hex: string, k: number): string => {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const ch = (v: number): string => Math.max(0, Math.min(255, Math.round(v * (1 + k)))).toString(16).padStart(2, '0');
+  return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+};
+export const houseJitter = (id: string, salt: string): number => (hash01(`${salt}${id}`) * 2 - 1) * SHADE;
 export const houseItem = (p: Plot, s: HouseState, isFar: boolean, isSimple = false): Item => {
   const design = designOf(s);
   if (design) return designItem(p, design, isFar);
@@ -106,7 +114,7 @@ export const houseItem = (p: Plot, s: HouseState, isFar: boolean, isSimple = fal
   const [x, z] = toWorld(p, 0, -houseBack(p));
   return item(isFar ? lodOf(s.tier, isSimple) : `house${s.tier}`, x, z, {
     y: padHeight(p), yaw: yawOf(p.rot), sx: scale, sy: houseGrow(p, scale), sz: scale,
-    wall: WALL_COLORS[s.wall] ?? WALL_COLORS[0], roof: roofColor(s.tier, s.roof), glow: Math.min(1, houseGlow(s)), seed: hash01(p.id), mat: (WALL_MATERIALS[s.material]?.layer ?? 1) + FRAME_STRIDE * frameIndex(s.tier, s.frame), door: s.door,
+    wall: shadeOf(WALL_COLORS[s.wall] ?? WALL_COLORS[0], houseJitter(p.id, 'w')), roof: shadeOf(roofColor(s.tier, s.roof), houseJitter(p.id, 'r')), glow: Math.min(1, houseGlow(s)), seed: hash01(p.id), mat: (WALL_MATERIALS[s.material]?.layer ?? 1) + FRAME_STRIDE * frameIndex(s.tier, s.frame), door: s.door,
   });
 };
 

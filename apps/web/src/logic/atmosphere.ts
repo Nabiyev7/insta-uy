@@ -21,11 +21,12 @@ const smooth = (a: number, b: number, v: number): number => {
 
 interface Key { readonly at: number; readonly top: Rgb; readonly horizon: Rgb; readonly sun: Rgb; readonly power: number; readonly ambient: number }
 const key = (at: number, top: string, horizon: string, sun: string, power: number, ambient: number): Key => ({ at, top: hex(top), horizon: hex(horizon), sun: hex(sun), power, ambient });
-/** Kunduz uzun, tun qisqa va yorug' (sutkaning ~28%): shahar ko'pincha ochiq kunda ko'rinsin. */
+/** Kunduz uzun, tun qisqa (sutkaning ~28%): shahar ko'pincha ochiq kunda ko'rinsin. */
+// 34-qadam: tun to'qroq — osmon to'q ko'kdan deyarli qoraga, oy kuchsiz, umumiy yorug'lik ~6 baravar kam (chiroqlar va derazalar ko'rinsin).
 const KEYS: readonly Key[] = [
-  key(0, '#2b4788', '#5a78ba', '#c6d5ff', 0.75, 1.0), key(0.1, '#2d498a', '#5f7dbe', '#c6d5ff', 0.75, 1.0), key(0.15, '#78a6e0', '#dfeaf7', '#fff2e0', 1.1, 1.1),
+  key(0, '#070c1c', '#16213f', '#9fb4ff', 0.2, 0.17), key(0.1, '#09102a', '#1b2850', '#a9bcff', 0.22, 0.19), key(0.15, '#78a6e0', '#dfeaf7', '#fff2e0', 1.1, 1.1),
   key(0.24, '#63b2f0', '#d9effb', '#fff8ec', 1.5, 1.2), key(0.5, '#4fa9f0', '#d6eefc', '#fffaf0', 1.65, 1.22), key(0.78, '#62b0ee', '#dcedf7', '#fff6e8', 1.5, 1.2),
-  key(0.86, '#8a9fd8', '#f5e0d8', '#ffeedd', 1.1, 1.1), key(0.92, '#3a5597', '#7a93ca', '#c6d5ff', 0.8, 1.0), key(1, '#2b4788', '#5a78ba', '#c6d5ff', 0.75, 1.0),
+  key(0.86, '#8a9fd8', '#f5e0d8', '#ffeedd', 1.1, 1.1), key(0.92, '#121c3d', '#2c3c6b', '#a9bcff', 0.28, 0.24), key(1, '#070c1c', '#16213f', '#9fb4ff', 0.2, 0.17),
 ];
 
 const DAWN = [0.1, 0.17] as const;
@@ -44,7 +45,7 @@ export const daylightAt = (fraction: number, weather: Weather = 'ochiq'): Daylig
   const arc = isNight ? ((f + NIGHT_HALF) % 1) / (NIGHT_HALF * 2) : (f - NIGHT_HALF) / (1 - NIGHT_HALF * 2);
   const angle = Math.max(0.08, Math.min(0.92, arc)) * Math.PI;
   const overcast = weather === 'ochiq' ? 0 : weather === 'bulut' ? 0.45 : 0.75;
-  const gray: Rgb = isNight ? [0.2, 0.24, 0.34] : [0.76, 0.82, 0.87];
+  const gray: Rgb = isNight ? [0.09, 0.11, 0.17] : [0.76, 0.82, 0.87];
   return {
     sun: [Math.cos(angle), Math.sin(angle) * 0.9 + 0.1, 0.35],
     sunColor: mix(a.sun, b.sun, t),
