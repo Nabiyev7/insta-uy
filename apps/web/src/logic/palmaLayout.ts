@@ -2,7 +2,7 @@
  *  yorliqlar ("Tez kunda"), uchastkani topish va tunnel orqali o'tish. Sof hisob (Three.js yo'q). */
 import {
   ARCH_LY, CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, FROND_SIGNS, LIGHTHOUSES, MAIN_Y, MONORAIL, PALMA, PALMA_PLOTS, PALMA_SITES, TRUNK_BOT, TRUNK_TOP, TUNNEL, T_Y, B_Y,
-  frondDir, isPalmaWater, palmaAngle, palmaToWorld, worldToPalma, type Lang, type PalmaPlot, type PalmaSiteKind,
+  SECTION, frondDir, frondRoadOffset, isPalmaWater, palmaAngle, palmaToWorld, worldToPalma, type Lang, type PalmaPlot, type PalmaSiteKind,
 } from '../../../../packages/shared/src/index.ts';
 import { item, type Item } from './item.ts';
 
@@ -44,7 +44,10 @@ const spineItems = (): Item[] => [
 const frondItems = (): Item[] => FRONDS.flatMap((f) => {
   const { len, u, n } = frondDir(f);
   const p = (t: number, o: number): readonly [number, number] => [f.base[0] + u[0] * t + n[0] * o, f.base[1] + u[1] * t + n[1] * o];
-  const lamps = range(f.side ? 70 : 14, len - 14, 48).map((t) => at('street_lamp', ...p(t, 3.6), { yaw: faceYaw(-n[0], -n[1]) }));
+  // 37b: fonarlar yo'lning piyoda yo'lak tomonida (o'rta bargda — yo'l chetida), yo'lga qarab.
+  const sg = f.villaSide === 0 ? 1 : f.villaSide;
+  const lampO = frondRoadOffset(f) - sg * (SECTION.road / 2 + 0.6);
+  const lamps = range(f.side ? 24 : 14, len - 14, 48).map((t) => at('street_lamp', ...p(t, lampO), { yaw: faceYaw(sg * n[0], sg * n[1]) }));
   const tip = [-12, 12].map((o) => at('daraxt_palma', ...p(len + 6, o), { yaw: o + f.id }));
   return [...lamps, ...tip, at('daraxt_palma', ...p(len + 16, 0), { yaw: f.id })];
 });

@@ -28,7 +28,7 @@ const drawPalma = (g: CanvasRenderingContext2D, k: number): void => {
     g.beginPath(); g.moveTo(...P(...a)); g.lineTo(...P(...b)); g.stroke();
   };
   for (const [color, inset] of [['#f1dea8', 0], ['#9ccf73', PALMA.beach * 2]] as const) {
-    for (const f of FRONDS) line(f.base, f.tip, PALMA.frondW - inset, color);
+    for (const f of FRONDS) line(f.base, f.tip, f.hw * 2 - inset, color);
     line([0, B_Y], [0, T_Y], PALMA.spineW - inset, color, 'butt');
     for (const [a0, a1] of CRESCENT_SEGMENTS) {
       g.strokeStyle = color; g.lineWidth = (PALMA.cresW - inset) * k; g.lineCap = 'round';

@@ -156,11 +156,11 @@ Shahardagi tayyor binolar (jamoat binolari, mahalla markazlari, do'konlar) — h
 
 ## Palma orol (37-qadam)
 
-Ko'l bo'yi o'rnida laguna va "PALMA OROL" (`docs/palma-orol/konsept/kolboyi2.py` bo'yicha). Geometriya va uchastkalar: `packages/shared/src/palma/`; baza: `0052_palma.sql`.
+Ko'l bo'yi o'rnida laguna va "PALMA OROL" (`docs/palma-orol/konsept/kolboyi2.py` bo'yicha). Geometriya va uchastkalar: `packages/shared/src/palma/`; baza: `0052_palma.sql`, `0053_palma_37b.sql` (37b: uchastkalar ro'yxati yangilandi).
 
-- **Bosh reja:** `masterplan.json` o'zgarmaydi. Lagunadagi 195 ta eski villa — `palmaRemoved()` / `plots_removed` (egalik triggeri). Orol uchastkalari — `PALMA_PLOTS` (246 ta, `PO-Bxx-nn`, qulf `packages/shared/data/palma.lock`; tekshirish: `npx tsx packages/shared/scripts/palma-lock.ts`). Saytda `applyPalma(plan)` lagunadagi uchastka va yo'llarni olib tashlaydi.
+- **Bosh reja:** `masterplan.json` o'zgarmaydi. Lagunadagi 195 ta eski villa — `palmaRemoved()` / `plots_removed` (egalik triggeri). Orol uchastkalari — `PALMA_PLOTS` (37b: 122 ta, `PO-Bxx-nn`; yon barglarda 1 qator — barg kesimi `SECTION`, villalar suv ≥ 60 m joydan `FROND_VILLAS` — `node packages/shared/scripts/palma-villas.ts` hisoblaydi; o'rta bargda 2 qator), har villaning pristan, yaxta va "Suvda" joyi — `PALMA_BERTHS` (saytda faqat pristan chiziladi). Qulf `packages/shared/data/palma.lock` (tekshirish: `node packages/shared/scripts/palma-lock.ts`). Saytda `applyPalma(plan)` lagunadagi uchastka va yo'llarni olib tashlaydi.
 - **Sayt:** yer va suv — `world/palmaGround.ts`, narsalar va yorliqlar — `logic/palmaLayout.ts`, modellar — `palma-kit.glb` (`blender/scripts/kit_palma.py`, `node blender/build-models.mjs --palma`), orolga yaqinlashganda yuklanadi. Villalar yopiq: "Tez kunda" oynasi (`ui/PalmaPanel.tsx`), `settings.palma_villas_open` (sukut: o'chiq).
-- **Sinov:** `node e2e/palma.mjs` (ko'prik → ark → bulvar → tunnel → barg → "Tez kunda"), rasmlar `node e2e/palma-kirish.mjs`, tezlik `node e2e/perf-palma.mjs [sifat]`.
+- **Sinov:** `node e2e/palma.mjs` (ko'prik → ark → bulvar → tunnel → barg → "Tez kunda"), rasmlar `node e2e/palma-kirish.mjs` va `node e2e/palma-37b.mjs` (barg yaqindan — yaxta joylari `__palmaBerths(true)`, faqat DEV), tezlik `node e2e/perf-palma.mjs [sifat]`, haqiqiy sayt `node e2e/prod-palma.mjs`.
 
 ## Instagram postlari
 `npm run insta` — 9 ta ochilish posti (1080 × 1350) lokal demo shahardan, saytning Foto rejimi grafikasi bilan. Batafsil: [docs/insta/README.md](docs/insta/README.md).

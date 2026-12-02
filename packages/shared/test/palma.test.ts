@@ -5,8 +5,8 @@ import { decodePlan, type EncodedPlan } from '../src/masterplan/codec.ts';
 import { CENTER_BOXES, SITES } from '../src/masterplan/zones.ts';
 import { footprint } from '../src/city.ts';
 import {
-  FRONDS, FROND_SIGNS, LAGOON, LIGHTHOUSES, PALMA_PLOTS, PALMA_PLOT_ID, PALMA_SITES, TUNNEL, WORLD_MAX, applyPalma, inLagoon, isPalmaWater, onPalma, onPalmaLocal,
-  palmaRemoved, palmaToWorld, worldToPalma, MAIN_Y, TRUNK_BOT,
+  BERTH, FRONDS, FROND_SIGNS, LAGOON, LIGHTHOUSES, PALMA_BERTHS, PALMA_PLOTS, PALMA_PLOT_ID, PALMA_SITES, SECTION, TUNNEL, WORLD_MAX, applyPalma, frondDir, inLagoon, isPalmaWater,
+  onPalma, onPalmaLocal, palmaRemoved, palmaToWorld, rectCorners, worldToPalma, MAIN_Y, TRUNK_BOT, type PalmaRect,
 } from '../src/palma/index.ts';
 
 const raw = readFileSync(new URL('../data/masterplan.json', import.meta.url), 'utf8');
@@ -34,14 +34,71 @@ describe('Palma orol — reja', () => {
     expect(plan.plots.filter((p) => p.type === 'villa')).toHaveLength(400);
   });
 
-  test('246 ta villa uchastkasi, 13 barg, ID formati PO-Bxx-nn, takrorlanmaydi', () => {
+  test('37b: 110–140 villa (yon barglarda 1 qator, o‘rtada 2 qator), ID formati PO-Bxx-nn, takrorlanmaydi', () => {
     expect(FRONDS).toHaveLength(13);
-    expect(PALMA_PLOTS).toHaveLength(246);
-    expect(PALMA_PLOTS.every((p) => PALMA_PLOT_ID.test(p.id) && p.w === 24 && (p.d === 30 || p.d === 28))).toBe(true);
-    expect(PALMA_PLOTS.filter((p) => p.d === 28).map((p) => p.id)).toEqual(['PO-B01-15', 'PO-B01-17', 'PO-B02-14', 'PO-B02-16', 'PO-B07-16', 'PO-B07-18', 'PO-B08-13', 'PO-B08-15']);
-    expect(new Set(PALMA_PLOTS.map((p) => p.id)).size).toBe(246);
-    expect(new Set(PALMA_PLOTS.map((p) => p.frond)).size).toBe(13);
+    expect(PALMA_PLOTS.length).toBeGreaterThanOrEqual(110);
+    expect(PALMA_PLOTS.length).toBeLessThanOrEqual(140);
+    expect(PALMA_PLOTS.every((p) => PALMA_PLOT_ID.test(p.id) && p.w === 24 && p.d === 30)).toBe(true);
+    expect(new Set(PALMA_PLOTS.map((p) => p.id)).size).toBe(PALMA_PLOTS.length);
+    // Har barg bor; yon bargda hamma villa bir tomonda (old tomoni bir xil), o'rta bargda ikki tomonda.
+    for (const f of FRONDS) {
+      const faces = new Set(PALMA_PLOTS.filter((p) => p.frond === f.id).map((p) => p.face));
+      expect(faces.size).toBe(f.side === 0 ? 2 : 1);
+    }
+    // Yon barglar oynadek: chapda va o'ngda villa soni bir xil, villalar bir xil (pastki) tomonda.
+    const per = (id: number): number => PALMA_PLOTS.filter((p) => p.frond === id).length;
+    for (let k = 1; k <= 6; k++) expect(per(k)).toBe(per(k + 6));
+    expect(new Set(FRONDS.filter((f) => f.side !== 0).map((f) => Math.sign(frondDir(f).n[1] * f.villaSide))).size).toBe(1);
     expect(PALMA_PLOTS.some((p) => plan.plots.some((q) => q.id === p.id))).toBe(false);
+  });
+
+  /** Villa orqasidan (plyaj chetidan) suvga qarab — suv qancha davom etadi. */
+  const back = (p: (typeof PALMA_PLOTS)[number]): readonly [number, number] => [-Math.cos(p.face), -Math.sin(p.face)];
+  const waterAhead = (p: (typeof PALMA_PLOTS)[number], u: number): number => {
+    const [bx, bz] = back(p);
+    const shore = p.d / 2 + SECTION.beach;
+    for (let d = 0.5; d < 200; d += 0.5) {
+      const [x, z] = [p.x + -bz * u + bx * (shore + d), p.z + bx * u + bz * (shore + d)];
+      if (!isPalmaWater(x, z)) return d;
+    }
+    return 200;
+  };
+  const inside = (r: PalmaRect, x: number, z: number, pad = 0): boolean =>
+    Math.abs((x - r.x) * Math.cos(r.angle) + (z - r.z) * Math.sin(r.angle)) < r.w / 2 + pad && Math.abs(-(x - r.x) * Math.sin(r.angle) + (z - r.z) * Math.cos(r.angle)) < r.d / 2 + pad;
+  const samples = (r: PalmaRect, k = 0.49): (readonly [number, number])[] => [...rectCorners({ ...r, w: r.w * k * 2, d: r.d * k * 2 }), [r.x, r.z]];
+
+  test('37b: barglar orasidagi suv — har villa orqasida ≥ 60 m (uchastka eni bo‘ylab)', () => {
+    const narrow = PALMA_PLOTS.flatMap((p) => [-12, 0, 12].map((u) => [p.id, waterAhead(p, u)] as const)).filter(([, w]) => w < 60);
+    expect(narrow).toEqual([]);
+  });
+
+  test('37b: har villada pristan, yaxta va "Suvda" joyi — suvda, hech narsa bilan kesishmaydi, suv yo‘li ≥ 20 m bo‘sh', () => {
+    expect(PALMA_BERTHS.map((b) => b.plot)).toEqual(PALMA_PLOTS.map((p) => p.id));
+    expect([BERTH.pier.w, BERTH.pier.v1 - BERTH.pier.v0, BERTH.yacht.w, BERTH.yacht.v1 - BERTH.yacht.v0, BERTH.water.w, BERTH.water.v1 - BERTH.water.v0]).toEqual([2.5, 12, 22, 6, 7, 6]);
+    const rects = PALMA_BERTHS.flatMap((b) => [['pier', b.pier], ['yacht', b.yacht], ['water', b.water]] as const).map(([kind, r], i) => ({ plot: PALMA_BERTHS[Math.floor(i / 3)]!.plot, kind, r }));
+    // Suvda (quruqlik, qo'shni barg, laguna qirg'og'i — yo'q).
+    expect(rects.filter(({ r }) => samples(r).some(([x, z]) => !isPalmaWater(x, z))).map(({ plot, kind }) => `${plot}:${kind}`)).toEqual([]);
+    // Bir-biriga tegmaydi (o'z villasining joylari ham, qo'shnilarniki ham).
+    const hits: string[] = [];
+    for (const a of rects) for (const b of rects) {
+      if (a === b || Math.hypot(a.r.x - b.r.x, a.r.z - b.r.z) > 40) continue;
+      if (samples(a.r, 0.5).some(([x, z]) => inside(b.r, x, z, 0.4))) hits.push(`${a.plot}:${a.kind}~${b.plot}:${b.kind}`);
+    }
+    expect(hits).toEqual([]);
+    // Suv yo'li: har villa orqasidagi suv oralig'ining o'rtasida 20 m — hech qanday joy yo'q.
+    const blocked: string[] = [];
+    for (const p of PALMA_PLOTS) {
+      const [bx, bz] = back(p);
+      const shore = p.d / 2 + SECTION.beach;
+      for (const u of [-11, 0, 11]) {
+        const gap = waterAhead(p, u);
+        for (let v = gap / 2 - 10; v <= gap / 2 + 10; v += 1) {
+          const [x, z] = [p.x + -bz * u + bx * (shore + v), p.z + bx * u + bz * (shore + v)];
+          if (rects.some(({ r }) => Math.hypot(r.x - x, r.z - z) < 20 && inside(r, x, z))) blocked.push(`${p.id}@${u}`);
+        }
+      }
+    }
+    expect([...new Set(blocked)]).toEqual([]);
   });
 
   test('orol uchastkalari quruqlikda, suvga tegmaydi va bir-biriga tegmaydi', () => {

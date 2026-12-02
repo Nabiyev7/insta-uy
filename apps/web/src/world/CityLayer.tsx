@@ -178,6 +178,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     scene.add(...parts);
     activeMarkers.current = world.markers;
     activeBeacons.current = world.beacons;
+    // 37b: rasm uchun — villalarning yaxta va "Suvda" joylarini ko'rsatish (faqat DEV).
+    if (import.meta.env.DEV) Object.assign(window, { __palmaBerths: (on: boolean) => world.palma.showBerths(on) });
     return () => {
       scene.remove(...parts);
       world.pools.dispose();

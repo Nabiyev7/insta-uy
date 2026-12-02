@@ -3,11 +3,10 @@
 
 const SQ = Math.SQRT1_2;
 export const PALMA = {
-  plotW: 24, plotD: 30, road: 6, beach: 3, frondW: 72, spineW: 34,
+  plotW: 24, plotD: 30, road: 6, beach: 3, spineW: 34,
   /** Barglar uchi va yarim oy radiusi. */
   rt: 350, rc: 465, cresW: 50,
   trunkW: 90, trunkL: 350, bridgeL: 75, bridgeW: 24,
-  nSide: 6,
   /** Yarim oy yoyi (gradus) va undagi 2 ochiq yo'lak. */
   arc: [-62, 242] as const, gaps: [[18, 24], [156, 162]] as const,
 } as const;
@@ -18,7 +17,6 @@ export const TRUNK_TOP = B_Y;
 export const TRUNK_BOT = B_Y - PALMA.trunkL;
 /** Materik qirg'og'i (ko'prik boshi). */
 export const MAIN_Y = TRUNK_BOT - PALMA.bridgeL;
-const STEP = (T_Y - B_Y - 40) / PALMA.nSide;
 /** Ko'prik boshi shahar diagonal prospektida (705, 705) — tana markazga qaragan. */
 export const PALMA_O = 705 - MAIN_Y * SQ;
 
@@ -31,20 +29,49 @@ export const worldToPalma = (x: number, z: number): P2 => {
 /** Mahalliy yo'nalish (dlx, dly) shahar burchagiga: x o'qidan z tomonga (radian). */
 export const palmaAngle = (dlx: number, dly: number): number => Math.atan2(SQ * dly + SQ * dlx, SQ * dly - SQ * dlx);
 
-export interface Frond { readonly id: number; readonly side: -1 | 0 | 1; readonly base: P2; readonly tip: P2 }
-/** 13 barg: chapda 1–6, o'ngda 7–12, o'rtada 13 (tartib — kolboyi2.py dagi bilan bir xil). */
+/** 37b: yon barg kesimi (yo'l tomondan suvga): qum 2 · piyoda yo'lak 3 · yo'l 6 · villa uchastkasi 30 · xususiy plyaj 6 = 47 m.
+ *  O'rta barg — yo'l o'rtada, ikki tomonda uchastka va plyaj (78 m). */
+export const SECTION = { sand: 2, walk: 3, road: 6, plot: 30, beach: 6 } as const;
+export const SIDE_HW = (SECTION.sand + SECTION.walk + SECTION.road + SECTION.plot + SECTION.beach) / 2;
+export const CENTER_HW = SECTION.road / 2 + SECTION.plot + SECTION.beach;
+
+export interface Frond {
+  readonly id: number;
+  readonly side: -1 | 0 | 1;
+  readonly base: P2;
+  readonly tip: P2;
+  /** Yarim eni. */
+  readonly hw: number;
+  /** Villalar qaysi tomonda: `n` (frondDir) bo'yicha +1/−1; o'rta bargda 0 (ikki tomonda). */
+  readonly villaSide: -1 | 0 | 1;
+}
+/** Yon barglar (bir tomon; ikkinchisi oynadek): uch burchagi (gradus, lx o'qidan), tanadagi boshi (ly), uchi radiusi. 37b — suv ≥ 60 m bo'yicha tanlangan. */
+export const FROND_LAYOUT: readonly (readonly [number, number, number])[] = [
+  [-48.1, -334, 361], [-25.5, -257, 383], [-6.7, -122, 383], [10.3, -6, 382], [27.2, 107, 384], [53.4, 170, 382],
+];
+const frondNormal = (base: P2, tip: P2): P2 => { const [dx, dy] = [tip[0] - base[0], tip[1] - base[1]]; const l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
+/** Villalar bargning pastki (ko'prik tomoni, −ly) qirg'og'ida — hamma yon barglarda bir xil (shunda suv eng keng: 1-barg villalari tana yonidagi ochiq suvga qaraydi). */
+export const VILLA_UP = false;
+/** 13 barg: chapda 1–6, o'ngda 7–12, o'rtada 13. */
 export const FRONDS: readonly Frond[] = [
-  ...([-1, 1] as const).flatMap((side, s) => Array.from({ length: PALMA.nSide }, (_, k): Frond => {
-    const phi = ((-34 + k * 15) * Math.PI) / 180;
-    return { id: s * PALMA.nSide + k + 1, side, base: [(side * PALMA.spineW) / 2, B_Y + 30 + k * STEP], tip: [side * PALMA.rt * Math.cos(phi), PALMA.rt * Math.sin(phi)] };
+  ...([-1, 1] as const).flatMap((side, s) => FROND_LAYOUT.map(([phiDeg, baseY, r], k): Frond => {
+    const phi = (phiDeg * Math.PI) / 180;
+    const base: P2 = [(side * PALMA.spineW) / 2, baseY];
+    const tip: P2 = [side * r * Math.cos(phi), r * Math.sin(phi)];
+    const n = frondNormal(base, tip);
+    const up = n[1] >= 0 ? 1 : -1;
+    return { id: s * FROND_LAYOUT.length + k + 1, side, base, tip, hw: SIDE_HW, villaSide: (VILLA_UP ? up : -up) as -1 | 1 };
   })),
-  { id: 13, side: 0, base: [0, T_Y - 20], tip: [0, PALMA.rt - 6] },
+  { id: 13, side: 0, base: [0, T_Y - 20], tip: [0, PALMA.rt - 6], hw: CENTER_HW, villaSide: 0 },
 ];
 export const frondDir = (f: Frond): { readonly len: number; readonly u: P2; readonly n: P2 } => {
   const [dx, dy] = [f.tip[0] - f.base[0], f.tip[1] - f.base[1]];
   const len = Math.hypot(dx, dy);
   return { len, u: [dx / len, dy / len], n: [-dy / len, dx / len] };
 };
+/** Barg ko'ndalang kesimida: yo'l o'qi va uchastka markazi (`n` bo'yicha siljish), villa tomoni ishorasi `sg`. */
+export const frondRoadOffset = (f: Frond): number => (f.villaSide === 0 ? 0 : f.villaSide * (-f.hw + SECTION.sand + SECTION.walk + SECTION.road / 2));
+export const plotOffset = (f: Frond, sg: -1 | 1): number => sg * (f.hw - SECTION.beach - SECTION.plot / 2);
 
 /** Laguna: eski Ko'l bo'yi o'rnida, burchaklari yumaloq; chetida qumli qirg'oq. */
 export const LAGOON = { x0: 690, z0: 690, x1: PALMA_O + PALMA.rc + PALMA.cresW / 2 + 40, z1: PALMA_O + PALMA.rc + PALMA.cresW / 2 + 40, r: 60, shore: 8 } as const;
@@ -79,7 +106,7 @@ export const onPalmaLocal = (lx: number, ly: number, margin = 0): boolean => {
   if (Math.abs(lx) <= PALMA.bridgeW / 2 - margin && ly >= MAIN_Y - 12 && ly <= TRUNK_BOT + 1) return true;
   if (Math.abs(lx) <= PALMA.trunkW / 2 - margin && ly >= TRUNK_BOT && ly <= TRUNK_TOP + 1) return true;
   if (Math.abs(lx) <= PALMA.spineW / 2 - margin && ly >= B_Y && ly <= T_Y) return true;
-  if (FRONDS.some((f) => segDist(lx, ly, f.base, f.tip) <= PALMA.frondW / 2 - margin)) return true;
+  if (FRONDS.some((f) => segDist(lx, ly, f.base, f.tip) <= f.hw - margin)) return true;
   return CRESCENT_SEGMENTS.some(([a0, a1]) => onArc(PALMA.rc, a0, a1, lx, ly, PALMA.cresW / 2 - margin));
 };
 export const onPalma = (x: number, z: number, margin = 0): boolean => {

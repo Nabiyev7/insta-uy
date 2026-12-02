@@ -447,3 +447,14 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 9. **Villalar yopiq:** `palma_villas_open` (admin → Sozlamalar) hozircha hech narsani ochmaydi — sotuv kodi keyingi qadamda (villa modellari bilan) yoziladi.
 10. **Tezlik:** o'rta sifatda orol ko'rinib turganda FPS tushmadi (laguna o'rnidagi eski uylar va daraxtlar yo'qoldi); kuchsiz sifatda shahar tepasidan −6–8%.
 
+## 37b: Palma orol tuzatish (2026-12-02)
+1. **37 allaqachon saytda edi.** `PALMA-37B.md` da "saytga chiqmagan" deyilgan, lekin 37 soat 15:45 da ruxsatingiz bilan chiqarilgan. Shuning uchun uchastkalar ro'yxati 0052 ni o'zgartirib emas, yangi **0053** bilan almashtiriladi (246 → 122; uchastkalar yopiq va egasiz). Ehtiyot: biror buyurtma orol uchastkasiga bog'langan bo'lsa — 0053 to'xtaydi. Hozircha saytda eski (2 qatorli) orol turibdi.
+2. **Villalar barglarning pastki (ko'prik tomoni) qirg'og'ida.** Ikkala variant hisoblandi; yuqori tomonda (topshiriqdagi taklif) suv yetmadi — ~90 villa. Pastki tomonda 1-barg villalari tana yonidagi ochiq suvga qaraydi — 122 villa.
+3. **Yaxta joyi pristan uchida, qirg'oqqa parallel** (yon tomoni bilan bog'lanadi, 6×22 m). Pristanga tik qo'yilsa, qirg'oqdan 22 m chiqardi va 20 m suv yo'li uchun 64 m suv kerak bo'lardi (villalar ~80 taga tushardi). Hozir hamma joy qirg'oqdan 18,5 m gacha — 60 m suvda o'rtadagi 20 m bo'sh qoladi.
+4. **Barglar burchagi va boshlanishi o'zgardi** (orol chegarasi, laguna, yarim oy, tana, toj, ko'prik, ark, tunnel, monorels — joyida). 12 ta yon barg saqlandi. Hisoblash bilan eng yaxshi joylashuv tanlandi.
+5. **Villalar soni barglarda teng emas:** 8, 4, 14, 14, 13, 5 (har tomonda) + o'rta bargda 6 = **122**. 2-bargda villalar faqat uchida (4 ta), 6-bargda 5 ta — ular qo'shni barg bilan yaqin, 60 m suv faqat uchiga yaqin joyda bor. Bargning villasiz qismida yo'l va maysa. Har bargda kamida 7 ta bo'lishi uchun ham hisoblab ko'rildi — topilmadi (60 m suv qoidasi bilan).
+6. **"Suvda" joyi** (gidrotsikl, 7×6) plyaj chetidan 2,5 m ichkarida — qirg'oq qiyaligi ustiga tushmasin. Qirg'oq qiyaligi tikroq qilindi (suv chizig'i plyaj chetida).
+7. **Saytda faqat yog'och pristan** chiziladi (bo'sh). Yaxta va "Suvda" joylari ko'rinmaydi — kodda koordinatasi bor (`PALMA_BERTHS`), rasmda yarim shaffof ko'rsatilgan.
+8. **Monorels ustuni ko'prik o'rtasida** (37 dan qolgan, haqiqiy saytda ko'rilgan): arkdagi yozuvni qisman to'sadi. 37b ga kirmagani uchun o'zgartirilmadi — xohlasangiz, estakadani ark orqasidan boshlaymiz.
+9. **Barg uchlari biroz uzaydi** (uch radiusi 350 → 361–384 m): barg uchi bilan yarim oy orasida ~32 m suv qoladi (37 da kengroq edi). Orol chegarasi o'zgarmadi.
+10. **O'rta bargda 6 villa** (37 da 10): uning ikki tomonida ham 60 m suv bo'lishi kerak — yuqori barglar yaqin.

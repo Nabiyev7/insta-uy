@@ -1,7 +1,7 @@
 /** 37-qadam: Palma orol — narsalar orolda, tunnel, uchastkani topish, yorliqlar, teleport. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { FRONDS, PALMA_PLOTS, PALMA_SITES, TUNNEL, applyPalma, decodePlan, inLagoon, isPalmaWater, onPalma, palmaToWorld, worldToPalma, type EncodedPlan } from '../../../packages/shared/src/index.ts';
+import { FRONDS, PALMA_PLOTS, frondDir, frondRoadOffset, PALMA_SITES, TUNNEL, applyPalma, decodePlan, inLagoon, isPalmaWater, onPalma, palmaToWorld, worldToPalma, type EncodedPlan } from '../../../packages/shared/src/index.ts';
 import { BRIDGE_REFLECTIONS, PALMA_CRANES, PALMA_GATE, palmaItems, palmaLabels, palmaPlotAt, tunnelJump } from '../src/logic/palmaLayout.ts';
 import { worldIndex } from '../src/logic/worldIndex.ts';
 
@@ -43,8 +43,12 @@ describe('Palma orol (sayt)', () => {
 
   test('uchastka bosilgan nuqtadan topiladi; yo‘l ustida — yo‘q', () => {
     for (const p of PALMA_PLOTS.filter((_, i) => i % 17 === 0)) expect(palmaPlotAt(p.x + 1, p.z - 1)?.id).toBe(p.id);
-    const f = FRONDS[0]!;
-    expect(palmaPlotAt(...palmaToWorld((f.base[0] + f.tip[0]) / 2, (f.base[1] + f.tip[1]) / 2))).toBeNull();
+    // Yo'l ustida (37b: yon bargda yo'l chetga siljigan) — uchastka yo'q.
+    for (const f of FRONDS) {
+      const { len, u, n } = frondDir(f);
+      const o = frondRoadOffset(f);
+      expect(palmaPlotAt(...palmaToWorld(f.base[0] + u[0] * len * 0.7 + n[0] * o, f.base[1] + u[1] * len * 0.7 + n[1] * o))).toBeNull();
+    }
   });
 
   test('yorliqlar: 13 barg boshida "Tez kunda", 7 qurilish joyida "Tez orada"', () => {

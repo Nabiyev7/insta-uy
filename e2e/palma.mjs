@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { launch, root, startServers } from './harness.mjs';
-import { ARCH_LY, FRONDS, MAIN_Y, PALMA_PLOTS, TRUNK_BOT, TRUNK_TOP, TUNNEL, frondDir, isPalmaWater, onPalma, palmaToWorld, worldToPalma } from '../packages/shared/src/palma/index.ts';
+import { ARCH_LY, FRONDS, MAIN_Y, PALMA_PLOTS, TRUNK_BOT, TRUNK_TOP, TUNNEL, frondDir, frondRoadOffset, isPalmaWater, onPalma, palmaToWorld, worldToPalma } from '../packages/shared/src/palma/index.ts';
 
 const out = process.argv[2] ?? path.join(root, 'docs/palma-orol/37-kirish');
 mkdirSync(out, { recursive: true });
@@ -71,8 +71,9 @@ try {
 
   // 5) Barg yo'li → uchastka bosiladi → "Tez kunda" oynasi.
   const f = FRONDS[3];
-  const { u } = frondDir(f);
-  await place(f.base[0] + u[0] * 120, f.base[1] + u[1] * 120, Math.atan2(SQ * u[1] - SQ * u[0], SQ * u[1] + SQ * u[0]));
+  const { u, n } = frondDir(f);
+  const ro = frondRoadOffset(f);
+  await place(f.base[0] + u[0] * 120 + n[0] * ro, f.base[1] + u[1] * 120 + n[1] * ro, Math.atan2(SQ * u[1] - SQ * u[0], SQ * u[1] + SQ * u[0]));
   await page.waitForTimeout(1500);
   await shot('5-barg');
   const plot = PALMA_PLOTS.find((p) => p.frond === f.id && p.n === 9);

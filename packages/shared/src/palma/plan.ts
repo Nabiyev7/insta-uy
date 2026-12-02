@@ -1,9 +1,9 @@
-/** 37-qadam: Palma orol uchastkalari (246 ta, yopiq), keyingi joylar va eski rejaga qo'shilishi.
+/** 37-qadam (37b): Palma orol uchastkalari (yon barglarda 1 qator, o'rtada 2 qator; yopiq), har villaning suvdagi joylari, keyingi joylar va eski rejaga qo'shilishi.
  *  Eski bosh reja (`masterplan.json`, qulf xeshi) O'ZGARMAYDI: lagunaga tushgan 195 ta villa uchastkasi faqat ko'rinmaydi va sotilmaydi
  *  (bazada `plots_removed`), yangi uchastkalar alohida ro'yxat (`palma.lock` bilan qulflangan). */
 import type { MasterPlan, Road } from '../types.ts';
 import { fromLocal } from '../masterplan/geometry.ts';
-import { FRONDS, PALMA, frondDir, inLagoon, palmaAngle, palmaToWorld, type Frond } from './geometry.ts';
+import { FRONDS, PALMA, SECTION, frondDir, frondRoadOffset, inLagoon, palmaAngle, palmaToWorld, plotOffset, type Frond } from './geometry.ts';
 
 export interface PalmaPlot {
   /** `PO-B03-12`: barg va undagi tartib raqami. */
@@ -21,40 +21,66 @@ export interface PalmaPlot {
   readonly face: number;
 }
 const round = (v: number): number => Math.round(v * 100) / 100;
+/** 37b: har barg (va tomon) bo'yicha villalar qatori — boshlanish (barg bo'ylab, m) va soni. Villalar suv ≥ 60 m bo'lgan joydan
+ *  boshlanadi (`scripts/palma-villas.ts` hisoblaydi, test tekshiradi). Kalit: `barg:tomon`. */
+export const FROND_VILLAS: Readonly<Record<string, readonly [number, number]>> = {
+  '1:1': [23, 8], '2:1': [237, 4], '3:1': [10, 14], '4:1': [10, 14], '5:1': [10, 13], '6:1': [110, 5],
+  '7:-1': [23, 8], '8:-1': [237, 4], '9:-1': [10, 14], '10:-1': [10, 14], '11:-1': [10, 13], '12:-1': [110, 5],
+  '13:-1': [54, 3], '13:1': [54, 3],
+};
 const frondPlots = (f: Frond): PalmaPlot[] => {
-  const { len, u, n } = frondDir(f);
-  const out: PalmaPlot[] = [];
+  const { u, n } = frondDir(f);
   const angle = round(palmaAngle(u[0], u[1]));
-  for (let tt = f.side ? 75 : 16; tt + PALMA.plotW / 2 < len - 10; tt += PALMA.plotW) {
-    for (const sg of [-1, 1]) {
-      const off = sg * (PALMA.road / 2 + PALMA.plotD / 2);
-      const [x, z] = palmaToWorld(f.base[0] + u[0] * tt + n[0] * off, f.base[1] + u[1] * tt + n[1] * off);
-      const id = `PO-B${String(f.id).padStart(2, '0')}-${String(out.length + 1).padStart(2, '0')}`;
-      out.push({ id, frond: f.id, n: out.length + 1, x: round(x), z: round(z), w: PALMA.plotW, d: PALMA.plotD, angle, face: round(palmaAngle(-sg * n[0], -sg * n[1])) });
-    }
-  }
-  return out;
+  const sides: readonly (-1 | 1)[] = f.villaSide === 0 ? [-1, 1] : [f.villaSide];
+  const spots = sides.flatMap((sg) => {
+    const [from, count] = FROND_VILLAS[`${f.id}:${sg}`] ?? [0, 0];
+    return Array.from({ length: count }, (_, i) => ({ sg, t: from + PALMA.plotW / 2 + i * PALMA.plotW }));
+  }).sort((p, q) => p.t - q.t || p.sg - q.sg);
+  return spots.map(({ sg, t }, i): PalmaPlot => {
+    const off = plotOffset(f, sg);
+    const [x, z] = palmaToWorld(f.base[0] + u[0] * t + n[0] * off, f.base[1] + u[1] * t + n[1] * off);
+    return { id: `PO-B${String(f.id).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`, frond: f.id, n: i + 1, x: round(x), z: round(z), w: PALMA.plotW, d: PALMA.plotD, angle, face: round(palmaAngle(-sg * n[0], -sg * n[1])) };
+  });
 };
-/** Qo'shni barglar uchida orqa burchaklari tegsa (8 ta uchastka, ≤ 1,6 m) — chuqurligi 28 m, old tomoni yo'lda qoladi (SAVOLLAR 37). */
-const TRIM = 2;
-const local = (p: PalmaPlot, x: number, z: number): readonly [number, number] =>
-  [(x - p.x) * Math.cos(p.angle) + (z - p.z) * Math.sin(p.angle), -(x - p.x) * Math.sin(p.angle) + (z - p.z) * Math.cos(p.angle)];
-const overlaps = (a: PalmaPlot, b: PalmaPlot): boolean => [[-1, -1], [1, -1], [1, 1], [-1, 1]].some(([i = 0, j = 0]) => {
-  const x = a.x + Math.cos(a.angle) * i * (a.w / 2) - Math.sin(a.angle) * j * (a.d / 2);
-  const z = a.z + Math.sin(a.angle) * i * (a.w / 2) + Math.cos(a.angle) * j * (a.d / 2);
-  const [u, v] = local(b, x, z);
-  return Math.abs(u) < b.w / 2 && Math.abs(v) < b.d / 2;
-});
-const trimBacks = (list: readonly PalmaPlot[]): PalmaPlot[] => {
-  const tight = new Set(list.filter((a) => list.some((b) => a.frond !== b.frond && Math.hypot(a.x - b.x, a.z - b.z) < 45 && (overlaps(a, b) || overlaps(b, a)))).map((p) => p.id));
-  return list.map((p) => (tight.has(p.id) ? { ...p, d: p.d - TRIM, x: round(p.x + Math.cos(p.face) * (TRIM / 2)), z: round(p.z + Math.sin(p.face) * (TRIM / 2)) } : p));
+export const PALMA_PLOTS: readonly PalmaPlot[] = FRONDS.flatMap(frondPlots);
+
+/** Aylangan to'rtburchak (shahar koordinatasida): markaz, eni `w` (`angle` o'qi bo'ylab), chuqurligi `d`. */
+export interface PalmaRect { readonly x: number; readonly z: number; readonly w: number; readonly d: number; readonly angle: number }
+/** Villaning suvdagi joylari (hozircha faqat joy; model va sotuv keyin). Saytda faqat pristan chiziladi. */
+export interface PalmaBerth { readonly plot: string; readonly pier: PalmaRect; readonly yacht: PalmaRect; readonly water: PalmaRect }
+/** Plyaj chetidan (suv chizig'idan) o'lchanadi: u — qirg'oq bo'ylab (suvga qaraganda o'ngga +), v — suvga. */
+export const BERTH = {
+  pier: { u: 2.75, w: 2.5, v0: 0, v1: 12 },
+  /** Yaxta pristan uchida, qirg'oqqa parallel (yon tomoni bilan bog'lanadi) — eng katta yaxta (22 m) sig'adi. */
+  yacht: { u: 0, w: 22, v0: 12.5, v1: 18.5 },
+  /** "Suvda" (gidrotsikl, platforma) — plyajning chap qismida. */
+  water: { u: -7, w: 7, v0: 2.5, v1: 8.5 },
+} as const;
+const berthOf = (p: PalmaPlot): PalmaBerth => {
+  // Suvga qarab: orqa (−face), o'ng — (−bz, bx).
+  const [bx, bz] = [-Math.cos(p.face), -Math.sin(p.face)];
+  const [rx, rz] = [-bz, bx];
+  const shore = p.d / 2 + SECTION.beach;
+  const rect = ({ u, w, v0, v1 }: { readonly u: number; readonly w: number; readonly v0: number; readonly v1: number }): PalmaRect => {
+    const v = shore + (v0 + v1) / 2;
+    return { x: round(p.x + rx * u + bx * v), z: round(p.z + rz * u + bz * v), w, d: v1 - v0, angle: round(Math.atan2(rz, rx)) };
+  };
+  return { plot: p.id, pier: rect(BERTH.pier), yacht: rect(BERTH.yacht), water: rect(BERTH.water) };
 };
-export const PALMA_PLOTS: readonly PalmaPlot[] = trimBacks(FRONDS.flatMap(frondPlots));
+export const PALMA_BERTHS: readonly PalmaBerth[] = PALMA_PLOTS.map(berthOf);
+/** Aylangan to'rtburchak burchaklari. */
+export const rectCorners = (r: PalmaRect): readonly (readonly [number, number])[] => {
+  const [c, s] = [Math.cos(r.angle), Math.sin(r.angle)];
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i = 0, j = 0]) => [r.x + c * i * (r.w / 2) - s * j * (r.d / 2), r.z + s * i * (r.w / 2) + c * j * (r.d / 2)] as const);
+};
 export const PALMA_PLOT_ID = /^PO-B\d{2}-\d{2}$/;
 /** Har barg boshida bitta "Tez kunda" lavhasi (har uchastkada emas — telefon og'irlashmasin). */
 export const FROND_SIGNS: readonly { readonly frond: number; readonly x: number; readonly z: number }[] = FRONDS.map((f) => {
-  const { u } = frondDir(f);
-  const [x, z] = palmaToWorld(f.base[0] + u[0] * (f.side ? 58 : 6), f.base[1] + u[1] * (f.side ? 58 : 6));
+  const { u, n } = frondDir(f);
+  const first = Math.min(...[-1, 1].map((sg) => FROND_VILLAS[`${f.id}:${sg}`]?.[0] ?? Infinity));
+  const t = Number.isFinite(first) ? Math.max(6, first - 4) : 6;
+  const o = frondRoadOffset(f);
+  const [x, z] = palmaToWorld(f.base[0] + u[0] * t + n[0] * o, f.base[1] + u[1] * t + n[1] * o);
   return { frond: f.id, x: round(x), z: round(z) };
 });
 

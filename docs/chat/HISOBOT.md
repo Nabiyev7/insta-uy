@@ -612,3 +612,20 @@ Siz ruxsat bergan uch qism endi saytda.
 - `e2e/prod-palma.mjs` ✅ — haqiqiy saytda, mehmon sifatida: piyoda → Xarita → "PALMA OROL" → ko'prik boshi; ko'prik bo'ylab yugurib ark ostidan orolga o'tdi (joy nomi "PALMA OROL"); shahar rejimida xaritadan `PO-B04-09` bosildi → "PALMA OROL villalari tez kunda ochiladi", sotib olish/bron tugmasi yo'q; brauzer xatosi yo'q. Rasmlar: `docs/palma-orol/37-kirish/prod-*.jpg`.
 - **Ko'zga tashlangan:** piyoda ko'prikdan qaraganda monorels estakadasining ustuni yo'l o'rtasida turadi va arkdagi "PALMA OROL" yozuvining bir qismini to'sadi (`prod-1-koprik.jpg`). Xohlasangiz, estakadani ark orqasidan boshlaymiz.
 - Hozir qish: orol qor bilan oq-kulrang ko'rinadi (shahar bilan bir xil).
+
+## 2026-12-02 — 37b: Palma orol tuzatish (1 qator villa, yaxta joylari) — saytga chiqmagan
+- **Eslatma:** 37 allaqachon saytda (15:45). Shuning uchun yangi uchastkalar 0052 ni o'zgartirib emas, yangi baza **0053** bilan almashtiriladi (246 → 122; uchastkalar yopiq va egasiz; buyurtma bo'lsa 0053 to'xtaydi). Hozircha saytda eski 2 qatorli orol.
+- **Yon barglar (12 ta): 1 qator villa.** Kesim: qum 2 · piyoda yo'lak 3 · yo'l 6 · uchastka 30 (24 m eni) · plyaj 6 = 47 m. Uy orqasi suvga, kirish yo'ldan. Hamma yon barglarda villalar bir tomonda — pastki (ko'prik) tomonda, chunki suv shu tomonda keng chiqdi (yuqori tomonda ~90 villa sig'ardi).
+- **O'rta barg:** 2 qator, yo'l o'rtada.
+- **Suv:** barglar burchagi va boshlanishi qayta hisoblandi; villalar perpendikulyar suv ≥ 60 m bo'lgan joydan boshlanadi; har oraliq o'rtasida 20 m bo'sh suv yo'li. Orol chegarasi, laguna, yarim oy, tana, toj, ko'prik, ark, tunnel, monorels — joyida.
+- **Villalar soni: 122** — barglarda 8, 4, 14, 14, 13, 5 (har tomonda) + o'rta bargda 6.
+- **Har villaga:** pristan 2,5×12 m (o'rtadan o'ngroqda), yaxta joyi 6×22 m (pristan uchida, qirg'oqqa parallel), "Suvda" joyi 7×6 m (plyajning chap qismida). Saytda faqat oddiy yog'och pristan chiziladi; yaxta va "Suvda" joylari faqat kodda (`PALMA_BERTHS`).
+- **Bosh reja** (`masterplan.json`, qulf) o'zgarmadi; `palma.lock` yangilandi.
+- **Rasmlar** `docs/palma-orol/37b/`: `orol-kun.jpg`, `orol-tun.jpg` (tepadan butun orol), `barg-yaqin.jpg` (pristan oq, yaxta ko'k, "Suvda" sariq — yarim shaffof, faqat rasm uchun), `suv-yoli.jpg`, `xarita.jpg`.
+- **Sinov:** `npm test` 77 fayl / 692 test ✅ (yangi: suv ≥ 60 m, suv yo'li ≥ 20 m, joylar suvda va kesishmaydi); typecheck ✅; `npm run e2e` ✅; `node e2e/palma.mjs` ✅.
+- **Tezlik** (shu kompyuterda, saytdagi 37 bilan bir xil sharoitda, CPU ÷6): o'rta — piyoda 185 → 175, shahar 200 → 204, baland 191 → 198; kuchsiz (2-o'lchov) — piyoda 266 → 277, shahar 226 → 241, baland 216 → 225 FPS. Sekinlashmadi.
+- **Tekshiruvchi:** ❌ yo'q. Eslatmalari: "Suvda" testi endi joyning to'liq chetigacha; barg uchi bilan yarim oy orasidagi suv ~32 m (SAVOLLAR 37b-9).
+- **Savollar:** `SAVOLLAR.md` → "37b" (villa tomoni, yaxta joyi pristan uchida, barglarda villa notekis, o'rta bargda 6 ta, monorels ustuni ko'prikda).
+
+### Saytga chiqarish — ruxsatingiz kerak
+Rasmlarni ko'rib ruxsat bersangiz: zaxira → baza 0053 → server → sayt va jonli server → `e2e/prod.mjs` va `e2e/prod-palma.mjs`.

@@ -1,9 +1,9 @@
-/** 37-qadam: "PALMA OROL" yeri — laguna suvi, qumli qirg'oqlar, barglar, tana (bulvar), toj, yarim oy, ko'prik va 246 ta yopiq uchastka.
+/** 37-qadam (37b): "PALMA OROL" yeri — laguna suvi, qumli qirg'oqlar, barglar, tana (bulvar), toj, yarim oy, ko'prik, yopiq uchastkalar va pristanlar.
  *  Bir marta quriladi (bir necha draw call), qatlamlar polygonOffset bilan: qum → maysa → qoplama → yo'l → uchastka → chiziq. */
-import { Color, DoubleSide, Group, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
+import { Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry } from 'three';
 import {
-  CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, LAGOON, LAGOON_CAPES, MAIN_Y, PALMA, PALMA_PLOTS, PALMA_SITES, TRUNK_BOT, TRUNK_TOP, TUNNEL, T_Y, B_Y,
-  frondDir, palmaToWorld,
+  CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, LAGOON, LAGOON_CAPES, MAIN_Y, PALMA, PALMA_BERTHS, PALMA_PLOTS, PALMA_SITES, SECTION, TRUNK_BOT, TRUNK_TOP, TUNNEL, T_Y, B_Y,
+  frondDir, frondRoadOffset, palmaToWorld, rectCorners, type Frond,
 } from '../../../../packages/shared/src/index.ts';
 import { WATER_Y } from '../logic/palmaLayout.ts';
 import { GeoBuilder } from './groundParts.ts';
@@ -15,12 +15,13 @@ const C = {
   sand: new Color('#f1dea8'), wet: new Color('#d9c48e'), grass: new Color('#86c45e'), pave: new Color('#ece4d4'), tile: new Color('#e2d6bf'),
   asphalt: new Color('#62666e'), plot: new Color('#9fd27c'), edge: new Color('#f3dc95'), line: new Color('#f7f5ee'), median: new Color('#7fbf55'),
   wall: new Color('#e9dfcb'), gold: new Color('#d9a93a'), dirt: new Color('#cdb98f'), dark: new Color('#2a2d33'),
+  wood: new Color('#b58456'), woodDark: new Color('#7d5634'),
 };
 const LAYERS = ['sand', 'grass', 'pave', 'road', 'plot', 'line'] as const;
 type Layer = (typeof LAYERS)[number];
 type Out = Readonly<Record<Layer, GeoBuilder>>;
-/** Qirg'oq qiyaligi: yer chetidan suv ostigacha. */
-const SLOPE = 6;
+/** Qirg'oq qiyaligi: yer chetidan suv ostigacha (37b: tikroq — suv chizig'i plyaj chetida, pristan va "Suvda" joyi suvda ko'rinsin). */
+const SLOPE = 2.5;
 const DEEP = WATER_Y - 0.4;
 const W = (lx: number, ly: number, y = 0): P3 => { const [x, z] = palmaToWorld(lx, ly); return [x, y, z]; };
 
@@ -76,14 +77,44 @@ const arcBand = (b: GeoBuilder, r0: number, r1: number, a0: number, a1: number, 
   }
 };
 
+/** Barg bo'ylab tasma: `t0..t1` (barg o'qi bo'ylab), `o0..o1` (ko'ndalang, `n` bo'yicha). */
+const band = (b: GeoBuilder, f: Frond, t0: number, t1: number, o0: number, o1: number, color: Color): void => {
+  const { u, n } = frondDir(f);
+  const p = (t: number, o: number): P2 => [f.base[0] + u[0] * t + n[0] * o, f.base[1] + u[1] * t + n[1] * o];
+  quad(b, p(t0, o0), p(t1, o0), p(t1, o1), p(t0, o1), color);
+};
+/** 37b: yon barg — qum · piyoda yo'lak · yo'l · villa qatori (maysa) · plyaj; o'rta barg — yo'l o'rtada, ikki tomonda maysa va plyaj. */
 const fronds = (o: Out): void => {
   for (const f of FRONDS) {
-    capsule(o.sand, f.base, f.tip, PALMA.frondW / 2, C.sand);
-    capsuleSkirt(o.sand, f.base, f.tip, PALMA.frondW / 2);
-    capsule(o.grass, f.base, f.tip, PALMA.frondW / 2 - PALMA.beach, C.grass);
-    const { u } = frondDir(f);
-    capsule(o.road, f.base, [f.tip[0] - u[0] * 4, f.tip[1] - u[1] * 4], PALMA.road / 2, C.asphalt, false);
-    disc(o.road, f.tip[0] - u[0] * 4, f.tip[1] - u[1] * 4, 7, C.asphalt, 16);
+    const { len, u, n } = frondDir(f);
+    capsule(o.sand, f.base, f.tip, f.hw, C.sand);
+    capsuleSkirt(o.sand, f.base, f.tip, f.hw);
+    const road = frondRoadOffset(f);
+    const sg = f.villaSide === 0 ? 1 : f.villaSide;
+    const r = SECTION.road / 2;
+    if (f.villaSide === 0) {
+      for (const s of [-1, 1]) band(o.grass, f, 0, len, s * r, s * (f.hw - SECTION.beach), C.grass);
+    } else {
+      band(o.grass, f, 0, len, road + sg * r, sg * (f.hw - SECTION.beach), C.grass);
+      band(o.pave, f, -2, len - 4, road - sg * r, road - sg * (r + SECTION.walk), C.pave);
+    }
+    // Yo'l tanadagi yo'lga ulanadi (barg boshidan orqaga), uchida burilish doirasi.
+    band(o.road, f, f.villaSide === 0 ? 0 : -14, len - 4, road - r, road + r, C.asphalt);
+    disc(o.road, f.base[0] + u[0] * (len - 4) + n[0] * road, f.base[1] + u[1] * (len - 4) + n[1] * road, 7, C.asphalt, 16);
+  }
+};
+/** 37b: har villa orqasida oddiy yog'och pristan (bo'sh, tekin). Yaxta va "Suvda" joylari chizilmaydi (faqat koordinatasi). */
+const DECK_Y = 0.35;
+const piers = (o: Out): void => {
+  for (const b of PALMA_BERTHS) {
+    const pts = rectCorners(b.pier);
+    const p3 = pts.map(([x, z]) => [x, DECK_Y, z] as P3);
+    o.sand.quad(p3[3]!, p3[2]!, p3[1]!, p3[0]!, C.wood);
+    // Yon taxtalar suvgacha (uzoqdan ham ko'rinsin).
+    for (let i = 0; i < 4; i++) {
+      const [a, c] = [pts[i]!, pts[(i + 1) % 4]!];
+      o.sand.quad([a[0], DECK_Y, a[1]], [c[0], DECK_Y, c[1]], [c[0], WATER_Y, c[1]], [a[0], WATER_Y, a[1]], C.woodDark);
+    }
   }
 };
 const crescent = (o: Out): void => {
@@ -221,6 +252,7 @@ export class PalmaGround {
     bridge(out);
     tunnelPads(out);
     plots(out);
+    piers(out);
     // Mahalliy o'qlar ko'zgu aksida — uchburchaklar ikki tomondan ko'rinadi.
     this.materials = LAYERS.map((_, i) => { const m = createKitMaterial({ offset: -(i + 1) }); m.side = DoubleSide; return m; });
     this.group.add(waterMesh(this.time));
@@ -230,6 +262,24 @@ export class PalmaGround {
       mesh.receiveShadow = true;
       this.group.add(mesh);
     });
+  }
+
+  private berths: Mesh | null = null;
+  /** Faqat rasm uchun (DEV, `__palmaBerths`): yaxta (ko'k) va "Suvda" (sariq) joylari, pristan — yarim shaffof. Saytda chizilmaydi. */
+  showBerths(on: boolean): void {
+    if (this.berths) { this.group.remove(this.berths); this.berths.geometry.dispose(); (this.berths.material as MeshBasicMaterial).dispose(); this.berths = null; }
+    if (!on) return;
+    const b = new GeoBuilder();
+    const colors = { pier: new Color('#ffffff'), yacht: new Color('#2f7dff'), water: new Color('#ffd23a') } as const;
+    for (const berth of PALMA_BERTHS) {
+      for (const kind of ['yacht', 'water', 'pier'] as const) {
+        const p = rectCorners(berth[kind]).map(([x, z]) => [x, DECK_Y + 0.1, z] as P3);
+        b.quad(p[3]!, p[2]!, p[1]!, p[0]!, colors[kind]);
+      }
+    }
+    this.berths = new Mesh(b.build(), new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, side: DoubleSide }));
+    this.berths.renderOrder = 5;
+    this.group.add(this.berths);
   }
 
   update(seconds: number): void {
