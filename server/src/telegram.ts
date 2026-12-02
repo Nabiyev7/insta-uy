@@ -5,6 +5,7 @@ import { bt, both, guessLang, langOf, oneLang, type Lang, type TextKey } from '.
 import { sendReset } from './password.ts';
 import { adminReply, askNick, nickProblem, normalizeNick, openDispute, proposeNick, supportMessage, takeProof } from './support.ts';
 import { buyCode, payCode, preCheckout, sendInvoice, shopMenu, starsPaid, adminBuy } from './shop.ts';
+import { auctionCallback, auctionCommand, processRefunds, sendLot, whenText } from './auction.ts';
 import { HttpError, type Ctx, type ReplyMenu, type Telegram, type TgButton } from './types.ts';
 import { json, keyed, limit, randomPassword, randomToken, readJson, requireUser, safeEqual } from './util.ts';
 
@@ -310,6 +311,9 @@ const onStart = async (ctx: Ctx, tg: Telegram, m: Message, param: string, lang: 
   }
   const buy = /^buy_([A-Za-z0-9_]{1,60})$/.exec(param)?.[1];
   if (buy) return buyCode(ctx, tg, m.chat.id, from.id, buy, lang);
+  // 36-qadam: bino (auksion) kartasi — saytdagi "Botda stavka" havolasi.
+  const lot = /^lot_([A-Za-z0-9_]{1,16})$/.exec(param)?.[1];
+  if (lot) return sendLot(ctx, tg, m.chat.id, from.id, lot, lang);
   // Instagram bio va reels havolalari: ?start=from_bio | from_reels — manba hisobga olinadi.
   const source = /^from_([a-z0-9_]{1,20})$/.exec(param)?.[1];
   if (source) await ctx.db.rpc('svc_bot_source', { p_telegram: from.id, p_source: source });
@@ -380,13 +384,19 @@ const onCommand = async (ctx: Ctx, tg: Telegram, m: Message, text: string, c: Bo
   }
   const salute = /^\/salyut\s+([\s\S]{1,200})$/.exec(text)?.[1];
   if (salute) { await sendInvoice(ctx, tg, chat, from, { kind: 'salute', payload: { text: salute.trim() } }, lang); return true; }
+  if (await auctionCommand(ctx, tg, chat, from, text, lang)) return true;
   return ownerCommand(ctx, tg, m, text, lang);
 };
 
 const onMessage = async (ctx: Ctx, tg: Telegram, m: Message): Promise<void> => {
   if (m.chat.type !== 'private' || !m.from) return;
   const { c, lang } = await loadCtx(ctx, m.from);
-  if (m.successful_payment?.currency === 'XTR') return starsPaid(ctx, tg, m.chat.id, m.successful_payment, lang);
+  if (m.successful_payment?.currency === 'XTR') {
+    await starsPaid(ctx, tg, m.chat.id, m.successful_payment, lang);
+    // 36-qadam: oshirib yuborilgan stavka — pul darhol qaytadi.
+    await processRefunds(ctx).catch(() => 0);
+    return;
+  }
   if (await bankForward(ctx, tg, m, lang)) return;
   await limit(ctx, 'tg', 20, 60, String(m.from.id));
   const text = (m.text ?? '').trim();
@@ -445,6 +455,7 @@ const onCallback = async (ctx: Ctx, tg: Telegram, q: NonNullable<Update['callbac
     return tg.send(q.from.id, bt(lang, 'disputeGiven'));
   }
   if (data === 'chan') return channelButton(ctx, tg, q.id, q.from.id, lang);
+  if (await auctionCallback(ctx, tg, q.id, q.from.id, data, lang)) return;
   const buy = /^buy:([A-Za-z0-9_]{1,60})$/.exec(data)?.[1];
   if (buy) { await tg.answer(q.id, '🛍'); return buyCode(ctx, tg, q.from.id, q.from.id, buy, lang); }
   const pay = /^pay:([A-Za-z0-9_]{1,60})$/.exec(data)?.[1];
@@ -503,11 +514,16 @@ export const devTelegram = async (req: Request, ctx: Ctx): Promise<Response> => 
 // ---------- Bildirishnomalar (foydalanuvchi tilida) ----------
 interface OutboxRow { readonly kind: string; readonly chat: number; readonly lang: string; readonly data?: Readonly<Record<string, unknown>> }
 /** Olib tashlangan funksiyalar (uy sovg'asi, reklama) xabari yo'q — kalit topilmasa yuborilmaydi. */
-const NOTE_KINDS: ReadonlySet<string> = new Set(['released', 'referral', 'order_paid', 'order_problem', 'street_named', 'street_rejected', 'decor_gift', 'yard_winner', 'new_decor', 'elected', 'new_neighbour', 'inactive_warning', 'ref_step']);
+const NOTE_KINDS: ReadonlySet<string> = new Set(['released', 'referral', 'order_paid', 'order_problem', 'street_named', 'street_rejected', 'decor_gift', 'yard_winner', 'new_decor', 'elected', 'new_neighbour', 'inactive_warning', 'ref_step',
+  'lot_ready', 'auction_open', 'outbid', 'bid_late', 'auction_soon', 'auction_won', 'auction_result', 'auction_unsold', 'auction_cancelled']);
 export const noteText = (r: OutboxRow): string | undefined => {
   if (!NOTE_KINDS.has(r.kind)) return undefined;
   const lang = langOf(r.lang);
-  const base = bt(lang, `n_${r.kind}` as TextKey, { name: String(r.data?.[lang] ?? ''), nick: String(r.data?.nick ?? ''), friends: String(r.data?.friends ?? ''), coins: coinsText(Number(r.data?.coins ?? 0)) });
+  const d = r.data ?? {};
+  const base = bt(lang, `n_${r.kind}` as TextKey, {
+    name: String(d[lang] ?? ''), nick: String(d.nick ?? ''), friends: String(d.friends ?? ''), coins: coinsText(Number(d.coins ?? 0)),
+    stars: Number(d.stars ?? 0), min: Number(d.min ?? 0), top: Number(d.top ?? 0), n: Number(d.n ?? 0), lot: String(d.lot ?? ''),
+  });
   return r.kind === 'referral' && typeof r.data?.invited === 'number' ? `${base}\n${bt(lang, 'n_referralScale', { n: r.data.invited })}` : base;
 };
 export const flushOutbox = async (ctx: Ctx): Promise<number> => {
@@ -519,7 +535,11 @@ export const flushOutbox = async (ctx: Ctx): Promise<number> => {
     const lang = langOf(r.lang);
     // Uyga oid xabarda — o'sha uyga havola (?uy=ID), Mini App bo'lib ochiladi.
     const plot = typeof r.data?.plot === 'string' && /^[A-Z0-9]{1,8}$/.test(r.data.plot) ? r.data.plot : null;
-    return text ? tg.send(r.chat, text, [{ text: bt(lang, 'btnOpenCity'), webApp: siteUrl(ctx, lang, plot ? { uy: plot } : {}) }]) : Promise.resolve();
+    // 36-qadam: bino xabarlarida — bot ichida bino kartasi (stavka tugmalari) va saytda bino.
+    const lot = typeof r.data?.lot === 'string' && /^[A-Za-z0-9_]{1,16}$/.test(r.data.lot) ? r.data.lot : null;
+    const buttons: readonly TgButton[] = lot ? [{ text: bt(lang, 'btnLotOpen'), data: `lot:${lot}` }, { text: bt(lang, 'btnOpenCity'), webApp: siteUrl(ctx, lang, { bino: lot }) }]
+      : [{ text: bt(lang, 'btnOpenCity'), webApp: siteUrl(ctx, lang, plot ? { uy: plot } : {}) }];
+    return text ? tg.send(r.chat, text, buttons) : Promise.resolve();
   }));
   return results.filter((r) => r.status === 'fulfilled').length;
 };
@@ -586,7 +606,7 @@ export const flushBroadcast = async (ctx: Ctx, delayMs = 1100): Promise<number> 
 };
 
 // ---------- 5. Kanalga avtomatik postlar ----------
-interface ChannelPost { readonly id: number; readonly kind: 'daily' | 'yard' | 'project' | 'milestone'; readonly data: Readonly<Record<string, unknown>> }
+interface ChannelPost { readonly id: number; readonly kind: 'daily' | 'yard' | 'project' | 'milestone' | 'auction_open' | 'auction_won'; readonly data: Readonly<Record<string, unknown>> }
 const nickList = (v: unknown): string => (Array.isArray(v) ? v.map((x: { nick?: unknown }) => `@${String(x.nick ?? '')}`).join(', ') : '—');
 export const channelText = (ctx: Ctx, lang: Lang, p: ChannelPost): string => {
   const d = p.data;
@@ -596,6 +616,8 @@ export const channelText = (ctx: Ctx, lang: Lang, p: ChannelPost): string => {
   }
   if (p.kind === 'yard') return bt(lang, 'chYard', { nick: String(d.nick ?? ''), votes: Number(d.votes ?? 0), url: `${ctx.env.SITE_URL}/?uy=${String(d.plot ?? '')}` });
   if (p.kind === 'project') return bt(lang, 'chProject', { name: String(d[lang] ?? d.uz ?? ''), top: nickList(d.top) });
+  if (p.kind === 'auction_open') return bt(lang, 'chAuctionOpen', { name: String(d[lang] ?? d.uz ?? ''), stars: Number(d.stars ?? 0), ends: typeof d.ends === 'string' ? whenText(d.ends) : '' });
+  if (p.kind === 'auction_won') return bt(lang, 'chAuctionWon', { name: String(d[lang] ?? d.uz ?? ''), stars: Number(d.stars ?? 0), nick: String(d.nick ?? '') });
   return bt(lang, 'chMilestone', { n: fmt(Number(d.count ?? 0)) });
 };
 /** Cron: navbatdagi kanal postlari; xato bo'lsa keyingi cron'da qayta (5 martagacha). */
@@ -607,7 +629,9 @@ export const flushChannel = async (ctx: Ctx): Promise<number> => {
   let n = 0;
   for (const p of r.posts) {
     try {
-      await tg.send(channelOf(ctx), channelText(ctx, lang, p), [{ text: bt(lang, 'btnOpenCity'), url: ctx.env.SITE_URL }]);
+      // Auksion postida — binoning o'zi saytda (u yerdan "Botda stavka").
+      const lot = typeof p.data.lot === 'string' && /^[A-Za-z0-9_]{1,16}$/.test(p.data.lot) ? p.data.lot : null;
+      await tg.send(channelOf(ctx), channelText(ctx, lang, p), [{ text: bt(lang, lot ? 'btnLotOpen' : 'btnOpenCity'), url: lot ? `${ctx.env.SITE_URL}/?bino=${lot}` : ctx.env.SITE_URL }]);
       await ctx.db.rpc('svc_channel_sent', { p_id: p.id });
       n += 1;
     } catch {

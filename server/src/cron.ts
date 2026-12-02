@@ -4,6 +4,7 @@ import { healthCheck } from './health.ts';
 import { cleanShots } from './shots.ts';
 import type { Ctx } from './types.ts';
 import { json, safeEqual } from './util.ts';
+import { auctionTick } from './auction.ts';
 
 /** Instagram kommentlaridan niklar — faqat rasmiy Meta Graph API (PLAN §4 v3). */
 export const collectComments = async (ctx: Ctx): Promise<number> => {
@@ -75,7 +76,7 @@ export const syncOwner = async (ctx: Ctx): Promise<boolean> => {
 export const runCron = async (ctx: Ctx, cron: string): Promise<readonly string[]> => {
   const jobs: readonly (readonly [string, () => Promise<unknown>])[] = cron === DAILY
     ? [['backup', () => backup(ctx)], ['comments', () => collectComments(ctx)], ['shots', () => cleanShots(ctx)]]
-    : [['owner', () => syncOwner(ctx)], ['tick', () => ctx.db.rpc('svc_tick', {})], ['outbox', () => flushOutbox(ctx)], ['broadcast', () => flushBroadcast(ctx)], ['tg_outbox', () => flushTgOutbox(ctx)], ['channel', () => flushChannel(ctx)], ['health', () => healthCheck(ctx)], ['videos', () => sendVideos(ctx)]];
+    : [['owner', () => syncOwner(ctx)], ['tick', () => ctx.db.rpc('svc_tick', {})], ['outbox', () => flushOutbox(ctx)], ['broadcast', () => flushBroadcast(ctx)], ['tg_outbox', () => flushTgOutbox(ctx)], ['channel', () => flushChannel(ctx)], ['health', () => healthCheck(ctx)], ['videos', () => sendVideos(ctx)], ['auction', () => auctionTick(ctx)]];
   const results = await Promise.allSettled(jobs.map(([, run]) => run()));
   return results.flatMap((r, i) => (r.status === 'rejected' ? [`${jobs[i]?.[0]}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`] : []));
 };
