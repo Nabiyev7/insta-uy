@@ -605,5 +605,10 @@ Siz ruxsat bergan uch qism endi saytda.
 - **Tekshiruvchi:** blokerlar yo'q. Uning eslatmalari bo'yicha tuzatildi: chegara faqat orol burchagida kengayadi (boshqa chetlar avvalgidek), olib tashlangan uchastkaga yurak/ovoz/salyut ham yozilmaydi, buyurtma yo'li testi, aniq xato matni, kuchsiz telefonda kranlar bir marta qo'yiladi. Asosiy `npm run e2e` ✅.
 - **Savollar:** `SAVOLLAR.md` → "37-qadam" (8 ta uchastka 28 m, mahalla markazi "burni", orolda mashina/yo'lovchi yo'q, golf va sharshara joyi, eski ko'l ko'prigi loyihasi).
 
-### Saytga chiqarish — ruxsatingiz kerak
-37 kod tayyor. Ruxsat bersangiz: zaxira → baza 0052 → server → sayt va jonli server → `e2e/prod.mjs`.
+### 37 — saytga chiqdi (15:45–16:10, egasi ruxsati bilan)
+- Zaxira: `.zaxira/oldin-37-qadam-20261202-1545.json` va Telegram (`2026-12-02.json`) → baza 0052 → server (Worker) → sayt va jonli server (`main`).
+- Haqiqiy bazada: 195 ta olib tashlangan uchastka, 246 ta yopiq villa uchastkasi, `palma_villas_open` = o'chiq.
+- `e2e/prod.mjs` ✅ (sayt 1,8 soniyada ochildi, xato yo'q).
+- `e2e/prod-palma.mjs` ✅ — haqiqiy saytda, mehmon sifatida: piyoda → Xarita → "PALMA OROL" → ko'prik boshi; ko'prik bo'ylab yugurib ark ostidan orolga o'tdi (joy nomi "PALMA OROL"); shahar rejimida xaritadan `PO-B04-09` bosildi → "PALMA OROL villalari tez kunda ochiladi", sotib olish/bron tugmasi yo'q; brauzer xatosi yo'q. Rasmlar: `docs/palma-orol/37-kirish/prod-*.jpg`.
+- **Ko'zga tashlangan:** piyoda ko'prikdan qaraganda monorels estakadasining ustuni yo'l o'rtasida turadi va arkdagi "PALMA OROL" yozuvining bir qismini to'sadi (`prod-1-koprik.jpg`). Xohlasangiz, estakadani ark orqasidan boshlaymiz.
+- Hozir qish: orol qor bilan oq-kulrang ko'rinadi (shahar bilan bir xil).
