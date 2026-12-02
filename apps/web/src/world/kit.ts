@@ -137,16 +137,20 @@ export const loadKit = async (onProgress: (share: number) => void): Promise<Kit>
 };
 
 /** 30-qadam: dizaynli premium uylar alohida faylda — shaharda shunday uy bo'lsa yoki ko'rib chiqilsa, bir marta yuklanadi. */
-let premiumLoad: Promise<boolean> | null = null;
+/** Qo'shimcha kitlar (premium-kit, 37-qadam: palma-kit) — har biri bir marta yuklanadi, xato bo'lsa keyingi safar qayta. */
+const extraLoads = new Map<string, Promise<boolean>>();
 export const loadPremiumKit = (kit: Kit, url: string): Promise<boolean> => {
-  premiumLoad ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((gltf) => {
+  const known = extraLoads.get(url);
+  if (known) return known;
+  const load = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url).then((gltf) => {
     gltf.scene.updateMatrixWorld(true);
     const target = kit.geometries as Map<string, BufferGeometry>;
     gltf.scene.traverse((o) => { if (o instanceof Mesh) target.set(o.name, bake(o)); });
     return true;
   }).catch(() => {
-    premiumLoad = null; // keyingi safar qayta urinadi
+    extraLoads.delete(url);
     return false;
   });
-  return premiumLoad;
+  extraLoads.set(url, load);
+  return load;
 };

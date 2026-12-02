@@ -10,6 +10,7 @@ import { animOfCar, carById, stepCar } from '../logic/drive.ts';
 import { cameraDistance, lerpAngle, movePlayer } from '../logic/motion.ts';
 import { carSolids, walkSolids, worldIndex } from '../logic/worldIndex.ts';
 import { groundHeight } from './ground.ts';
+import { tunnelJump } from '../logic/palmaLayout.ts';
 
 const WALK = 4.2;
 const RUN = 8.5;
@@ -39,6 +40,12 @@ export const stepWalk = (c: StepContext): readonly Plot[] => {
     player.x = moved.x;
     player.z = moved.z;
     player.yaw = lerpAngle(player.yaw, heading, Math.min(1, c.dt * 12));
+    // 37-qadam: Palma orol suv osti tunneli — portaldan kirgan narigi portaldan chiqadi.
+    const jump = tunnelJump(player.x, player.z);
+    if (jump) {
+      [player.x, player.z, player.yaw] = [jump.x, jump.z, jump.yaw];
+      cam.yaw = jump.yaw + Math.PI;
+    }
     player.anim = speed > 5.5 ? 2 : 1;
     player.emoteUntil = 0;
   } else player.anim = performance.now() < player.emoteUntil ? player.emote : 0;
@@ -86,6 +93,11 @@ export const stepDrive = (c: StepContext): void => {
   look(16);
   const s = car.state;
   car.state = stepCar(s, { gas: input.moveY, steer: input.moveX, isBraking: input.isBraking }, c.dt, carById(car.id), carSolids(c.plan, s.x, s.z), c.hasBridge);
+  const jump = tunnelJump(car.state.x, car.state.z);
+  if (jump) {
+    car.state = { ...car.state, x: jump.x, z: jump.z, yaw: jump.yaw };
+    cam.yaw = jump.yaw + Math.PI;
+  }
   player.x = car.state.x;
   player.z = car.state.z;
   player.yaw = car.state.yaw;

@@ -81,8 +81,9 @@ export const goToHouse = (p: Plot, isInstant = false): void => {
   else spawnCar(f.x, f.z);
 };
 const POINT_HEIGHT = 70;
-export const goToPoint = (x: number, z: number): void => {
-  if (session.mode === 'city') flyTo(viewOfPoint(x, z, city.view.yaw, Math.min(POINT_HEIGHT, city.view.height)));
-  else if (session.mode === 'walk') spawnPlayer(x, z, Math.PI);
+/** `face` — qarash yo'nalishi (berilsa: piyoda shu tomonga qaraydi, shahar kamerasi orqasidan qaraydi). */
+export const goToPoint = (x: number, z: number, face?: number): void => {
+  if (session.mode === 'city') flyTo(viewOfPoint(x, z, face === undefined ? city.view.yaw : face + Math.PI, Math.min(POINT_HEIGHT, city.view.height)));
+  else if (session.mode === 'walk') spawnPlayer(x, z, face ?? Math.PI);
   else spawnCar(x, z);
 };

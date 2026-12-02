@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, Points, PointsMaterial } from 'three';
-import { CELL, CITY_HALF, RING, ZONES, hash01, weatherOf } from '../../../../packages/shared/src/index.ts';
+import { CELL, CITY_HALF, RING, ZONES, hash01, inLagoon, weatherOf } from '../../../../packages/shared/src/index.ts';
 import type { Item } from '../logic/item.ts';
 import { QUALITY } from '../logic/quality.ts';
 import { PEOPLE_HEIGHT } from '../logic/view.ts';
@@ -38,6 +38,8 @@ const carAt = (i: number, t: number): Item | null => {
   if (Math.abs(along) < (isX ? BULVAR_SMALL : BULVAR)) return null;
   const lane = line + (isX ? dir : -dir) * 5.2;
   const yaw = isX ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : dir > 0 ? 0 : Math.PI;
+  // 37-qadam: prospekt laguna (Palma orol) qirg'og'ida tugaydi.
+  if (inLagoon(isX ? along : lane, isX ? lane : along, 6)) return null;
   return { ...BASE, model: CAR_MODELS[i % 4] ?? 'car_van', x: isX ? along : lane, z: isX ? lane : along, yaw };
 };
 

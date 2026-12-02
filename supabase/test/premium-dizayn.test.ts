@@ -18,7 +18,7 @@ const user = async (): Promise<{ uid: string; tg: number }> => {
   return { uid, tg };
 };
 const freePlot = async (type: string): Promise<string> =>
-  (await sql('select id from plots p where type = $1 and district_id in (select id from districts where is_open) and not exists (select 1 from plot_state s where s.plot_id = p.id) order by id limit 1', [type]))[0]!.id as string;
+  (await sql('select id from plots p where type = $1 and district_id in (select id from districts where is_open) and not exists (select 1 from plot_state s where s.plot_id = p.id) and not exists (select 1 from plots_removed r where r.plot_id = p.id) order by id limit 1', [type]))[0]!.id as string;
 const pay = (order: string, stars: number): Promise<Row> => svc<Row>('svc_payment', { p_provider: 'stars', p_external: `d${++n}`, p_amount: stars, p_order: order });
 const DESIGNS = [
   { id: 'p_villa', uz: 'Zamonaviy villa', ru: 'Современная вилла', stars: 150, enabled: true, limit: null, bonusCoins: 0, discountPct: 0, discountUntil: null },

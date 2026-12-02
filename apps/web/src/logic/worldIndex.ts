@@ -1,5 +1,5 @@
 /** Bosh rejaning fazoviy indekslari va to'siqlar — bir marta quriladi, hamma qatlam ishlatadi. */
-import { SpatialIndex, type Commerce, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
+import { SpatialIndex, inLagoon, type Commerce, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
 import { plotSolid, treeSolid } from './drive.ts';
 import type { Item, Solid } from './item.ts';
 import { PUBLIC_SOLIDS } from './landscape.ts';
@@ -15,7 +15,7 @@ export const worldIndex = (plan: MasterPlan): WorldIndex => {
   const made: WorldIndex = {
     plots: new SpatialIndex(plan.plots.filter((p) => p.type !== 'kvartira')),
     commerce: new SpatialIndex(plan.commerce),
-    statics: new SpatialIndex(staticItems(plan)),
+    statics: new SpatialIndex(staticItems(plan).filter((i) => !inLagoon(i.x, i.z))),
   };
   cache.set(plan, made);
   return made;

@@ -33,6 +33,8 @@ const glowTexture = (): CanvasTexture => {
 export class LampPools {
   readonly mesh: InstancedMesh<PlaneGeometry, MeshBasicMaterial>;
   private readonly matrix = new Matrix4();
+  /** Doim chiziladigan dog'lar (37-qadam: ko'prik fonarlarining suvdagi aksi). */
+  private extra: readonly (readonly [number, number, number])[] = [];
 
   constructor() {
     const geometry = new PlaneGeometry(RADIUS * 2, RADIUS * 2).rotateX(-Math.PI / 2);
@@ -46,10 +48,18 @@ export class LampPools {
   }
 
   /** Ko'rinib turgan chiroqlar (shahar ro'yxatidan). */
+  setExtra(points: readonly (readonly [number, number, number])[]): void {
+    this.extra = points.slice(0, MAX / 4);
+  }
+
   set(items: readonly Item[]): void {
     let n = 0;
+    for (const [x, y, z] of this.extra) {
+      this.matrix.makeTranslation(x, y, z);
+      this.mesh.setMatrixAt(n++, this.matrix);
+    }
     for (const it of items) {
-      if (it.model !== 'street_lamp' || n >= MAX) continue;
+      if ((it.model !== 'street_lamp' && it.model !== 'palma_fonar') || n >= MAX) continue;
       this.matrix.makeTranslation(it.x, it.y + LIFT, it.z);
       this.mesh.setMatrixAt(n++, this.matrix);
     }

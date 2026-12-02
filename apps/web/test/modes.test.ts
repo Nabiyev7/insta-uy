@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { CITY_HALF, decodePlan, footprint, inLake, inTilted, SpatialIndex, type EncodedPlan } from '../../../packages/shared/src/index.ts';
+import { CITY_HALF, LAGOON, WORLD_MAX, decodePlan, footprint, inTilted, isPalmaWater, SpatialIndex, type EncodedPlan } from '../../../packages/shared/src/index.ts';
 import { MIN_HEIGHT, START_VIEW, cityPose, clampView, flightAt, framed, inWedge, metersPerPixel, pan, pitchOf, rotate, startFlight, viewOfPlot, wedgeOf, zoom } from '../src/logic/cityCamera.ts';
 import { ANIM_CAR, CARS, animOfCar, carById, carOfAnim, ownedCars, plotSolid, roadSpot, stepCar, treeSolid, type CarState } from '../src/logic/drive.ts';
 import { commerceItem, type HouseState } from '../src/logic/placement.ts';
@@ -15,7 +15,8 @@ const plan = decodePlan(JSON.parse(readFileSync(new URL('../../../packages/share
 
 describe('shahar kamerasi', () => {
   test('balandlik va shahar chegarasi', () => {
-    expect(clampView({ x: 9999, z: -9999, yaw: 7, height: 5 }, 190)).toMatchObject({ x: CITY_HALF, z: -CITY_HALF, height: MIN_HEIGHT });
+    expect(clampView({ x: 9999, z: -9999, yaw: 7, height: 5 }, 190)).toMatchObject({ x: WORLD_MAX, z: -CITY_HALF, height: MIN_HEIGHT });
+    expect(clampView({ x: -9999, z: 9999, yaw: 0, height: 50 }, 190)).toMatchObject({ x: -CITY_HALF, z: WORLD_MAX });
     expect(clampView({ ...START_VIEW, height: 9999 }, 190).height).toBe(190);
     expect(pitchOf(15)).toBeLessThan(pitchOf(200));
   });
@@ -171,8 +172,9 @@ describe('mashina', () => {
     expect(treeSolid(item('bench', 1, 2))).toBeNull();
     expect(carSolids(plan, p.x, p.z).length).toBeGreaterThan(4);
     expect(walkSolids(plan, new Map(), 0, 0, []).length).toBeGreaterThanOrEqual(1);
-    const lake = drive({ x: 1220, z: 1020, yaw: 0, speed: 10 }, { gas: 1, steer: 0, isBraking: false }, 10);
-    expect(inLake(lake.x, lake.z)).toBe(false);
+    const lake = drive({ x: 1000, z: 640, yaw: 0, speed: 10 }, { gas: 1, steer: 0, isBraking: false }, 10);
+    expect(isPalmaWater(lake.x, lake.z)).toBe(false);
+    expect(lake.z).toBeLessThan(LAGOON.z0 + LAGOON.shore + 2);
   });
   test('mashina eng yaqin yo‘lda paydo bo‘ladi', () => {
     for (const [x, z] of [[-29, -145], [0, 0], [460, 460], [1220, 1030], [-1150, -1150]] as const) {

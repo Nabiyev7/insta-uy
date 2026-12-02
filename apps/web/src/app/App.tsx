@@ -20,6 +20,7 @@ import { CongratsPanel } from '../ui/CongratsPanel.tsx';
 import { BuildingPanel, CivicPanel, CommercePanel, StreetPanel } from '../ui/PlacePanels.tsx';
 import { PlotPanel } from '../ui/PlotPanel.tsx';
 import { LotPanel } from '../ui/LotPanel.tsx';
+import { PalmaPanel } from '../ui/PalmaPanel.tsx';
 import { CityPanel, CoinsPanel, GazettePanel } from '../ui/SocialPanels.tsx';
 import { RankPanel } from '../ui/RankPanel.tsx';
 import { PanelCrash } from '../ui/kit.tsx';
@@ -37,6 +38,7 @@ function PanelView({ panel }: { readonly panel: Panel }): React.JSX.Element {
     case 'commerce': return <CommercePanel key={panel.id} id={panel.id} />;
     case 'street': return <StreetPanel key={panel.id} id={panel.id} />;
     case 'lot': return <LotPanel key={panel.id} id={panel.id} />;
+    case 'palma': return <PalmaPanel key={panel.id} id={panel.id} />;
     case 'auth': return <AuthPanel />;
     case 'me': return <MePanel />;
     case 'avatar': return <AvatarPanel />;

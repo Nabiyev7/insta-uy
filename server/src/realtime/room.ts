@@ -1,5 +1,6 @@
 /** Ko'p o'yinchi holati: tarmoqsiz, sinab bo'ladigan mantiq. */
 import { CITY_HALF } from '../../../packages/shared/src/masterplan/geometry.ts';
+import { WORLD_MAX } from '../../../packages/shared/src/palma/geometry.ts';
 import { ANIM, MAX_ANIM, sanitizeAvatar, type AvatarLook } from '../../../packages/shared/src/catalog.ts';
 import { ChatLog, authorKey, type ChatMessage, type ChatResult } from './chat.ts';
 
@@ -29,7 +30,8 @@ export interface PresenceRow { readonly u: string; readonly d: readonly number[]
 /** Bitta tik: kimga qaysi ro'yxat; `partial` — faqat yaqinlar (uzoqdagilar bu tikda yangilanmaydi, o'chirilmaydi). */
 export interface TickSnapshot { readonly list: readonly Snapshot[]; readonly partial: boolean }
 
-const BOUND = CITY_HALF + 200;
+/** 37-qadam: Palma orol shahar chegarasidan janubi-sharqqa chiqadi. */
+const BOUND = Math.max(CITY_HALF, WORLD_MAX) + 200;
 const VIEW_RADIUS = 140;
 /** Mashinada tez harakatlanadi — ko'rish radiusi kattaroq (20-qadam D). */
 const CAR_RADIUS = 220;

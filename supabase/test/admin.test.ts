@@ -16,7 +16,7 @@ const user = async (role = 'user'): Promise<string> => {
   await sql('update profiles set role = $2, coins = 100 where user_id = $1', [uid, role]);
   return uid;
 };
-const plotOf = async (where: string): Promise<string> => (await sql(`select id from plots p where ${where} and not exists (select 1 from plot_state s where s.plot_id = p.id) order by id limit 1`))[0]!.id as string;
+const plotOf = async (where: string): Promise<string> => (await sql(`select id from plots p where ${where} and not exists (select 1 from plot_state s where s.plot_id = p.id) and not exists (select 1 from plots_removed r where r.plot_id = p.id) order by id limit 1`))[0]!.id as string;
 const coins = async (uid: string): Promise<number> => (await sql('select coins from profiles where user_id = $1', [uid]))[0]!.coins as number;
 
 beforeAll(async () => { db = await openDb(); await db.query("update settings set value = 'true' where key = 'treasure_enabled'"); });

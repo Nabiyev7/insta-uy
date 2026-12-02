@@ -6,13 +6,15 @@ import { distanceFrom, type View } from '../logic/view.ts';
 import type { LabelInfo } from './labels.ts';
 import type { SignInfo } from './signs.ts';
 
-const BIG = new Set(['crane', 'office', 'office_low', 'bank', 'agentlik', 'novostroyka', 'choyxona', 'maktab', 'stadium', 'bridge', 'hero_statue', 'plaza_fountain', 'billboard', 'kafe', 'sport']);
-const TREES: Readonly<Record<string, string>> = { tree_chinor: 'tree_chinor_lod', tree_round: 'tree_round_lod', tree_wide: 'tree_round_lod', tree_tall: 'tree_terak_lod', tree_terak: 'tree_terak_lod', tree_archa: 'tree_archa' };
+const BIG = new Set(['crane', 'office', 'office_low', 'bank', 'agentlik', 'novostroyka', 'choyxona', 'maktab', 'stadium', 'bridge', 'hero_statue', 'plaza_fountain', 'billboard', 'kafe', 'sport', 'palma_ark', 'mayoq', 'monorels', 'palma_fonar']);
+const TREES: Readonly<Record<string, string>> = { daraxt_palma: 'daraxt_palma', tree_chinor: 'tree_chinor_lod', tree_round: 'tree_round_lod', tree_wide: 'tree_round_lod', tree_tall: 'tree_terak_lod', tree_terak: 'tree_terak_lod', tree_archa: 'tree_archa' };
 /** Uzoq shakli balandroq chizilgan daraxtlar shu nisbatda kichrayadi. */
 const TREE_FIT: Readonly<Record<string, number>> = { tree_tall: 0.72 };
 /** Yaqinda to'liq, uzoqda sodda shakl. */
 const CIVIC_LODS: Readonly<Record<string, string>> = Object.fromEntries(CIVIC.map((c) => [c.id, `${c.id}_lod`]));
 const FAR_LODS: Readonly<Record<string, string>> = { shop: 'shop_lod', office_low: 'office_low_lod' };
+/** 37-qadam: Palma orol arkasi uzoqdan sodda shaklda. */
+const PALMA_LODS: Readonly<Record<string, string>> = { palma_ark: 'palma_ark_lod' };
 const LUXE_LODS: Readonly<Record<string, string>> = Object.fromEntries([...LUXE_MODELS].map((m) => [m, `${m}_lod`]));
 /** Lyuks bezak shu masofadan (mayda bezaklar ko'rinadigan masofaning ulushi) sodda shaklda. */
 const LUXE_NEAR = 0.6;
@@ -141,6 +143,8 @@ const collectPlots = (v: View, src: CollectSource, maxLabels: number): PlotResul
 const staticItem = (v: View, it: Item, d: number): Item | null => {
   const civic = CIVIC_LODS[it.model];
   if (civic) return d < v.near * CIVIC_NEAR ? it : asLod(it, civic);
+  const palma = PALMA_LODS[it.model];
+  if (palma) return d < v.near * CIVIC_NEAR ? it : asLod(it, palma);
   if (d < v.near || BIG.has(it.model)) return it;
   const tree = TREES[it.model];
   if (tree) return d < v.tree ? asLod(it, tree, TREE_FIT[it.model]) : null;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from 'three';
-import { DEFAULT_AVATAR, districtAt, hash01, inLake, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
+import { DEFAULT_AVATAR, districtAt, hash01, isPalmaWater, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
 import { camera as cam, city, director, here, player, remotes, session, snapshotters, transition } from '../app/runtime.ts';
 import { getApp, setApp, useApp } from '../app/store.ts';
 import { MIN_HEIGHT } from '../logic/cityCamera.ts';
@@ -104,7 +104,7 @@ export function PlayerLayer({ plan, kit }: PlayerLayerProps): null {
       if (spec) vehicles.push(carItem(spec.model, spec.scale, r.x, y, r.z, r.yaw));
       else bodies.push({ x: r.x, y, z: r.z, yaw: r.yaw, anim: r.anim, look: DEFAULT_AVATAR, phase: hash01(r.id) * 10 });
     }
-    if (isPeopleVisible()) for (const n of npcs) if (n.x < NPC_HIDDEN && !inLake(n.x, n.z)) bodies.push({ x: n.x, y: groundHeight(n.x, n.z, []), z: n.z, yaw: n.yaw, anim: n.pause > 0 ? 0 : 1, look: n.look, phase: n.seed, scale: 0.92 + (n.seed % 5) * 0.03 });
+    if (isPeopleVisible()) for (const n of npcs) if (n.x < NPC_HIDDEN && !isPalmaWater(n.x, n.z)) bodies.push({ x: n.x, y: groundHeight(n.x, n.z, []), z: n.z, yaw: n.yaw, anim: n.pause > 0 ? 0 : 1, look: n.look, phase: n.seed, scale: 0.92 + (n.seed % 5) * 0.03 });
     avatars.update(bodies, seconds);
     cars.set(vehicles);
     const named = isPeopleVisible() ? [...remotes.values()].filter((r) => r.nick && r.anim !== ANIM_AWAY).slice(0, 12) : [];

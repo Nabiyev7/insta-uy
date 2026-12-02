@@ -9,6 +9,7 @@ import { pickNearest, type PickBox, type Ray } from '../logic/motion.ts';
 import { commerceSolid, pickHeight } from '../logic/placement.ts';
 import { worldIndex } from '../logic/worldIndex.ts';
 import { lotSpots } from '../logic/lots.ts';
+import { palmaPlotAt } from '../logic/palmaLayout.ts';
 import { activeMarkers } from './markers.ts';
 
 const TAP_MOVE = 8;
@@ -65,7 +66,13 @@ export const attachPicking = (el: HTMLCanvasElement, camera: Camera, plan: Maste
     const dir = new Vector3(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
     const ray: Ray = { ox: camera.position.x, oy: camera.position.y, oz: camera.position.z, dx: dir.x, dy: dir.y, dz: dir.z };
     const id = activeMarkers.current?.hit(e.clientX - r.left, e.clientY - r.top, r, camera) ?? pickNearest(ray, boxes(plan));
-    if (id) openPicked(id);
+    if (id) { openPicked(id); return; }
+    // 37-qadam: Palma orol uchastkasi (yer tekisligida) — "Tez kunda" oynasi.
+    if (ray.dy < -1e-3) {
+      const t = -ray.oy / ray.dy;
+      const palma = palmaPlotAt(ray.ox + ray.dx * t, ray.oz + ray.dz * t);
+      if (palma) openRoot({ kind: 'palma', id: palma.id });
+    }
   };
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointermove', move);

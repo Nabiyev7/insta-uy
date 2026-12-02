@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { PHOTO_DEFAULT, type PhotoSettings } from '../logic/photo.ts';
-import { decodePlan, type EncodedPlan, type Lang, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
+import { applyPalma, decodePlan, type EncodedPlan, type Lang, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
 import { FIREWORKS_SECONDS } from '../../../../packages/shared/src/premiumDecor.ts';
 import { setCatalog, type CatalogRow, type SetRow } from '../logic/decorCatalog.ts';
 import type { Construction } from '../logic/construction.ts';
@@ -13,7 +13,7 @@ import { rpc, type Boot, type CityRow, type Profile, snap, snapCity } from './ap
 
 export type Panel =
   | { readonly kind: 'plot' | 'bio' | 'yard'; readonly id: string } | { readonly kind: 'congrats'; readonly id: string; /** Bor bo'lsa — level oshdi, aks holda uy qurildi. */ readonly tier?: number }
-  | { readonly kind: 'civic'; readonly id: string } | { readonly kind: 'gifts'; readonly to?: string } | { readonly kind: 'building'; readonly id: number } | { readonly kind: 'commerce'; readonly id: string } | { readonly kind: 'street'; readonly id: number } | { readonly kind: 'lot'; readonly id: string }
+  | { readonly kind: 'civic'; readonly id: string } | { readonly kind: 'gifts'; readonly to?: string } | { readonly kind: 'building'; readonly id: number } | { readonly kind: 'commerce'; readonly id: string } | { readonly kind: 'street'; readonly id: number } | { readonly kind: 'lot'; readonly id: string } | { readonly kind: 'palma'; readonly id: string }
   | { readonly kind: 'auth' | 'me' | 'map' | 'rank' | 'coins' | 'notes' | 'city' | 'gazette' | 'settings' | 'help' | 'rules' | 'avatar' | 'orders' | 'menu' | 'ads' | 'privacy' | 'chat' | 'shop' | 'cars' };
 export type Stage = 'loading' | 'intro' | 'play' | 'error';
 export interface Toast { readonly id: number; readonly text: string; readonly isError: boolean }
@@ -172,7 +172,8 @@ const toHouse = (r: CityRow): HouseState => ({ plot: r[0], nick: r[1], tier: r[2
 export const loadPlan = async (): Promise<void> => {
   const res = await fetch('/assets/masterplan.json');
   if (!res.ok) throw new Error(`Bosh reja: ${res.status}`);
-  const plan = decodePlan((await res.json()) as EncodedPlan);
+  // 37-qadam: eski reja + Palma orol (lagunadagi uchastka va yo'llar chizilmaydi; ID'lar o'zgarmaydi).
+  const plan = applyPalma(decodePlan((await res.json()) as EncodedPlan));
   setApp({ plan, plotById: new Map(plan.plots.map((p) => [p.id, p])) });
 };
 export const refreshBoot = async (): Promise<Boot> => {

@@ -6,6 +6,7 @@ import { useT } from '../app/i18n.ts';
 import { goToPoint } from '../app/modes.ts';
 import { getApp, openPanel, useApp } from '../app/store.ts';
 import { findAddress } from '../logic/search.ts';
+import { PALMA_GATE } from '../logic/palmaLayout.ts';
 import { Icon } from './icons.tsx';
 import { LoadState, Sheet, useLoad } from './kit.tsx';
 import { MAP_SIZE, drawBigMap, fromMap } from './mapCanvas.ts';
@@ -62,6 +63,7 @@ export function MapPanel(): React.JSX.Element {
       <canvas ref={ref} className="bigmap" width={MAP_SIZE} height={MAP_SIZE} onClick={go} aria-label={t('map')} />
       <div className="row">
         <button type="button" className="btn small soft" onClick={() => goToPoint(0, 40)}><Icon name="plaza" />{t('plaza')}</button>
+        <button type="button" className="btn small soft" onClick={() => goToPoint(PALMA_GATE.x, PALMA_GATE.z, PALMA_GATE.yaw)}><Icon name="star" />{t('palma')}</button>
         {plots.map((p) => <button type="button" key={p.plot} className="btn small" onClick={() => goToPlot(p.plot)}><Icon name="home" />{t('me')}</button>)}
       </div>
     </Sheet>

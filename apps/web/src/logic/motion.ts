@@ -1,8 +1,10 @@
-import { CITY_HALF, LAKE, inLake } from '../../../../packages/shared/src/index.ts';
+import { CITY_HALF, WORLD_MAX, isPalmaWater } from '../../../../packages/shared/src/index.ts';
 import type { Solid } from './item.ts';
 
 export const PLAYER_RADIUS = 0.45;
 export const CITY_LIMIT = CITY_HALF + 60;
+/** 37-qadam: janubi-sharqda Palma orol bilan shahar kengaygan. */
+export const CITY_LIMIT_MAX = WORLD_MAX;
 
 export interface Point { readonly x: number; readonly z: number }
 
@@ -16,18 +18,20 @@ const pushOut = (p: Point, s: Solid, radius: number): Point => {
   return ox < oz ? { x: p.x + (dx < 0 ? -ox : ox), z: p.z } : { x: p.x, z: p.z + (dz < 0 ? -oz : oz) };
 };
 
-const keepOffLake = (p: Point, hasBridge: boolean): Point => {
-  if (!inLake(p.x, p.z, 1)) return p;
-  if (hasBridge && Math.abs(p.x - LAKE.x) < 4) return p;
-  const a = Math.atan2((p.z - LAKE.z) / (LAKE.rz + 1), (p.x - LAKE.x) / (LAKE.rx + 1));
-  return { x: LAKE.x + Math.cos(a) * (LAKE.rx + 1.05), z: LAKE.z + Math.sin(a) * (LAKE.rz + 1.05) };
+/** 37-qadam: laguna suviga kirib bo'lmaydi (orol, ko'prik va qirg'oq — quruqlik); suvga tegsa o'q bo'ylab sirpanadi. */
+const keepOffWater = (from: Point, to: Point): Point => {
+  if (!isPalmaWater(to.x, to.z)) return to;
+  if (!isPalmaWater(to.x, from.z)) return { x: to.x, z: from.z };
+  if (!isPalmaWater(from.x, to.z)) return { x: from.x, z: to.z };
+  return from;
 };
 
-export const movePlayer = (from: Point, dx: number, dz: number, solids: readonly Solid[], hasBridge = false, radius = PLAYER_RADIUS): Point => {
+/** `hasBridge` — eski ko'l ko'prigi loyihasi (ko'l endi laguna ichida; parametr moslik uchun qoldi). */
+export const movePlayer = (from: Point, dx: number, dz: number, solids: readonly Solid[], _hasBridge = false, radius = PLAYER_RADIUS): Point => {
   const target = { x: from.x + dx, z: from.z + dz };
   const pushed = solids.reduce<Point>((p, s) => pushOut(p, s, radius), target);
-  const dry = keepOffLake(pushed, hasBridge);
-  const clamp = (v: number): number => Math.max(-CITY_LIMIT, Math.min(CITY_LIMIT, v));
+  const dry = keepOffWater(from, pushed);
+  const clamp = (v: number): number => Math.max(-CITY_LIMIT, Math.min(CITY_LIMIT_MAX, v));
   return { x: clamp(dry.x), z: clamp(dry.z) };
 };
 

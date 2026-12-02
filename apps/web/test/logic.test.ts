@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
 import { describe, expect, test } from 'vitest';
-import { FENCE_RANK, GATE_RANK, LAKE, LEVEL_FENCE, LEVEL_GATE, MAX_TIER, MIN_TIER, TIERS, decodePlan, levelYard, footprint, inLake, type EncodedPlan } from '../../../packages/shared/src/index.ts';
+import { FENCE_RANK, GATE_RANK, LAGOON, LEVEL_FENCE, MAIN_Y, isPalmaWater, onPalma, palmaToWorld, LEVEL_GATE, MAX_TIER, MIN_TIER, TIERS, decodePlan, levelYard, footprint, inLake, type EncodedPlan } from '../../../packages/shared/src/index.ts';
 import { daylightAt, leafTint, snowAmount } from '../src/logic/atmosphere.ts';
 import { frameAt } from '../src/logic/cameraPath.ts';
-import { CITY_LIMIT, cameraDistance, lerpAngle, movePlayer, pickNearest, rayBox } from '../src/logic/motion.ts';
+import { CITY_LIMIT, CITY_LIMIT_MAX, cameraDistance, lerpAngle, movePlayer, pickNearest, rayBox } from '../src/logic/motion.ts';
 import {
   buildingItem, buildingSolid, commerceItem, commerceSolid, expansionItems, houseItem, houseJitter, houseSolid, pickHeight, plotItems, projectItems, shadeOf,
   type HouseState,
@@ -174,11 +174,24 @@ describe('harakat', () => {
     expect(movePlayer({ x: 0, z: 0 }, 1, 1, [wall])).toEqual({ x: 1, z: 1 });
     expect(movePlayer({ x: 10, z: -3 }, 0, 1, [wall]).z).toBeCloseTo(-2.45);
   });
-  test('ko‘lga kirmaydi, ko‘prikdan o‘tadi, shahar chegarasi', () => {
-    const p = movePlayer({ x: LAKE.x - LAKE.rx + 20, z: LAKE.z }, 0, 0, []);
-    expect(inLake(p.x, p.z, 0.9)).toBe(false);
-    expect(movePlayer({ x: LAKE.x, z: LAKE.z }, 0, 0, [], true)).toEqual({ x: LAKE.x, z: LAKE.z });
-    expect(movePlayer({ x: CITY_LIMIT - 1, z: 0 }, 500, 0, []).x).toBe(CITY_LIMIT);
+  test('laguna suviga kirmaydi, ko‘prik va oroldan yuradi, shahar chegarasi (orol bilan kengaygan)', () => {
+    // Qirg'oqdan suvga: to'xtaydi (suvga tushmaydi).
+    let p = { x: 1000, z: 660 };
+    for (let i = 0; i < 40; i++) p = movePlayer(p, 0, 2, []);
+    expect(isPalmaWater(p.x, p.z)).toBe(false);
+    expect(p.z).toBeLessThan(LAGOON.z0 + LAGOON.shore + 1);
+    // Ko'prik bo'ylab orolga o'tadi; ko'prikdan yonga — suvga tushmaydi.
+    let q = { x: 706, z: 706 };
+    for (let i = 0; i < 60; i++) q = movePlayer(q, Math.SQRT1_2 * 2, Math.SQRT1_2 * 2, []);
+    expect(onPalma(q.x, q.z)).toBe(true);
+    expect(Math.hypot(q.x - 706, q.z - 706)).toBeGreaterThan(110);
+    const [bx, bz] = palmaToWorld(0, MAIN_Y + 30);
+    let side = { x: bx, z: bz };
+    for (let i = 0; i < 30; i++) side = movePlayer(side, -Math.SQRT1_2 * 2, Math.SQRT1_2 * 2, []);
+    expect(isPalmaWater(side.x, side.z)).toBe(false);
+    expect(movePlayer({ x: -CITY_LIMIT + 1, z: 0 }, -500, 0, []).x).toBe(-CITY_LIMIT);
+    expect(movePlayer({ x: 1400, z: -1400 }, 0, -500, []).z).toBe(-CITY_LIMIT);
+    expect(CITY_LIMIT_MAX).toBeGreaterThan(LAGOON.x1);
   });
   test('kamera devor orqasida qolmaydi', () => {
     expect(cameraDistance({ x: 5, z: 0 }, 1, 0, 6, 2, [wall])).toBeLessThan(3);

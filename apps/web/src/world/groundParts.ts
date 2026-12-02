@@ -1,7 +1,7 @@
 /** Yer bo'lagi nimalardan yig'iladi: maysa, uchastka, yo'l, bordyur, maydon qoplamasi. */
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import {
-  CITY_HALF, HILL, HILL_EDGE, LAKE, RING, RIVER, SpatialIndex, ZONES, fromLocal, hash01, inBox, padHeight, rotatedSize, terrainHeight, type Building, type MasterPlan, type Plot, type Road,
+  CITY_HALF, HILL, HILL_EDGE, LAGOON, LAGOON_CAPES, RING, RIVER, SpatialIndex, inLagoon, ZONES, fromLocal, hash01, inBox, padHeight, rotatedSize, terrainHeight, type Building, type MasterPlan, type Plot, type Road,
 } from '../../../../packages/shared/src/index.ts';
 import { PAVE, PAVE_RINGS, PAVING, PLAZA_AISLES, type PaveKind, type PaveRing } from '../logic/paving.ts';
 import { isOnRoad } from '../logic/roadGrid.ts';
@@ -274,15 +274,6 @@ const addAisles = (out: Layers, chunk: Rect): void => {
     }
   }
 };
-const LAKE_PARTS = 96;
-const addLakeShore = (out: Layers, chunk: Rect): void => {
-  const at = (t: number, m: number): P3 => [LAKE.x + Math.cos(t) * (LAKE.rx + m), 0, LAKE.z + Math.sin(t) * (LAKE.rz + m)];
-  for (let i = 0; i < LAKE_PARTS; i++) {
-    const [a, b] = [(i / LAKE_PARTS) * Math.PI * 2, ((i + 1) / LAKE_PARTS) * Math.PI * 2];
-    const mid = at((a + b) / 2, 4);
-    if (holds(chunk, mid[0], mid[2])) out.walk.quad(at(a, 11), at(a, -1), at(b, -1), at(b, 11), C.sand);
-  }
-};
 const APT_HALF = 25;
 /** Ko'p qavatli uy: old yo'lagi, hovli maydonchasi va orqadagi avtoturargoh. */
 const addBuildingYard = (out: Layers, b: Building, chunk: Rect): void => {
@@ -300,11 +291,10 @@ export const addPaving = (out: Layers, plan: MasterPlan, chunk: Rect): void => {
   for (const b of plan.buildings) addBuildingYard(out, b, chunk);
   for (const { box, kind, level } of PAVING) {
     const part = clip(box, chunk);
-    if (part) (level === 0 ? out.low : out.walk).rect(...part, PAVE_COLOR[kind]);
+    if (part && !inLagoon((part[0] + part[2]) / 2, (part[1] + part[3]) / 2)) (level === 0 ? out.low : out.walk).rect(...part, PAVE_COLOR[kind]);
   }
   for (const r of PAVE_RINGS) addRing(r.level === 0 ? out.walk : out.high, r, chunk, PAVE_COLOR[r.kind]);
   addAisles(out, chunk);
-  addLakeShore(out, chunk);
 };
 export const addMeadow = (out: Layers, strips: readonly { readonly x: number; readonly z: number; readonly w: number; readonly d: number; readonly angle?: number }[], chunk: Rect): void => {
   for (const r of strips) {
@@ -312,10 +302,34 @@ export const addMeadow = (out: Layers, strips: readonly { readonly x: number; re
     for (let i = 0; i < n; i++) {
       const [u0, u1] = [(i / n - 0.5) * r.w, ((i + 1) / n - 0.5) * r.w];
       const [mx, mz] = fromLocal(r, (u0 + u1) / 2, 0);
-      if (!holds(chunk, mx, mz) || mx > CITY_HALF - RIVER.half * 0.6 || Math.hypot(mx - LAKE.x, mz - LAKE.z) < LAKE.rx + 10) continue;
+      if (!holds(chunk, mx, mz) || mx > CITY_HALF - RIVER.half * 0.6 || inLagoon(mx, mz, 4)) continue;
       const at = (u: number, v: number): P3 => { const [x, z] = fromLocal(r, u, v); return [x, 0, z]; };
       out.low.quad(at(u0, r.d / 2), at(u1, r.d / 2), at(u1, -r.d / 2), at(u0, -r.d / 2), C.meadow);
     }
   }
 };
 export const GRASS = C.grass;
+
+/** 37-qadam: shahar maysasi laguna (Palma orol) o'rnida teshik bilan — suv va orol `palmaGround.ts` da. */
+const CORNER_PARTS = 12;
+export const addBaseGrass = (out: Layers, chunk: Rect, color: Color): void => {
+  const { x0, z0, x1, z1, r } = LAGOON;
+  if (chunk[2] <= x0 || chunk[3] <= z0 || chunk[0] >= x1 || chunk[1] >= z1) { out.base.rect(...chunk, color); return; }
+  for (const part of [[chunk[0], chunk[1], x0, chunk[3]], [x1, chunk[1], chunk[2], chunk[3]], [x0, chunk[1], x1, z0], [x0, z1, x1, chunk[3]]] as const) {
+    const c = clip(part, chunk);
+    if (c) out.base.rect(...c, color);
+  }
+  for (const [a, b, c, d] of LAGOON_CAPES) {
+    const part = clip([Math.max(a, x0), Math.max(b, z0), Math.min(c, x1), Math.min(d, z1)], chunk);
+    if (part) out.base.rect(...part, color);
+  }
+  // Yumaloq burchaklar: kvadrat burchagi minus chorak doira (bo'lak markazni o'z ichiga olgan bo'lakda chiziladi).
+  for (const [kx, kz, cx, cz] of [[x0, z0, x0 + r, z0 + r], [x1, z0, x1 - r, z0 + r], [x1, z1, x1 - r, z1 - r], [x0, z1, x0 + r, z1 - r]] as const) {
+    if (!holds(chunk, (kx + cx) / 2, (kz + cz) / 2)) continue;
+    const a0 = Math.atan2(kz - cz, kx - cx) - Math.PI / 4;
+    for (let i = 0; i < CORNER_PARTS; i++) {
+      const [t0, t1] = [a0 + (i / CORNER_PARTS) * (Math.PI / 2), a0 + ((i + 1) / CORNER_PARTS) * (Math.PI / 2)];
+      out.base.tri([kx, 0, kz], [cx + Math.cos(t0) * r, 0, cz + Math.sin(t0) * r], [cx + Math.cos(t1) * r, 0, cz + Math.sin(t1) * r], color);
+    }
+  }
+};

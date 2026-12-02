@@ -1,8 +1,8 @@
 /** Yer, yo'l, maydon — 375 m bo'laklar (chunk streaming). */
 import { Group, Mesh, type MeshLambertMaterial } from 'three';
-import { inLake, padHeight, rotatedSize, riverStrips, terrainHeight, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
+import { isPalmaWater, padHeight, rotatedSize, riverStrips, terrainHeight, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
 import { createKitMaterial } from './kit.ts';
-import { GRASS, LAYER_NAMES, addMarks, addMeadow, addPaving, addPlot, addRoads, emptyLayers, type Layers, type Rect } from './groundParts.ts';
+import { GRASS, LAYER_NAMES, addBaseGrass, addMarks, addMeadow, addPaving, addPlot, addRoads, emptyLayers, type Layers, type Rect } from './groundParts.ts';
 
 const CHUNK = 375;
 /** Baland kameradan ko'riladigan yer: kattaroq bo'laklar, mayda chiziqlarsiz (draw call kam). */
@@ -15,7 +15,7 @@ export interface GroundState { readonly openDistricts: ReadonlySet<number> }
 const buildChunk = (plan: MasterPlan, cx: number, cz: number, state: GroundState, size: number, hasTop: boolean): Layers => {
   const rect: Rect = [cx * size, cz * size, (cx + 1) * size, (cz + 1) * size];
   const out = emptyLayers();
-  out.base.rect(...rect, GRASS);
+  addBaseGrass(out, rect, GRASS);
   addMeadow(out, RIVERBANK, rect);
   for (const p of plan.plots) {
     if (p.type === 'kvartira' || p.x < rect[0] || p.x >= rect[2] || p.z < rect[1] || p.z >= rect[3]) continue;
@@ -106,4 +106,4 @@ export const groundHeight = (x: number, z: number, nearbyPlots: readonly Plot[])
   });
   return p ? padHeight(p) : h;
 };
-export const isWater = (x: number, z: number): boolean => inLake(x, z);
+export const isWater = (x: number, z: number): boolean => isPalmaWater(x, z);

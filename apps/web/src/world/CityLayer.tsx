@@ -2,7 +2,9 @@ import { SCENERY } from '../../../../packages/shared/src/sceneryData.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera } from 'three';
-import { SpatialIndex, dayFraction, holidayOf, seasonOf, weatherOf, type MasterPlan } from '../../../../packages/shared/src/index.ts';
+import { PALMA_O, SpatialIndex, dayFraction, holidayOf, inLagoon, seasonOf, weatherOf, type MasterPlan } from '../../../../packages/shared/src/index.ts';
+import { BRIDGE_REFLECTIONS, PALMA_CRANES, WATER_Y, palmaItems, palmaLabels } from '../logic/palmaLayout.ts';
+import { PalmaGround } from './palmaGround.ts';
 import { daylightAt, leafTint, snowAmount } from '../logic/atmosphere.ts';
 import { PHOTO_NIGHT_GLOW, lightOf } from '../logic/photo.ts';
 import type { Item } from '../logic/item.ts';
@@ -33,7 +35,15 @@ import { Beacons, Markers, Selection, activeBeacons, activeMarkers } from './mar
 import { showClaimMarks, waitingPlots } from '../logic/lively.ts';
 import { Pools } from './pools.ts';
 import { Boards, Signs } from './signs.ts';
-import { Lake, Sky } from './sky.ts';
+import { Sky } from './sky.ts';
+
+/** 37-qadam: Palma orol modellari (palma-kit.glb) — kamera orolga shu masofagacha yaqinlashganda yuklanadi. */
+const PALMA_KIT_URL = '/assets/palma-kit.glb';
+const PALMA_LOAD_RANGE = 1900;
+/** Orol yorliqlari ("Tez kunda", "Tez orada: …") shu masofagacha. */
+const PALMA_LABEL_RANGE = 320;
+/** Qurilish kranlari aylanish tezligi (rad/s); kuchsiz telefonda harakatsiz. */
+const CRANE_SPIN = 0.05;
 
 const WHITE_COLOR = new Color('#ffffff');
 const VIDEO_BOOST = 1.5;
@@ -105,6 +115,14 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     void loadPremiumKit(kit, PREMIUM_KIT_URL).then((ok) => { if (alive && ok) setPremiumReady(true); });
     return () => { alive = false; };
   }, [hasDesign, premiumReady, kit]);
+  // 37-qadam: palma-kit — orolga yaqinlashganda (useFrame ichida) bir marta yuklanadi.
+  const [palmaReady, setPalmaReady] = useState(false);
+  const palmaAsked = useRef(false);
+  const askPalma = (x: number, z: number): void => {
+    if (palmaAsked.current || Math.hypot(x - PALMA_O, z - PALMA_O) > PALMA_LOAD_RANGE) return;
+    palmaAsked.current = true;
+    void loadPremiumKit(kit, PALMA_KIT_URL).then((ok) => { if (ok) setPalmaReady(true); else palmaAsked.current = false; });
+  };
   const authState = useApp((s) => s.authState);
   const boot = useApp((s) => s.boot);
   const catalog = useApp((s) => s.catalog);
@@ -112,7 +130,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const index = useMemo(() => worldIndex(plan), [plan]);
 
   const world = useMemo(() => ({
-    pools: new Pools(kit), ground: new Ground(plan, { openDistricts: new Set() }), farGround: new Ground(plan, { openDistricts: new Set() }, { chunk: FAR_CHUNK, hasTop: false }), sky: new Sky(), lake: new Lake(), labels: new Labels(), nicks: new FarNicks(), signs: new Signs(), boards: new Boards(), markers: new Markers(), selection: new Selection(), works: new Pools(kit), beacons: new Beacons(), lamps: new LampPools(),
+    pools: new Pools(kit), ground: new Ground(plan, { openDistricts: new Set() }), farGround: new Ground(plan, { openDistricts: new Set() }, { chunk: FAR_CHUNK, hasTop: false }), sky: new Sky(), palma: new PalmaGround(), cranes: new Pools(kit), labels: new Labels(), nicks: new FarNicks(), signs: new Signs(), boards: new Boards(), markers: new Markers(), selection: new Selection(), works: new Pools(kit), beacons: new Beacons(), lamps: new LampPools(),
   }), [kit, plan]);
   const sun = useMemo(() => new DirectionalLight('#fff', 2), []);
   const hemi = useMemo(() => new HemisphereLight('#fff', '#c9d6b4', 1), []);
@@ -129,7 +147,9 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     const closed = plan.districts.filter((d) => !open.has(d.id)).flatMap((d) => closedDistrictItems(plan, d.id));
     const custom = SCENERY.map((o): Item => ({ model: o.m, x: Number(o.x), y: 0, z: Number(o.z), yaw: Number(o.r), sx: Number(o.s), sy: Number(o.s), sz: Number(o.s), wall: '#ffffff', roof: '#ffffff', glow: 0, seed: 0.5 }));
     const expanded = plan.expansions.filter((e) => houses.get(e.plotId)?.expanded).flatMap(expansionItems);
-    return new SpatialIndex([...closed, ...custom, ...expanded, ...projectItems(boot?.projects ?? []), ...holidayItems(holidayOf(Date.now()))]);
+    // 37-qadam: laguna o'rnidagi eski narsalar chizilmaydi; Palma orol narsalari qo'shiladi.
+    const old = [...closed, ...custom, ...expanded, ...projectItems(boot?.projects ?? []), ...holidayItems(holidayOf(Date.now()))].filter((i) => !inLagoon(i.x, i.z));
+    return new SpatialIndex([...old, ...palmaItems()]);
   }, [plan, open, boot, houses]);
   const commerce = useMemo(() => new SpatialIndex(plan.commerce.map(commerceItem)), [plan]);
 
@@ -139,7 +159,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     last.current = FRESH;
     world.ground.setState({ openDistricts: open });
     world.farGround.setState({ openDistricts: open });
-  }, [houses, open, extras, world, level, catalog, mine, profile?.free_used, profile?.plots.length, authState, premiumReady]);
+  }, [houses, open, extras, world, level, catalog, mine, profile?.free_used, profile?.plots.length, authState, premiumReady, palmaReady]);
   useEffect(() => { world.boards.setLang(lang); }, [lang, world]);
   // 36-qadam: bino egasi yoki auksion o'zgarsa — yorliqlar qayta.
   const lots = useApp((s) => s.lots);
@@ -152,7 +172,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
 
   useEffect(() => {
     scene.fog = fog;
-    const parts = [world.pools.group, world.ground.group, world.farGround.group, world.sky.group, world.lake.mesh, world.labels.group, world.nicks.mesh, world.signs.group, world.boards.mesh, world.markers.points, world.beacons.points, world.selection.group, world.works.group, world.lamps.mesh, sun, sun.target, hemi];
+    const parts = [world.pools.group, world.ground.group, world.farGround.group, world.sky.group, world.palma.group, world.cranes.group, world.labels.group, world.nicks.mesh, world.signs.group, world.boards.mesh, world.markers.points, world.beacons.points, world.selection.group, world.works.group, world.lamps.mesh, sun, sun.target, hemi];
     scene.add(...parts);
     activeMarkers.current = world.markers;
     activeBeacons.current = world.beacons;
@@ -172,11 +192,12 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
       world.markers.dispose();
       world.selection.dispose();
       world.works.dispose();
-      world.lake.mesh.geometry.dispose();
-      world.lake.mesh.material.dispose();
+      world.palma.dispose();
+      world.cranes.dispose();
     };
   }, [scene, world, sun, hemi, fog]);
 
+  useEffect(() => { world.lamps.setExtra(BRIDGE_REFLECTIONS.map(([x, z]) => [x, WATER_Y + 0.05 - 0.45, z] as const)); }, [world]);
   useEffect(() => {
     gl.shadowMap.enabled = q.hasShadows;
     sun.castShadow = q.hasShadows;
@@ -189,6 +210,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.25;
     world.pools.setShadows(q.hasShadows);
+    world.palma.setShadows(q.hasShadows);
+    world.cranes.setShadows(q.hasShadows);
     world.works.setShadows(q.hasShadows);
     kit.material.needsUpdate = true;
   }, [q, gl, sun, world, kit]);
@@ -222,7 +245,9 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     // Ekranga joylash kameraga bog'liq — `placeNow` (kadrlarda, tez-tez emas) yangi kamera bilan qiladi.
     // 36-qadam: egali binolar — oltin nik va "Egasi" lavhasi; auksiondagi bino — "Auksion".
     const lotTags = lotLabels(getApp().lots, lotSpots(plan), v.x, v.z, lang);
-    pending.current = { fixed: [...heroLabel, ...works, ...lotTags], detail: labels, nicks };
+    const palmaTags: LabelInfo[] = palmaLabels(lang).filter((l) => v.label > 0 && Math.hypot(l.x - v.x, l.z - v.z) < PALMA_LABEL_RANGE)
+      .map((l) => ({ key: l.key, text: l.text, kind: l.isSite ? 'plain' : 'gold', badge: null, icon: l.isSite ? 'bank' : 'star', x: l.x, y: l.y, z: l.z, size: l.isSite ? 1.3 : 1.1 }));
+    pending.current = { fixed: [...heroLabel, ...works, ...lotTags, ...palmaTags], detail: labels, nicks };
     placedAt.current = 0;
     placedCam.current = '';
   };
@@ -261,7 +286,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     const forced = app.isPhoto && director.pose === null ? lightOf(app.photo.light) : null;
     const light = forced ?? daylightAt(director.dayFraction ?? dayFraction(now, setting('day_minutes', 24)), weather);
     world.sky.update(light, x, z);
-    world.lake.update(seconds);
+    world.palma.update(seconds);
     // Tungi Foto kadrida derazalar va chiroqlar yorqinroq (umumiy yorqinlik pasaytirilgani uchun).
     kitUniforms.uNight.value = light.night * (forced && app.photo.light === 'night' ? PHOTO_NIGHT_GLOW : 1);
     world.boards.setNight(light.night);
@@ -299,6 +324,10 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     fog.far = v.fogFar;
     updateGround(v, isHigh);
     updateWorks();
+    askPalma(s.x, s.z);
+    // Qurilish kranlari sekin aylanadi (kuchsiz telefonda — harakatsiz).
+    const spin = level === 'low' ? 0 : clock.elapsedTime * CRANE_SPIN;
+    world.cranes.set(spin === 0 ? PALMA_CRANES : PALMA_CRANES.map((c, i) => ({ ...c, yaw: c.yaw + spin * (i % 2 ? 1 : -0.8) })));
     const app = getApp();
     // Oyna ochiq bo'lsa yorliqlar xira (panel ostida xalaqit bermasin).
     const dim = app.panel !== null ? 0.4 : 1;

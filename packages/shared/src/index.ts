@@ -11,3 +11,4 @@ export * from './center.ts';
 export * from './city.ts';
 export * from './validation.ts';
 export * from './wordfilter.ts';
+export * from './palma/index.ts';

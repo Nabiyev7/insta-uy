@@ -18,12 +18,19 @@ const kits = [
   { raw: path.join(root, 'assets/premium-kit.glb'), out: path.join(root, 'apps/web/public/assets/premium-kit.glb') },
 ];
 
-const log = execFileSync(findBlender(), ['-b', '--factory-startup', '-P', path.join(root, 'blender/scripts/build_city_kit.py'), '--', ...kits.map((k) => k.raw)], { encoding: 'utf8' });
-process.stdout.write(`${log.split('\n').filter((l) => /^KIT|Error|Traceback|File "/.test(l)).join('\n')}\n`);
+// 37-qadam: Palma orol modellari — alohida fayl (sayt orolga yaqinlashganda yuklaydi). `--palma` — faqat shu fayl.
+const palmaOnly = process.argv.includes('--palma');
+const palma = { raw: path.join(root, 'assets/palma-kit.glb'), out: path.join(root, 'apps/web/public/assets/palma-kit.glb') };
+const blender = (script, outs) => {
+  const log = execFileSync(findBlender(), ['-b', '--factory-startup', '-P', path.join(root, 'blender/scripts', script), '--', ...outs], { encoding: 'utf8' });
+  process.stdout.write(`${log.split('\n').filter((l) => /^KIT|Error|Traceback|File "/.test(l)).join('\n')}\n`);
+};
+if (!palmaOnly) blender('build_city_kit.py', kits.map((k) => k.raw));
+blender('build_palma_kit.py', [palma.raw]);
 
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-for (const { raw, out } of kits) {
+for (const { raw, out } of palmaOnly ? [palma] : [...kits, palma]) {
   const doc = await io.read(raw);
   for (const mesh of doc.getRoot().listMeshes()) {
     const semantics = mesh.listPrimitives()[0]?.listSemantics() ?? [];

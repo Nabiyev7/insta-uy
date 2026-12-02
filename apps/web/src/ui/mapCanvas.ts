@@ -1,13 +1,47 @@
 /** Katta xarita: shahar bir marta chiziladi, ustiga nomlar va o'yinchilar qo'yiladi. */
-import { CENTER_BOXES, CITY_HALF, CIVIC, HILL, LAKE, PLAZA_R, RIVER, SITES, ZONES, civicRect, rotatedSize, type ZoneId } from '../../../../packages/shared/src/index.ts';
+import {
+  CENTER_BOXES, CITY_HALF, CIVIC, CRESCENT_SEGMENTS, FRONDS, HILL, LAGOON, LAGOON_CAPES, MAIN_Y, PALMA, PLAZA_R, RIVER, SITES, TRUNK_BOT, TRUNK_TOP, T_Y, B_Y, WORLD_MAX, ZONES, civicRect, palmaToWorld, rotatedSize, type ZoneId,
+} from '../../../../packages/shared/src/index.ts';
 import { here, remotes } from '../app/runtime.ts';
 import { getApp } from '../app/store.ts';
 import { ICONS, type IconName } from './icons.tsx';
 
 export const MAP_SIZE = 1100;
-const SPAN = (CITY_HALF + 50) * 2;
-export const toMap = (v: number): number => ((v + SPAN / 2) / SPAN) * MAP_SIZE;
-export const fromMap = (v: number): number => (v / MAP_SIZE) * SPAN - SPAN / 2;
+/** 37-qadam: xarita janubi-sharqda Palma orol bilan kengaygan. */
+const LO = -CITY_HALF - 50;
+const SPAN = WORLD_MAX + 20 - LO;
+export const toMap = (v: number): number => ((v - LO) / SPAN) * MAP_SIZE;
+export const fromMap = (v: number): number => (v / MAP_SIZE) * SPAN + LO;
+
+/** Laguna va orol (barglar, tana, toj, yarim oy, ko'prik). */
+const drawPalma = (g: CanvasRenderingContext2D, k: number): void => {
+  const { x0, z0, x1, z1, r } = LAGOON;
+  g.fillStyle = '#6dbfe6';
+  g.beginPath();
+  g.roundRect(toMap(x0), toMap(z0), (x1 - x0) * k, (z1 - z0) * k, r * k);
+  g.fill();
+  g.fillStyle = '#d7edbf';
+  for (const [a, b, c, d] of LAGOON_CAPES) g.fillRect(toMap(Math.max(a, x0)), toMap(b), (c - Math.max(a, x0)) * k, (d - b) * k);
+  const P = (lx: number, ly: number): readonly [number, number] => { const [x, z] = palmaToWorld(lx, ly); return [toMap(x), toMap(z)]; };
+  const line = (a: readonly [number, number], b: readonly [number, number], w: number, color: string, cap: CanvasLineCap = 'round'): void => {
+    g.strokeStyle = color; g.lineWidth = w * k; g.lineCap = cap;
+    g.beginPath(); g.moveTo(...P(...a)); g.lineTo(...P(...b)); g.stroke();
+  };
+  for (const [color, inset] of [['#f1dea8', 0], ['#9ccf73', PALMA.beach * 2]] as const) {
+    for (const f of FRONDS) line(f.base, f.tip, PALMA.frondW - inset, color);
+    line([0, B_Y], [0, T_Y], PALMA.spineW - inset, color, 'butt');
+    for (const [a0, a1] of CRESCENT_SEGMENTS) {
+      g.strokeStyle = color; g.lineWidth = (PALMA.cresW - inset) * k; g.lineCap = 'round';
+      g.beginPath();
+      for (let a = a0; a <= a1; a += 2) { const t = (a * Math.PI) / 180; const [x, y] = P(Math.cos(t) * PALMA.rc, Math.sin(t) * PALMA.rc); if (a === a0) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.stroke();
+    }
+  }
+  line([0, TRUNK_BOT], [0, TRUNK_TOP], PALMA.trunkW, '#efe6d4', 'butt');
+  line([0, MAIN_Y - 10], [0, TRUNK_BOT], PALMA.bridgeW, '#efe6d4', 'butt');
+  line([0, MAIN_Y - 10], [0, TRUNK_TOP], 8, '#8b8f97', 'butt');
+  g.lineCap = 'butt';
+};
 
 const TIER_COLORS = ['#e08a6d', '#e08a6d', '#de7c5e', '#d9604a', '#b5562f', '#b5452f', '#a2394a', '#8f3fa0', '#7a35b0', '#d39b1f', '#f0b90b'];
 const ZONE_COLORS: readonly (readonly [ZoneId, string])[] = [['bulvar', '#7fc25a'], ['bulvarKichik', '#7fc25a'], ['mamuriy', '#f7c6bd'], ['biznes', '#bcd6f2'], ['savdo', '#e4c8ee'], ['dam', '#93d06f']];
@@ -54,8 +88,7 @@ const paint = (): HTMLCanvasElement => {
     g.fillRect((-r.w / 2) * k, (-r.d / 2) * k, r.w * k, r.d * k);
     g.restore();
   }
-  g.fillStyle = '#6dbfe6';
-  disc(LAKE.x, LAKE.z, LAKE.rx);
+  drawPalma(g, k);
   for (const p of s.plan.plots) {
     const h = s.houses.get(p.id);
     if (!h || p.type === 'kvartira') continue;
