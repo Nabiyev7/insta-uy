@@ -45,10 +45,15 @@ describe('Palma orol — reja', () => {
       const faces = new Set(PALMA_PLOTS.filter((p) => p.frond === f.id).map((p) => p.face));
       expect(faces.size).toBe(f.side === 0 ? 2 : 1);
     }
-    // Yon barglar oynadek: chapda va o'ngda villa soni bir xil, villalar bir xil (pastki) tomonda.
+    // Yon barglar oynadek: chapda va o'ngda villa soni va villa tomoni (yuqori/pastki) bir xil.
     const per = (id: number): number => PALMA_PLOTS.filter((p) => p.frond === id).length;
-    for (let k = 1; k <= 6; k++) expect(per(k)).toBe(per(k + 6));
-    expect(new Set(FRONDS.filter((f) => f.side !== 0).map((f) => Math.sign(frondDir(f).n[1] * f.villaSide))).size).toBe(1);
+    const upDown = (id: number): number => { const f = FRONDS.find((q) => q.id === id)!; return Math.sign(frondDir(f).n[1] * f.villaSide); };
+    for (let k = 1; k <= 6; k++) { expect(per(k)).toBe(per(k + 6)); expect(upDown(k)).toBe(upDown(k + 6)); }
+    // Har yon bargda to'liq 1 qator: villasiz joy barg boshida va uchida jami 1 ta uchastkadan (24 m) oshmaydi (6/12-barg boshi — o'rta barg villalariga qaragan, suv yo'li uchun palmali maysa).
+    for (const f of FRONDS.filter((q) => q.side !== 0)) {
+      const empty = frondDir(f).len - 16 - 24 * per(f.id);
+      expect(empty, `barg ${f.id}`).toBeLessThanOrEqual([6, 12].includes(f.id) ? 140 : 24);
+    }
     expect(PALMA_PLOTS.some((p) => plan.plots.some((q) => q.id === p.id))).toBe(false);
   });
 

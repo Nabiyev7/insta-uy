@@ -614,11 +614,11 @@ Siz ruxsat bergan uch qism endi saytda.
 - Hozir qish: orol qor bilan oq-kulrang ko'rinadi (shahar bilan bir xil).
 
 ## 2026-12-02 — 37b: Palma orol tuzatish (1 qator villa, yaxta joylari) — saytga chiqmagan
-- **Eslatma:** 37 allaqachon saytda (15:45). Shuning uchun yangi uchastkalar 0052 ni o'zgartirib emas, yangi baza **0053** bilan almashtiriladi (246 → 116; uchastkalar yopiq va egasiz; buyurtma bo'lsa 0053 to'xtaydi). Hozircha saytda eski 2 qatorli orol.
-- **Yon barglar (12 ta): 1 qator villa.** Kesim: qum 2 · piyoda yo'lak 3 · yo'l 6 · uchastka 30 (24 m eni) · plyaj 6 = 47 m. Uy orqasi suvga, kirish yo'ldan. Hamma yon barglarda villalar bir tomonda — pastki (ko'prik) tomonda, chunki suv shu tomonda keng chiqdi (yuqori tomonda ~90 villa sig'ardi).
+- **Eslatma:** 37 allaqachon saytda (15:45). Shuning uchun yangi uchastkalar 0052 ni o'zgartirib emas, yangi baza **0053** bilan almashtiriladi (246 → 124; uchastkalar yopiq va egasiz; buyurtma bo'lsa 0053 to'xtaydi). Hozircha saytda eski 2 qatorli orol.
+- **Yon barglar (12 ta): 1 qator villa.** Kesim: qum 2 · piyoda yo'lak 3 · yo'l 6 · uchastka 30 (24 m eni) · plyaj 6 = 47 m. Uy orqasi suvga, kirish yo'ldan. Villa tomoni har bargda o'zi (2-tuzatishda qayta tanlandi, pastda), chap va o'ng — oynadek.
 - **O'rta barg:** 2 qator, yo'l o'rtada.
 - **Suv:** barglar burchagi va boshlanishi qayta hisoblandi; villalar perpendikulyar suv ≥ 60 m bo'lgan joydan boshlanadi; har oraliq o'rtasida 20 m bo'sh suv yo'li. Orol chegarasi, laguna, yarim oy, tana, toj, ko'prik, ark, tunnel, monorels — joyida.
-- **Villalar soni: 116** — barglarda 7, 3, 14, 14, 12, 5 (har tomonda) + o'rta bargda 6.
+- **Villalar soni: 124** — barglarda 5, 12, 13, 14, 11, 5 (har tomonda) + o'rta bargda 4 (2-tuzatishdan keyin).
 - **Har villaga:** pristan 2,5×12 m (o'rtadan o'ngroqda), yaxta joyi 6×22 m (pristan uchida, qirg'oqqa parallel), "Suvda" joyi 7×6 m (plyajning chap qismida). Saytda faqat oddiy yog'och pristan chiziladi; yaxta va "Suvda" joylari faqat kodda (`PALMA_BERTHS`).
 - **Bosh reja** (`masterplan.json`, qulf) o'zgarmadi; `palma.lock` yangilandi.
 - **Rasmlar** `docs/palma-orol/37b/`: `orol-kun.jpg`, `orol-tun.jpg` (tepadan butun orol), `barg-yaqin.jpg` (pristan oq, yaxta ko'k, "Suvda" sariq — yarim shaffof, faqat rasm uchun), `suv-yoli.jpg`, `xarita.jpg`.
@@ -631,6 +631,14 @@ Siz ruxsat bergan uch qism endi saytda.
 - Egasi ko'rsatdi: ko'prikka eng yaqin 1- va 7-barglarda birinchi villaning pristan/yaxta joyi tananing chetidan **3–6 m** da edi. Tekshirsam, 2–5 va 8–11-barglarda ham birinchi villa joylari o'rta yo'lakdan 16–19 m da. Sabab: suv faqat qirg'oqqa tik o'lchangan, yondagi quruqlik hisobga olinmagan.
 - Yangi qoida (test va `scripts/palma-villas.ts`): villaning pristan, yaxta va "Suvda" joylaridan **har tomonga** boshqa quruqlikkacha (tana, qo'shni barg, yarim oy, qirg'oq) ≥ 20 m. Villalar 4–18 m barg uchiga surildi, 6 ta ketdi (1-, 2-, 5-barglardan, ikki tomonda): **122 → 116**. `palma.lock` va 0053 yangilandi (hali saytga chiqmagan).
 - Boshqa joylar (barg uchlari, o'rta barg, tunnel, yarim oy, mayoq) rasmda tekshirildi — xato topilmadi.
+
+### 2-tuzatish (2026-12-03): har bargda to'liq 1 qator, bo'sh joy yo'q
+- Egasi: 2-bargning katta qismi bo'sh edi (1-barg bilan orasida ~26 m suv — yaxta sig'masdi). Javoblari: har bargda 1 qator villa, hammasi yaxtali, bo'sh joy qolmasin; 134 gacha bo'ladi; villasiz joylarga maysa va palma; monorels ark ortidan.
+- **Barglar qayta joylandi** (`FROND_LAYOUT`, hisoblash `scripts/palma-villas.ts`): har barg villalari o'z tomonida — juft barglar villalari bir-biriga yoki ochiq suvga qaraydi (suv ≥ 60 m), villasiz tomonlar orasida tor kanal (≥ 20 m). Chap va o'ng — oynadek. 3- va 5-barglar uchida ortiqcha joy qolmasin deb biroz qisqardi.
+- **Yangi qoida:** suv yo'li — har villa orqasidagi suvning o'rtasidagi 20 m da hech kimning joyi yo'q (bir-biriga qaragan qatorlar ham). Skript shuni hisobga oladi.
+- **Natija: 124 villa** — barglarda 5, 12, 13, 14, 11, 5 (har tomonda) + o'rta bargda 4. Villasiz joy (maysa va palma): 1–5-barglar boshida 14–26 m (o'rta yo'lakdan 20 m), uchida 8–12 m. **Istisnolar:** 6/12-barg boshida ~100 m va uchida ~28 m — u o'rta barg villalariga qaragan, ikki tarafdagi yaxtalar o'rtadagi suv yo'liga sig'maydi; o'rta bargda boshida ~70 m (toj maydoni yonida) va uchida ~29 m (tunnel yonida), har tomonda 2 villa.
+- **Monorels** endi ark ortidan boshlanadi — ko'prikda ustun yo'q, ark yozuvi ochiq.
+- `palma.lock` va 0053 yangilandi (hali saytga chiqmagan). Bosh reja o'zgarmadi.
 
 ### Saytga chiqarish — ruxsatingiz kerak
 Rasmlarni ko'rib ruxsat bersangiz: zaxira → baza 0053 → server → sayt va jonli server → `e2e/prod.mjs` va `e2e/prod-palma.mjs`.

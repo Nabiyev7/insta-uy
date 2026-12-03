@@ -2,7 +2,7 @@
  *  yorliqlar ("Tez kunda"), uchastkani topish va tunnel orqali o'tish. Sof hisob (Three.js yo'q). */
 import {
   ARCH_LY, CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, FROND_SIGNS, LIGHTHOUSES, MAIN_Y, MONORAIL, PALMA, PALMA_PLOTS, PALMA_SITES, TRUNK_BOT, TRUNK_TOP, TUNNEL, T_Y, B_Y,
-  SECTION, frondDir, frondRoadOffset, isPalmaWater, palmaAngle, palmaToWorld, worldToPalma, type Lang, type PalmaPlot, type PalmaSiteKind,
+  FROND_VILLAS, SECTION, frondDir, frondRoadOffset, plotOffset, isPalmaWater, palmaAngle, palmaToWorld, worldToPalma, type Lang, type PalmaPlot, type PalmaSiteKind,
 } from '../../../../packages/shared/src/index.ts';
 import { item, type Item } from './item.ts';
 
@@ -41,6 +41,10 @@ const spineItems = (): Item[] => [
   at('plaza_fountain', 0, T_Y, { sx: 0.7, sy: 0.7, sz: 0.7 }),
   ...range(0, 7, 1).map((k) => { const a = (k / 8) * Math.PI * 2; return at('daraxt_palma', Math.cos(a) * 19, T_Y + Math.sin(a) * 19, { yaw: a }); }),
 ];
+/** Barg boshidagi villasiz maysada palmalar (o'rta yo'lakdan keyin, har 12 m). */
+const LAWN_FROM = 22;
+const LAWN_STEP = 12;
+const LAWN_FROM_CENTER = 40;
 const frondItems = (): Item[] => FRONDS.flatMap((f) => {
   const { len, u, n } = frondDir(f);
   const p = (t: number, o: number): readonly [number, number] => [f.base[0] + u[0] * t + n[0] * o, f.base[1] + u[1] * t + n[1] * o];
@@ -49,7 +53,15 @@ const frondItems = (): Item[] => FRONDS.flatMap((f) => {
   const lampO = frondRoadOffset(f) - sg * (SECTION.road / 2 + 0.6);
   const lamps = range(f.side ? 24 : 14, len - 14, 48).map((t) => at('street_lamp', ...p(t, lampO), { yaw: faceYaw(sg * n[0], sg * n[1]) }));
   const tip = [-12, 12].map((o) => at('daraxt_palma', ...p(len + 6, o), { yaw: o + f.id }));
-  return [...lamps, ...tip, at('daraxt_palma', ...p(len + 16, 0), { yaw: f.id })];
+  // Villasiz maysa (villalar qatoridan oldin va keyin): ikki qator palma. O'rta bargda toj maydonidan keyin boshlanadi.
+  const sides: readonly (-1 | 1)[] = f.villaSide === 0 ? [-1, 1] : [f.villaSide];
+  const lawn = sides.flatMap((vs) => {
+    const [from, count] = FROND_VILLAS[`${f.id}:${vs}`] ?? [len, 0];
+    const end = from + PALMA.plotW * count;
+    const spans = [[f.side ? LAWN_FROM : LAWN_FROM_CENTER, from - 6], [end + 6, len - 10]] as const;
+    return spans.flatMap(([a, b]) => [-8, 8].flatMap((d) => range(a, b, LAWN_STEP).map((t) => at('daraxt_palma', ...p(t, plotOffset(f, vs) + d), { yaw: t + d }))));
+  });
+  return [...lamps, ...tip, ...lawn, at('daraxt_palma', ...p(len + 16, 0), { yaw: f.id })];
 });
 const crescentItems = (): Item[] => CRESCENT_SEGMENTS.flatMap(([a0, a1]) => {
   const pt = (r: number, a: number): readonly [number, number] => [r * Math.cos((a * Math.PI) / 180), r * Math.sin((a * Math.PI) / 180)];

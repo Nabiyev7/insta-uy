@@ -1,7 +1,7 @@
 /** 37-qadam: Palma orol — narsalar orolda, tunnel, uchastkani topish, yorliqlar, teleport. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { FRONDS, PALMA_PLOTS, frondDir, frondRoadOffset, PALMA_SITES, TUNNEL, applyPalma, decodePlan, inLagoon, isPalmaWater, onPalma, palmaToWorld, worldToPalma, type EncodedPlan } from '../../../packages/shared/src/index.ts';
+import { ARCH_LY, FRONDS, PALMA_PLOTS, frondDir, frondRoadOffset, PALMA_SITES, TUNNEL, applyPalma, decodePlan, inLagoon, isPalmaWater, onPalma, palmaToWorld, worldToPalma, type EncodedPlan } from '../../../packages/shared/src/index.ts';
 import { BRIDGE_REFLECTIONS, PALMA_CRANES, PALMA_GATE, palmaItems, palmaLabels, palmaPlotAt, tunnelJump } from '../src/logic/palmaLayout.ts';
 import { worldIndex } from '../src/logic/worldIndex.ts';
 
@@ -16,6 +16,8 @@ describe('Palma orol (sayt)', () => {
     expect(count('mayoq')).toBe(2);
     expect(count('tunnel_portal')).toBe(2);
     expect(count('monorels')).toBeGreaterThan(15);
+    // Monorels ko'prikda emas — ark ortidan boshlanadi (ustun ark yozuvini to'smaydi).
+    expect(items.filter((i) => i.model === 'monorels').every((i) => worldToPalma(i.x, i.z)[1] > ARCH_LY + 5)).toBe(true);
     expect(count('palma_fonar')).toBeGreaterThanOrEqual(16);
     expect(PALMA_CRANES).toHaveLength(PALMA_SITES.length);
     expect(BRIDGE_REFLECTIONS.every(([x, z]) => isPalmaWater(x, z))).toBe(true);

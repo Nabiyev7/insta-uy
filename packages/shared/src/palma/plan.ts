@@ -24,9 +24,9 @@ const round = (v: number): number => Math.round(v * 100) / 100;
 /** 37b: har barg (va tomon) bo'yicha villalar qatori — boshlanish (barg bo'ylab, m) va soni. Villalar suv ≥ 60 m bo'lgan joydan
  *  boshlanadi, suvdagi joylari boshqa quruqlikdan ≥ 20 m (`scripts/palma-villas.ts` hisoblaydi, test tekshiradi). Kalit: `barg:tomon`. */
 export const FROND_VILLAS: Readonly<Record<string, readonly [number, number]>> = {
-  '1:1': [41, 7], '2:1': [244, 3], '3:1': [14, 14], '4:1': [14, 14], '5:1': [14, 12], '6:1': [110, 5],
-  '7:-1': [41, 7], '8:-1': [244, 3], '9:-1': [14, 14], '10:-1': [14, 14], '11:-1': [14, 12], '12:-1': [110, 5],
-  '13:-1': [54, 3], '13:1': [54, 3],
+  '1:-1': [14, 5], '2:-1': [26, 12], '3:1': [15, 13], '4:1': [14, 14], '5:1': [16, 11], '6:-1': [97, 5],
+  '7:1': [14, 5], '8:1': [26, 12], '9:-1': [15, 13], '10:-1': [14, 14], '11:-1': [16, 11], '12:1': [97, 5],
+  '13:-1': [70, 2], '13:1': [70, 2],
 };
 const frondPlots = (f: Frond): PalmaPlot[] => {
   const { u, n } = frondDir(f);

@@ -45,22 +45,22 @@ export interface Frond {
   /** Villalar qaysi tomonda: `n` (frondDir) bo'yicha +1/−1; o'rta bargda 0 (ikki tomonda). */
   readonly villaSide: -1 | 0 | 1;
 }
-/** Yon barglar (bir tomon; ikkinchisi oynadek): uch burchagi (gradus, lx o'qidan), tanadagi boshi (ly), uchi radiusi. 37b — suv ≥ 60 m bo'yicha tanlangan. */
-export const FROND_LAYOUT: readonly (readonly [number, number, number])[] = [
-  [-48.1, -334, 361], [-25.5, -257, 383], [-6.7, -122, 383], [10.3, -6, 382], [27.2, 107, 384], [53.4, 170, 382],
+/** Yon barglar (bir tomon; ikkinchisi oynadek): uch burchagi (gradus, lx o'qidan), tanadagi boshi (ly), uchi radiusi, villalar tomoni
+ *  (+1 — yuqori, +ly; −1 — pastki). 37b: har bargda to'liq 1 qator villa — villalar juft barglarda bir-biriga qaraydi (orasida suv ≥ 60 m),
+ *  villasiz tomonlar orasida tor kanal (≥ 20 m). Hisoblash: `scripts/palma-villas.ts`. */
+export const FROND_LAYOUT: readonly (readonly [number, number, number, -1 | 1])[] = [
+  [-65.8, -319, 381, 1], [-25.5, -208, 372, 1], [-6.8, -100, 351, -1], [12.7, 10, 378, -1], [32.3, 118, 355, -1], [51, 177, 373, 1],
 ];
 const frondNormal = (base: P2, tip: P2): P2 => { const [dx, dy] = [tip[0] - base[0], tip[1] - base[1]]; const l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
-/** Villalar bargning pastki (ko'prik tomoni, −ly) qirg'og'ida — hamma yon barglarda bir xil (shunda suv eng keng: 1-barg villalari tana yonidagi ochiq suvga qaraydi). */
-export const VILLA_UP = false;
 /** 13 barg: chapda 1–6, o'ngda 7–12, o'rtada 13. */
 export const FRONDS: readonly Frond[] = [
-  ...([-1, 1] as const).flatMap((side, s) => FROND_LAYOUT.map(([phiDeg, baseY, r], k): Frond => {
+  ...([-1, 1] as const).flatMap((side, s) => FROND_LAYOUT.map(([phiDeg, baseY, r, villaUp], k): Frond => {
     const phi = (phiDeg * Math.PI) / 180;
     const base: P2 = [(side * PALMA.spineW) / 2, baseY];
     const tip: P2 = [side * r * Math.cos(phi), r * Math.sin(phi)];
     const n = frondNormal(base, tip);
     const up = n[1] >= 0 ? 1 : -1;
-    return { id: s * FROND_LAYOUT.length + k + 1, side, base, tip, hw: SIDE_HW, villaSide: (VILLA_UP ? up : -up) as -1 | 1 };
+    return { id: s * FROND_LAYOUT.length + k + 1, side, base, tip, hw: SIDE_HW, villaSide: (villaUp * up) as -1 | 1 };
   })),
   { id: 13, side: 0, base: [0, T_Y - 20], tip: [0, PALMA.rt - 6], hw: CENTER_HW, villaSide: 0 },
 ];
@@ -131,7 +131,7 @@ export const isPalmaWater = (x: number, z: number): boolean => inRoundRect(x, z,
 
 /** Suv osti tunneli: o'rta barg uchidan yarim oyga (ichi chizilmaydi — portaldan portalga o'tiladi). */
 export const TUNNEL = { a: [0, PALMA.rt + 24] as P2, b: [0, PALMA.rc - PALMA.cresW / 2 + 8] as P2, half: 5 } as const;
-/** Monorels estakadasi tana bo'ylab (ko'prikdan tojgacha), hozircha poyezdsiz. */
-export const MONORAIL = { lx: 0, from: MAIN_Y + 6, to: T_Y - 30, step: 40, height: 8 } as const;
 /** Darvoza-ark: ko'prikdan keyin, tana boshida. */
 export const ARCH_LY = TRUNK_BOT + 14;
+/** Monorels estakadasi tana bo'ylab (ark ortidan tojgacha — ko'prikda ustun arkni to'smaydi), hozircha poyezdsiz. */
+export const MONORAIL = { lx: 0, from: ARCH_LY + 10, to: T_Y - 30, step: 40, height: 8 } as const;
