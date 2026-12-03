@@ -29,10 +29,10 @@ describe('Palma orol (baza)', () => {
     expect(Number((await sql("select count(*) n from plots p join plots_removed r on r.plot_id = p.id where p.type <> 'villa'"))[0]?.n)).toBe(0);
   });
 
-  test('37b: yangi uchastkalar (122 ta, 0053) — ID va joylari sayt bilan bir xil, eski 246 ta ro‘yxat qolmagan', async () => {
+  test('37b: yangi uchastkalar (116 ta, 0053) — ID va joylari sayt bilan bir xil, eski 246 ta ro‘yxat qolmagan', async () => {
     const rows = await sql('select id, frond, n, x::float8 x, z::float8 z, w::float8 w, d::float8 d from palma_plots order by id');
     expect(rows).toHaveLength(PALMA_PLOTS.length);
-    expect(PALMA_PLOTS.length).toBe(122);
+    expect(PALMA_PLOTS.length).toBe(116);
     const byId = new Map(PALMA_PLOTS.map((p) => [p.id, p]));
     for (const r of rows) {
       const p = byId.get(String(r.id));

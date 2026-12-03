@@ -101,6 +101,25 @@ describe('Palma orol — reja', () => {
     expect([...new Set(blocked)]).toEqual([]);
   });
 
+  test('37b: villaning suvdagi joylaridan boshqa quruqlikkacha (tana, qo‘shni barg, yarim oy, qirg‘oq) har tomonga ≥ 20 m', () => {
+    const own = (id: number, x: number, z: number): boolean => {
+      const f = FRONDS.find((q) => q.id === id)!;
+      const [lx, ly] = worldToPalma(x, z);
+      const [dx, dy] = [f.tip[0] - f.base[0], f.tip[1] - f.base[1]];
+      const t = Math.max(0, Math.min(1, ((lx - f.base[0]) * dx + (ly - f.base[1]) * dy) / (dx * dx + dy * dy)));
+      return Math.hypot(lx - f.base[0] - t * dx, ly - f.base[1] - t * dy) <= f.hw + 1;
+    };
+    const close: string[] = [];
+    for (const [i, b] of PALMA_BERTHS.entries()) {
+      const frond = PALMA_PLOTS[i]!.frond;
+      const pts = [b.pier, b.yacht, b.water].flatMap((r) => { const c = rectCorners(r); return c.flatMap((a, k) => { const e = c[(k + 1) % 4]!; return [0, 0.25, 0.5, 0.75].map((s) => [a[0] + (e[0] - a[0]) * s, a[1] + (e[1] - a[1]) * s] as const); }); });
+      const near = pts.some(([px, pz]) => Array.from({ length: 48 }, (_, k) => (k * Math.PI) / 24).some((a) =>
+        Array.from({ length: 20 }, (_, d) => [px + Math.cos(a) * (d + 1), pz + Math.sin(a) * (d + 1)] as const).some(([x, z]) => !isPalmaWater(x, z) && !own(frond, x, z))));
+      if (near) close.push(b.plot);
+    }
+    expect(close).toEqual([]);
+  });
+
   test('orol uchastkalari quruqlikda, suvga tegmaydi va bir-biriga tegmaydi', () => {
     expect(PALMA_PLOTS.flatMap((p) => corners(p).filter(([x, z]) => !onPalma(x, z, 2)).map(() => p.id))).toEqual([]);
     const hits: string[] = [];

@@ -614,11 +614,11 @@ Siz ruxsat bergan uch qism endi saytda.
 - Hozir qish: orol qor bilan oq-kulrang ko'rinadi (shahar bilan bir xil).
 
 ## 2026-12-02 — 37b: Palma orol tuzatish (1 qator villa, yaxta joylari) — saytga chiqmagan
-- **Eslatma:** 37 allaqachon saytda (15:45). Shuning uchun yangi uchastkalar 0052 ni o'zgartirib emas, yangi baza **0053** bilan almashtiriladi (246 → 122; uchastkalar yopiq va egasiz; buyurtma bo'lsa 0053 to'xtaydi). Hozircha saytda eski 2 qatorli orol.
+- **Eslatma:** 37 allaqachon saytda (15:45). Shuning uchun yangi uchastkalar 0052 ni o'zgartirib emas, yangi baza **0053** bilan almashtiriladi (246 → 116; uchastkalar yopiq va egasiz; buyurtma bo'lsa 0053 to'xtaydi). Hozircha saytda eski 2 qatorli orol.
 - **Yon barglar (12 ta): 1 qator villa.** Kesim: qum 2 · piyoda yo'lak 3 · yo'l 6 · uchastka 30 (24 m eni) · plyaj 6 = 47 m. Uy orqasi suvga, kirish yo'ldan. Hamma yon barglarda villalar bir tomonda — pastki (ko'prik) tomonda, chunki suv shu tomonda keng chiqdi (yuqori tomonda ~90 villa sig'ardi).
 - **O'rta barg:** 2 qator, yo'l o'rtada.
 - **Suv:** barglar burchagi va boshlanishi qayta hisoblandi; villalar perpendikulyar suv ≥ 60 m bo'lgan joydan boshlanadi; har oraliq o'rtasida 20 m bo'sh suv yo'li. Orol chegarasi, laguna, yarim oy, tana, toj, ko'prik, ark, tunnel, monorels — joyida.
-- **Villalar soni: 122** — barglarda 8, 4, 14, 14, 13, 5 (har tomonda) + o'rta bargda 6.
+- **Villalar soni: 116** — barglarda 7, 3, 14, 14, 12, 5 (har tomonda) + o'rta bargda 6.
 - **Har villaga:** pristan 2,5×12 m (o'rtadan o'ngroqda), yaxta joyi 6×22 m (pristan uchida, qirg'oqqa parallel), "Suvda" joyi 7×6 m (plyajning chap qismida). Saytda faqat oddiy yog'och pristan chiziladi; yaxta va "Suvda" joylari faqat kodda (`PALMA_BERTHS`).
 - **Bosh reja** (`masterplan.json`, qulf) o'zgarmadi; `palma.lock` yangilandi.
 - **Rasmlar** `docs/palma-orol/37b/`: `orol-kun.jpg`, `orol-tun.jpg` (tepadan butun orol), `barg-yaqin.jpg` (pristan oq, yaxta ko'k, "Suvda" sariq — yarim shaffof, faqat rasm uchun), `suv-yoli.jpg`, `xarita.jpg`.
@@ -626,6 +626,11 @@ Siz ruxsat bergan uch qism endi saytda.
 - **Tezlik** (shu kompyuterda, saytdagi 37 bilan bir xil sharoitda, CPU ÷6): o'rta — piyoda 185 → 175, shahar 200 → 204, baland 191 → 198; kuchsiz (2-o'lchov) — piyoda 266 → 277, shahar 226 → 241, baland 216 → 225 FPS. Sekinlashmadi.
 - **Tekshiruvchi:** ❌ yo'q. Eslatmalari: "Suvda" testi endi joyning to'liq chetigacha; barg uchi bilan yarim oy orasidagi suv ~32 m (SAVOLLAR 37b-9).
 - **Savollar:** `SAVOLLAR.md` → "37b" (villa tomoni, yaxta joyi pristan uchida, barglarda villa notekis, o'rta bargda 6 ta, monorels ustuni ko'prikda).
+
+### Tuzatish (2026-12-03): yaxta joylari tana va qo'shni bargga juda yaqin edi
+- Egasi ko'rsatdi: ko'prikka eng yaqin 1- va 7-barglarda birinchi villaning pristan/yaxta joyi tananing chetidan **3–6 m** da edi. Tekshirsam, 2–5 va 8–11-barglarda ham birinchi villa joylari o'rta yo'lakdan 16–19 m da. Sabab: suv faqat qirg'oqqa tik o'lchangan, yondagi quruqlik hisobga olinmagan.
+- Yangi qoida (test va `scripts/palma-villas.ts`): villaning pristan, yaxta va "Suvda" joylaridan **har tomonga** boshqa quruqlikkacha (tana, qo'shni barg, yarim oy, qirg'oq) ≥ 20 m. Villalar 4–18 m barg uchiga surildi, 6 ta ketdi (1-, 2-, 5-barglardan, ikki tomonda): **122 → 116**. `palma.lock` va 0053 yangilandi (hali saytga chiqmagan).
+- Boshqa joylar (barg uchlari, o'rta barg, tunnel, yarim oy, mayoq) rasmda tekshirildi — xato topilmadi.
 
 ### Saytga chiqarish — ruxsatingiz kerak
 Rasmlarni ko'rib ruxsat bersangiz: zaxira → baza 0053 → server → sayt va jonli server → `e2e/prod.mjs` va `e2e/prod-palma.mjs`.
