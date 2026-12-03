@@ -42,6 +42,7 @@ const POST: Readonly<Record<string, Handler>> = {
 const route = async (req: Request, ctx: Ctx, path: string): Promise<Response> => {
   if (req.method === 'GET') {
     if (path === '/health') return json({ ok: true });
+    if (path === '/version') return json({ version: ctx.env.VERSION ?? 'v-nomalum' });
     const house = /^\/uy\/([A-Z0-9]{1,8})$/.exec(path)?.[1];
     if (house) return housePage(req, ctx, house);
     const snap = /^\/snap\/([a-z]{1,12})$/.exec(path)?.[1];

@@ -458,3 +458,10 @@ Qilinmadi yoki BOSQICH-2-3 ga zid bo'lgani uchun o'zgartirildi:
 8. **Monorels ark ortidan boshlanadi** (egasi rozi): ko'prikda ustun yo'q, arkdagi "PALMA OROL" yozuvi ochiq.
 9. **Barg uchlari biroz uzaydi** (uch radiusi 350 → 351–381 m): barg uchi bilan yarim oy orasida ~32 m suv qoladi (37 da kengroq edi). Orol chegarasi o'zgarmadi.
 10. **O'rta bargda 4 villa** (37 da 10): uning ikki tomonida ham 60 m suv va bo'sh suv yo'li bo'lishi kerak — 6/12-barglar yaqin.
+
+## 38-qadam (2026-12-03)
+
+1. **Serverdek rejimida lokal admin oddiy foydalanuvchi bo'ladi** (egasi imtiyozi o'chadi), shunda narx va cheklovlar oddiy odam ko'rgandek bo'ladi. Admin panel bu rejimda "huquq yo'q" deyishi mumkin, lekin burchakdagi tugma ishlayveradi va "Hammasi ochiq" ga qaytaradi.
+2. **Serverdan faqat ochiq sozlamalar** va shaxsiy ma'lumotsiz bir nechta yopiq sozlama olinadi. `pay_card` (karta) va `channel_posts` olinmaydi.
+3. **Chiqarishdan keyin xato bo'lsa**, sayt va Worker orqaga qaytadi. GitHub'dagi `main` esa yangi commitda qoladi: tarix qayta yozilmaydi. Keyingi chiqarishda tuzatish ustiga commit qilinadi.
+4. **Render (jonli server) orqaga qaytarilmaydi** (topshiriqda faqat sayt va Worker). U `main` push bilan o'zi yangilanadi.

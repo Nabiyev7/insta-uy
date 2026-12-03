@@ -10,7 +10,9 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Avval 32-qadam** (`TUZATISH-13.md` — saroy fasadi, git tartibi, egasi ruxsati bilan 26/28/30 saytga), **keyin 31-qadam** (`PREMIUM-BEZAK-31.md`; saytga chiqarish — egasidan so'rab). 18-qadam keyinga qoldirilgan — tegma. 6–10-level uylar — keyin. (2026-12-01)
+**Navbat (egasi, 2026-12-03): 38 → 37b → 35.** **38-qadam bajarildi** (2026-12-03, commit qilindi, push qilinmadi). Keyin 37b birinchi bo'lib yangi buyruq bilan chiqariladi (faqat egasi "chiqar" desa), keyin 35 (minora).
+
+**33-qadam: avval ochilish videosi** (egasining fikri kutilmoqda — kutish paytida 34 va 36-qadamlarni bajar; 35 — dizayn tasdig'idan keyin) (`VIDEO-OCHILISH.md` — 1 ta video, egasi tasdiqlasin), keyin `VIDEO-33.md` dagi 4 ta (18-qadam ham shu yerda yopiladi). 6–10-level uylar — keyin. (2026-12-01)
 
 ## Ro'yxat
 
@@ -53,6 +55,13 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **30. Dizaynli premium uylar: villa 150⭐, shale 150⭐, saroy 100⭐** — `docs/chat/PREMIUM-30.md` (2026-12-01 — saytda, 32-qadam)
 - [x] **31. 7 ta premium bezak (60–120 ⭐)** — `docs/chat/PREMIUM-BEZAK-31.md` (2026-12-02 — saytda)
 - [x] **32. Tuzatish 13 — saroy fasadi, git tartibi, 26/28/30 saytga (egasi ruxsati: 2026-12-01)** — `docs/chat/TUZATISH-13.md` (2026-12-01 — saytda)
+- [ ] **33. Reels: yangi qo'shni, shahar bo'ylab uchish, do'stlar bilan, premium uylar (musiqa + diktor)** — `docs/chat/VIDEO-33.md` ← **HOZIR SHU**
+- [x] **34. Shahar ko'rinishi: tungi ko'rinish (juda yorqin) va realroq ko'chalar** — `docs/chat/SHAHAR-34.md` (2026-12-02 — saytda)
+- [ ] **35. Markazda ulkan minora va favvora** — `docs/chat/MINORA-35.md` — **dizayn tasdiqlandi (2026-12-03), model `blender/minora.glb`; "Claude Code uchun topshiriq" bo'limi bo'yicha bajar**
+- [x] **36. Binolar auksioni (bot orqali, so'rov → 15 → narx → 1 kunlik auksion)** — `docs/chat/AUKSION-36.md` (2026-12-02 — saytda)
+- [x] **37. PALMA OROL — shaharga joylashtirish, ulug'vor kirish (ark + chiroqli ko'prik), villalar yopiq** — `docs/chat/PALMA-37.md` (2026-12-02 — saytda; qulf yopiq)
+- [x] **37b. Palma orol tuzatish — har bargda 1 qator villa, barglar orasida suv ≥ 60 m, har villaga pristan va yaxta joyi** — `docs/chat/PALMA-37B.md` (2026-12-02 — kod tayyor, 124 villa; saytga chiqarish egasi ruxsatini kutmoqda — 37 allaqachon saytda)
+- [x] **38. Lokal (VS Code) va server 1ga 1: bitta buyruq bilan chiqarish, versiya, avtomatik orqaga qaytish, soxta aholi, "Hammasi ochiq / Serverdek" rejimi** — `docs/chat/LOKAL-38.md` (2026-12-03, egasi) (2026-12-03 — kod tayyor: `npm run farq`, `npm run chiqar`, versiya, soxta aholi, rejim tugmasi; rasmlar `docs/chat/lokal-38/`; birinchi chiqarish — 37b, egasi "chiqar" desa)
 
 ## Har qadamdan keyin
 

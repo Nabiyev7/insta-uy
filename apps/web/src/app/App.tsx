@@ -21,6 +21,7 @@ import { BuildingPanel, CivicPanel, CommercePanel, StreetPanel } from '../ui/Pla
 import { PlotPanel } from '../ui/PlotPanel.tsx';
 import { LotPanel } from '../ui/LotPanel.tsx';
 import { PalmaPanel } from '../ui/PalmaPanel.tsx';
+import { VersionTag } from '../ui/VersionTag.tsx';
 import { CityPanel, CoinsPanel, GazettePanel } from '../ui/SocialPanels.tsx';
 import { RankPanel } from '../ui/RankPanel.tsx';
 import { PanelCrash } from '../ui/kit.tsx';
@@ -110,6 +111,7 @@ export function App(): React.JSX.Element {
       {panel && stage === 'play' && <ErrorBoundary key={JSON.stringify(panel)} fallback={(retry) => <PanelCrash onRetry={retry} />}><PanelView panel={panel} /></ErrorBoundary>}
       <Toasts />
       <ConfirmDialog />
+      <VersionTag />
     </main>
   );
 }

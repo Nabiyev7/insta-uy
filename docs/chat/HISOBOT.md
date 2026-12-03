@@ -642,3 +642,17 @@ Siz ruxsat bergan uch qism endi saytda.
 
 ### Saytga chiqarish — ruxsatingiz kerak
 Rasmlarni ko'rib ruxsat bersangiz: zaxira → baza 0053 → server → sayt va jonli server → `e2e/prod.mjs` va `e2e/prod-palma.mjs`.
+
+## 2026-12-03 — 38-qadam: lokal va server 1ga 1 (kod tayyor, serverga chiqmagan)
+
+- **Git:** ish endi faqat `main` da. Lokal `main` origin/main ga tenglashtirildi, 26-xarita'dagi 4 commit (37b) `main` ga o'tdi (tez oldinga surish, tarix o'zgarmadi). Eski branchlar o'chirilmadi. Push qilinmadi.
+- **Versiya:** sayt va admin burchagida `v-<commit>` (saytda faqat admin ko'radi, lokalda doim), `/version.json`; Worker `GET /version`. Lokalda commit qilinmagan kod bo'lsa `+`.
+- **`npm run farq`:** lokal va serverdagi versiyalar, serverga chiqmagan commitlar, qo'llanmagan migratsiyalar, yetishmagan o'zgaruvchilar (faqat nomlari). Hozir: 37b'ning 4 commiti va 0053 migratsiyasi serverda yo'q (kutilgan), Worker'da `/version` hali yo'q.
+- **`npm run chiqar`:** tekshiruvlar (typecheck, test, build, migratsiya faqat qo'shuvchi, `demo_` yo'q, "Serverdek" e2e) → zaxira → baza → Worker → `main` push → haqiqiy saytni tekshirish. Xato bo'lsa sayt/admin va Worker avtomatik orqaga qaytadi va botga "⚠️". Muvaffaqiyatda botga "✅ Serverga chiqdi". **Ishga tushirilmadi**: faqat egasi "chiqar" desa.
+- **Soxta aholi (faqat lokal):** ~300 uy, 60 ta `demo_` egasi, 1–5 level, bezaklar, 24 premium uy, 3 auksion g'olibi, ~20 Palma egasi.
+- **Rejim tugmasi (admin burchagida, faqat lokal):**
+  - "Hammasi ochiq": to'lovsiz, Palma villalari ochiq, saytda "Admin" tugmasi.
+  - "Serverdek": serverdagi sozlama, narx va katalog nusxasi. Foydalanuvchi, to'lov, uylar va karta kabi maxfiy sozlamalar ko'chirilmaydi.
+- **Sinov:** 9 ta yangi test (`server/test/lokal38.test.ts`), `e2e/serverdek.mjs` — hammasi o'tdi; jami testlar o'tdi.
+- **Rasmlar:** `docs/chat/lokal-38/` — versiya, ikkala rejim (admin va sayt), soxta aholi kun/tun, `npm run farq`, bot xabari namunasi. Serverdagi versiya raqami rasmi birinchi chiqarishdan keyin olinadi: serverda hali `version.json` va `/version` yo'q.
+- **Cheklov:** Palma villalari bazada sotilmaydi, shuning uchun "Hammasi ochiq" rejimida villa paneli ochiq ko'rinadi va soxta egasi chiqadi. Orolda uy modellari yo'q (hali chizilmagan).

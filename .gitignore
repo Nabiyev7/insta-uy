@@ -46,3 +46,5 @@ docs/chat/premium-yangi/*.png
 docs/chat/premium-bezak/
 docs/chat/insta-dizayn/
 .agent/*.png
+# 38-qadam: npm run chiqar rasmlari
+.agent/chiqar-*/

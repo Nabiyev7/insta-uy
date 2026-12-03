@@ -11,6 +11,9 @@ import { telegramApi } from '../src/telegram.ts';
 import type { Ctx, Env } from '../src/types.ts';
 import { openDb } from './db.ts';
 import { seedDemo } from './demo.ts';
+import { clearAholi, readPalmaOwners, seedAholi } from './aholi.ts';
+import { readMode, setMode, type LocalMode } from './rejim.ts';
+import { commitVersion } from '../../packages/shared/scripts/versiya.ts';
 import { createEmulator, makeKeys } from './supabase-emu.ts';
 
 /** Faqat localhost uchun; ishlab chiqarishda Supabase'ning o'z kalitlari ishlatiladi. */
@@ -43,6 +46,7 @@ const origins = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,http://lo
 const env: Env = {
   ...(process.env as unknown as Env), SUPABASE_URL: base, SUPABASE_SERVICE_KEY: keys.service, SITE_URL: process.env.SITE_URL ?? 'http://localhost:5173', ADMIN_URL: process.env.ADMIN_URL ?? 'http://localhost:5174',
   ALLOWED_ORIGINS: origins.join(','), HASH_SECRET: DEV_SECRET, DEV: '1', DEV_CHANNEL_OK: process.env.DEV_CHANNEL_OK,
+  VERSION: commitVersion(fileURLToPath(new URL('../..', import.meta.url))),
 };
 const emuFetch: typeof fetch = (input, init) => emulator(new Request(input as string, init));
 const backend = supabaseBackend(env, emuFetch);
@@ -61,11 +65,40 @@ const serve = async (req: IncomingMessage, res: ServerResponse): Promise<void> =
     res.writeHead(200, { 'content-type': 'application/json' }).end(devStats());
     return;
   }
+  if (req.url === '/dev/mode') {
+    await devMode(req, res);
+    return;
+  }
   const request = await toRequest(req);
   const isEmulator = /^\/(rest|auth|storage)\/v1\//.test(new URL(request.url).pathname);
   const out = isEmulator ? await emulator(request) : await handle(request, ctx(req.socket.remoteAddress ?? 'local'), logError);
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
+};
+
+/** 38-qadam: lokal rejim — GET holat, POST {"mode":"ochiq"|"serverdek"} almashtirish (faqat 127.0.0.1). */
+const modeInfo = (): string => JSON.stringify({ mode: readMode(dataRoot), api: env.VERSION, palma: readPalmaOwners(dataRoot) });
+const devMode = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+  // Faqat lokal sayt/admin (boshqa ochiq saytlar lokal rejimni almashtira olmasin).
+  const origin = req.headers.origin;
+  const isLocal = !origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const head = { 'content-type': 'application/json', ...(origin && isLocal ? { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type' } : {}) };
+  if (req.method === 'OPTIONS') { res.writeHead(204, head).end(); return; }
+  if (req.method === 'POST' && !isLocal) { res.writeHead(403, head).end(JSON.stringify({ error: 'forbidden' })); return; }
+  if (req.method === 'POST') {
+    const chunks: Buffer[] = [];
+    for await (const c of req) chunks.push(c as Buffer);
+    const mode = (JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') as { mode?: string }).mode;
+    if (mode !== 'ochiq' && mode !== 'serverdek') { res.writeHead(400, head).end(JSON.stringify({ error: 'mode' })); return; }
+    try {
+      const out = await setMode(db, dataRoot, mode as LocalMode);
+      res.writeHead(200, head).end(JSON.stringify({ ...JSON.parse(modeInfo()) as object, copied: out.copied }));
+    } catch (error: unknown) {
+      res.writeHead(502, head).end(JSON.stringify({ error: error instanceof Error ? error.message : 'xato' }));
+    }
+    return;
+  }
+  res.writeHead(200, head).end(modeInfo());
 };
 
 const http = createServer((req, res) => {
@@ -83,6 +116,13 @@ if (isFresh) {
   await db.query("update profiles set role = 'admin', coins = 50000 where user_id = $1", [user.id]);
   // Shahar bo'sh ochiladi (docs/chat/UYLAR-BEZAK-PROMT.md §1). Sinov aholisi faqat DEMO=1 bilan.
   if (process.env.DEMO === '1') await seedDemo(db);
+}
+/** 38-qadam: `npm run dev` — soxta aholi (~300 uy, `demo_`), bir marta; `AHOLI=yangi` — qayta yaratadi. e2e (DEMO=1) o'z eski aholisi bilan. */
+if (process.env.AHOLI === '1' || process.env.AHOLI === 'yangi') {
+  if (process.env.AHOLI === 'yangi') await clearAholi(db);
+  const made = await seedAholi(db, dataRoot);
+  if (made) process.stdout.write(`Soxta aholi: ${made.houses} uy, ${made.owners} egasi, ${made.premium} premium, ${made.lots} auksion, ${made.palma} Palma
+`);
 }
 setInterval(() => { void runCron(ctx('cron'), '*/10 * * * *').then((e) => e.forEach((m) => logError('cron', m))); }, 600_000);
 http.listen(port, '127.0.0.1', () => {

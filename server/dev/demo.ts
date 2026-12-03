@@ -4,7 +4,7 @@ import { DECOR, MAX_TIER, decodePlan, decorSlots, hash01, openAnchors, type Enco
 import { readFileSync } from 'node:fs';
 
 /** Level ruxsat bergan nuqtalarga mos bezaklar: {nuqta: bezak}. */
-const pickPlaces = (id: string, tier: number): Record<string, string> => {
+export const pickPlaces = (id: string, tier: number): Record<string, string> => {
   const open = [...openAnchors(tier)].sort((a, b) => hash01(`${id}${a.id}`) - hash01(`${id}${b.id}`)).slice(0, Math.floor(decorSlots(tier) * hash01(`n${id}`)));
   return Object.fromEntries(open.flatMap((a) => {
     const fit = DECOR.filter((d) => d.isActive && d.stock === null && d.minLevel <= tier && d.spots.includes(a.kind));

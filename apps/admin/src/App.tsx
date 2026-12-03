@@ -15,6 +15,7 @@ import { Messages } from './sections/Messages.tsx';
 import { Disputes, Tickets } from './sections/Support.tsx';
 import { Errors } from './sections/Errors.tsx';
 import { Auction } from './sections/Auction.tsx';
+import { Versiya } from './Versiya.tsx';
 
 type SectionDef = readonly [id: string, title: string, perm: string | null, view: () => React.JSX.Element];
 const SECTIONS: readonly SectionDef[] = [
@@ -98,6 +99,7 @@ export function App(): React.JSX.Element {
         </div>
       )}
       {toast && <p className={`toast ${toast.isError ? 'bad' : ''}`} role="status">{toast.text}</p>}
+      <Versiya />
     </NotifyContext>
   );
 }

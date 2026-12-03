@@ -21,7 +21,8 @@ const stop = (code = 0) => {
 process.on('SIGINT', () => stop());
 process.on('SIGTERM', () => stop());
 
-const api = start(['server/dev/main.ts'], root);
+// 38-qadam: lokal — soxta aholi bilan (o'chirish: AHOLI=0 npm run dev).
+const api = start(['server/dev/main.ts'], root, { AHOLI: process.env.AHOLI ?? '1' });
 let buffer = '';
 api.stdout.on('data', (d) => {
   buffer += d;

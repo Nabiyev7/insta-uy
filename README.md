@@ -32,6 +32,8 @@ Serverni to'xtatishda terminalda **Ctrl + C** bosing (jarayonni majburan o'ldirm
 | `npm run video` | Admin paneldagi video navbatini render qilish |
 | `npm run carousel` · `npm run og` | Haftalik gazeta rasmlari · ijtimoiy tarmoq rasmi |
 | `node e2e/perf.mjs 6` · `node e2e/load.mjs 1000` | FPS o'lchovi · yuklama sinovi (dev server yoniq bo'lsin) |
+| `npm run farq` | Lokal va server farqi: commitlar, qo'llanmagan migratsiyalar, sayt/admin/Worker versiyasi, yetishmagan o'zgaruvchilar (38-qadam) |
+| `npm run chiqar` | Serverga chiqarish — **faqat egasi "chiqar" desa** (`--quruq` — faqat tekshiruv, `--namuna` — bot xabari namunasi) |
 
 `npm run video` uchun `SUPABASE_SERVICE_KEY` kerak (lokalda `npm run dev` chiqargan `SERVICE=` qiymati). Ixtiyoriy: `ELEVENLABS_KEY`, `ELEVENLABS_VOICE`.
 
@@ -153,6 +155,15 @@ Shahardagi tayyor binolar (jamoat binolari, mahalla markazlari, do'konlar) — h
 - **Stavka** faqat botda, Telegram Stars bilan oldindan (`bid:<auksion>:<⭐>` → hisob-faktura). To'lov oldidan (`pre_checkout`) va to'lovdan keyin stavka qayta tekshiriladi; oshirib yuborilgan yoki kech qolgan stavka avtomatik qaytariladi (`svc_auction_refunds` → `refundStars`).
 - **Tugash:** oxirgi 5 daqiqada stavka — +5 daqiqa; 1 soat qolganda eslatma; cron (`svc_auction_tick`) g'olibni yozadi, kanalga post. G'olib saytda bino nomi va Instagram havolasini kiritadi; binoda oltin nik va "Egasi: @nik" lavhasi.
 - **Sayt:** bino oynasi (`ui/LotPanel.tsx`), havola `?bino=M1_maktab`; bot: `/start lot_<bino>`. Sinov: `node e2e/auksion.mjs`.
+
+## Lokal va server 1ga 1 (38-qadam)
+
+- **Ish faqat `main` da.** O'zgarish avval lokalda (`npm run dev`) qilinadi va tekshiriladi, keyin `npm run chiqar` bilan serverga.
+- **Versiya:** `v-<commit>` (lokalda commit qilinmagan kod bo'lsa `+`). Sayt va admin burchagida (saytda faqat admin ko'radi), `/version.json`; Worker `GET /version`. Bir xil — 1ga 1. Yig'ishda `packages/shared/scripts/versiya.ts`.
+- **`npm run farq`** (`scripts/farq.mjs`) — hech narsa o'zgartirmaydi; maxfiy qiymatlar chiqmaydi, faqat nomlari.
+- **`npm run chiqar`** (`scripts/chiqar.mjs`): main + toza kod → typecheck, test, build → qo'llanmagan migratsiyalar faqat qo'shuvchi (`drop table/column`, `rename`, tur o'zgarishi, `truncate` — to'xtaydi) va `demo_` yo'q → serverda `demo_`/`dev_` niklar yo'q → `e2e/serverdek.mjs` → zaxira (`.zaxira/` + Telegram) → `supabase db push` → `wrangler deploy --var VERSION:…` → `git push origin main` (sayt, admin, Render) → Pages kutiladi → versiyalar, `/health`, jonli server, `e2e/prod.mjs`, `e2e/prod-palma.mjs`. Chiqarishdan keyin xato — Worker `wrangler rollback`, sayt/admin Pages oldingi deployga, botga "⚠️"; muvaffaqiyat — botga "✅ Serverga chiqdi: v-…, o'zgarishlar: …". Kalitlar faqat `.env.render`, `.env.telegram`, `server/.dev.vars` va wrangler kirishidan olinadi.
+- **Soxta aholi** (faqat lokal): `npm run dev` bir marta ~300 uy qo'shadi (`server/dev/aholi.ts`: 60 ta `demo_` egasi, 1–5 level, bezaklar, premium dizaynlar, 3 auksion g'olibi, ~20 Palma egasi — `.dev-data/aholi-palma.json`). Qayta yaratish: `AHOLI=yangi npm run dev`; o'chirish: `AHOLI=0`.
+- **Lokal rejim** (admin burchagida, faqat lokal): **Hammasi ochiq** (standart — lokal admin egasi: to'lovsiz istalgan uy/bezak/premium, Palma villalari ochiq, saytda "Admin" kirish tugmasi) va **Serverdek** (serverdagi sozlama, narx, katalog, chegirma, tumanlar nusxasi — faqat o'qib olinadi; foydalanuvchi, to'lov, uylar va maxfiy sozlamalar ko'chirilmaydi; lokal admin oddiy foydalanuvchidek). Qaytganda lokal holat tiklanadi (`server/dev/rejim.ts`, `/dev/mode`).
 
 ## Palma orol (37-qadam)
 

@@ -37,7 +37,9 @@
     "icons": "node scripts/build-icons.mjs",
     "textures": "node blender/build-textures.mjs",
     "insta": "node insta/build.mjs",
-    "insta:telegram": "node insta/telegram.mjs"
+    "insta:telegram": "node insta/telegram.mjs",
+    "farq": "node scripts/farq.mjs",
+    "chiqar": "node scripts/chiqar.mjs"
   },
   "devDependencies": {
     "@babel/parser": "7.29.15",

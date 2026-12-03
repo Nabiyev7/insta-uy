@@ -1,5 +1,7 @@
 /** Worker muhiti. Maxfiy qiymatlar faqat `wrangler secret` / .env orqali. */
 export interface Env {
+  /** 38-qadam: `v-<commit>` — `wrangler deploy --var VERSION:…` (npm run chiqar), lokalda git'dan. */
+  readonly VERSION?: string;
   readonly SUPABASE_URL: string;
   readonly SUPABASE_SERVICE_KEY: string;
   readonly SITE_URL: string;
