@@ -10,7 +10,7 @@ import { useT, type Key } from '../app/i18n.ts';
 import { openPanel, refreshHouses, refreshProfile, setting, useApp } from '../app/store.ts';
 import type { CatalogRow } from '../logic/decorCatalog.ts';
 import { ICONS, Icon, type IconName } from './icons.tsx';
-import { DecorImage, askConfirm, useAction, useLoad } from './kit.tsx';
+import { DecorImage, askConfirm, decorImageUrl, useAction, useLoad } from './kit.tsx';
 
 type Places = Readonly<Record<string, string>>;
 const without = (places: Places, anchor: string): Places => Object.fromEntries(Object.entries(places).filter(([a]) => a !== anchor));
@@ -35,7 +35,8 @@ const GROUP_ICON: Readonly<Record<SpotGroup, IconName>> = { border: 'fence', tre
 const GROUP_TEXT: Readonly<Record<SpotGroup, Key>> = { border: 'g_border', tree: 'g_tree', flower: 'g_flower', path: 'g_path', light: 'g_light', yard: 'g_yard', luxe: 'g_luxe', car: 'g_car', pet: 'g_pet', roof: 'g_roof', sign: 'g_sign' };
 /** 24×24 belgini nuqta ichiga (radius DOT) sig'diradi. */
 const ICON_SCALE = (DOT * 1.4) / 24;
-const decorSrc = (model: string): string => `/assets/decor/${model}.webp`;
+/** Premium bezak (`pb_…`) rasmi — `/assets/premium/` (do'kondagi bilan bir xil). */
+const decorSrc = (model: string): string => decorImageUrl(model);
 
 /** Egasi-adminga hamma nuqta ochiq. */
 const ADMIN_TIER = 99;

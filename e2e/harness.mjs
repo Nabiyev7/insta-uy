@@ -32,7 +32,7 @@ export const startServers = async ({ base = 8797, site = 5183, hasDemo = true, e
     return c;
   };
   let log = '';
-  const api = run(['server/dev/main.ts'], root, { ...extraEnv, PORT: String(base), ...(hasDemo ? { DEMO: '1' } : {}), DEV_DATA: data, SITE_URL: SITE, ADMIN_URL: ADMIN, ALLOWED_ORIGINS: `${SITE},${ADMIN}` });
+  const api = run(['server/dev/main.ts'], root, { LOKAL_REJIM: 'serverdek', ...extraEnv, PORT: String(base), ...(hasDemo ? { DEMO: '1' } : {}), DEV_DATA: data, SITE_URL: SITE, ADMIN_URL: ADMIN, ALLOWED_ORIGINS: `${SITE},${ADMIN}` });
   api.stdout.on('data', (d) => { log += d; });
   await waitFor(() => log.includes('Admin:'), 'API', 60_000);
   const anon = /ANON=(\S+)/.exec(log)[1];

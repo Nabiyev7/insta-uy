@@ -101,7 +101,7 @@ button.tag { border: 0; cursor: pointer; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand img { flex: none; }
 /* 38-qadam: versiya va lokal rejim tugmasi */
-.versiya { position: fixed; right: 8px; bottom: 8px; z-index: 50; display: flex; gap: 6px; align-items: center; padding: 4px 8px; border-radius: 10px; background: #0d1a2e; color: #fff; font-size: 12px; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); }
+.versiya { position: fixed; right: 8px; bottom: 8px; z-index: 2147483000; display: flex; gap: 6px; align-items: center; padding: 4px 8px; border-radius: 10px; background: #0d1a2e; color: #fff; font-size: 12px; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); }
 .versiya .local-mode { display: flex; gap: 4px; align-items: center; }
 .versiya button { padding: 3px 8px; border: 1px solid #f5c451; border-radius: 8px; background: transparent; color: #f5c451; font: inherit; cursor: pointer; }
 .versiya button[aria-pressed='true'] { background: #f5c451; color: #0d1a2e; font-weight: 700; }

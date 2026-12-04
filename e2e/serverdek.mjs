@@ -10,7 +10,7 @@ if (out) mkdirSync(out, { recursive: true });
 const failures = [];
 const check = (ok, what) => { if (!ok) failures.push(what); console.log(`${ok ? '✓' : '✗'} ${what}`); };
 
-const s = await startServers({ base: 8817, site: 5203, hasDemo: false });
+const s = await startServers({ base: 8817, site: 5203, hasDemo: false, env: { LOKAL_REJIM: 'ochiq' } });
 const browser = await launch();
 try {
   const res = await fetch(`${s.API}/dev/mode`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'serverdek' }) });
@@ -29,7 +29,8 @@ try {
   await page.locator('.nav5').waitFor({ state: 'attached', timeout: 90_000 });
   await waitFor(() => page.locator('.version-tag .mode').count().then((n) => n > 0), 'versiya belgisi');
   const tag = await page.locator('.version-tag').innerText();
-  check(/v-[0-9a-f]{7}/.test(tag) && tag.includes('Serverdek'), `burchakda versiya va rejim: ${tag.replace(/\n/g, ' ')}`);
+  const pressed = await page.locator('.version-tag .mode[aria-pressed="true"]').innerText();
+  check(/v-[0-9a-f]{7}/.test(tag) && pressed === 'Serverdek', `burchakda versiya va rejim: ${tag.replace(/\n/g, ' ')}`);
   const local = await page.evaluate(() => {
     const st = window.__app.getState().boot.settings;
     return { designs: st.premium_designs_enabled ?? null, payments: st.payments_enabled ?? null };

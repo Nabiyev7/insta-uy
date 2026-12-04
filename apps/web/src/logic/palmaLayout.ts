@@ -106,10 +106,13 @@ const SITE_NAMES: Readonly<Record<PalmaSiteKind, Readonly<Record<Lang, string>>>
 const SOON: Readonly<Record<Lang, string>> = { uz: 'Tez kunda', ru: 'Скоро' };
 const SOON_SITE: Readonly<Record<Lang, string>> = { uz: 'Tez orada', ru: 'Скоро' };
 export interface PalmaLabel { readonly key: string; readonly text: string; readonly x: number; readonly z: number; readonly y: number; readonly isSite: boolean }
-/** Har barg boshida "Tez kunda", qurilish maydonlarida "Tez orada: Mehmonxona". */
-export const palmaLabels = (lang: Lang): readonly PalmaLabel[] => [
-  ...FROND_SIGNS.map((s) => ({ key: `palma-b${s.frond}`, text: `${SOON[lang]} · ${lang === 'ru' ? 'виллы' : 'villalar'}`, x: s.x, z: s.z, y: 3.2, isSite: false })),
-  ...PALMA_SITES.map((s) => ({ key: `palma-${s.id}`, text: `${SOON_SITE[lang]}: ${SITE_NAMES[s.kind][lang]}`, x: s.x, z: s.z, y: 9, isSite: true })),
+const VILLAS: Readonly<Record<Lang, string>> = { uz: 'Villalar', ru: 'Виллы' };
+const BUILD: Readonly<Record<Lang, string>> = { uz: 'Qurilish', ru: 'Стройка' };
+/** Har barg boshida "Tez kunda", qurilish maydonlarida "Tez orada: Mehmonxona".
+ *  38b: `isOpen` — lokal "Hammasi ochiq": "Villalar" va "Qurilish: Mehmonxona" ("Tez kunda" yo'q). */
+export const palmaLabels = (lang: Lang, isOpen = false): readonly PalmaLabel[] => [
+  ...FROND_SIGNS.map((s) => ({ key: `palma-b${s.frond}`, text: isOpen ? VILLAS[lang] : `${SOON[lang]} · ${lang === 'ru' ? 'виллы' : 'villalar'}`, x: s.x, z: s.z, y: 3.2, isSite: false })),
+  ...PALMA_SITES.map((s) => ({ key: `palma-${s.id}`, text: `${isOpen ? BUILD[lang] : SOON_SITE[lang]}: ${SITE_NAMES[s.kind][lang]}`, x: s.x, z: s.z, y: 9, isSite: true })),
 ];
 
 /** Bosilgan nuqtadagi orol uchastkasi. */

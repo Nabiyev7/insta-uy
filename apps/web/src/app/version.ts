@@ -25,5 +25,11 @@ export const loadLocalInfo = async (): Promise<void> => {
   } catch { /* lokal API hali ishga tushmagan — burchakda faqat versiya */ }
 };
 export const useLocalInfo = (): LocalInfo | null => useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb); }; }, () => info, () => null);
-/** "Hammasi ochiq" (lokal, standart): yopiq joylar (Palma villalari) ochiq. */
-export const useIsAllOpen = (): boolean => useLocalInfo()?.mode === 'ochiq';
+/** "Hammasi ochiq" (lokal, standart): yopiq joylar (Palma villalari) ochiq, "Tez kunda" yo'q, xarid — "Olish (lokal)".
+ *  `import.meta.env.DEV` — ishlab chiqarish yig'ishida doim `false` (bu tarmoqlar kodga kirmaydi). */
+export const useIsAllOpen = (): boolean => {
+  const mode = useLocalInfo()?.mode;
+  return import.meta.env.DEV && mode === 'ochiq';
+};
+/** Hook emas (3D yorliqlar kabi kadr hisoblari uchun). */
+export const isAllOpenNow = (): boolean => import.meta.env.DEV && info?.mode === 'ochiq';

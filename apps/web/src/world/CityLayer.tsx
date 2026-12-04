@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera } from 'three';
 import { PALMA_O, SpatialIndex, dayFraction, holidayOf, inLagoon, seasonOf, weatherOf, type MasterPlan } from '../../../../packages/shared/src/index.ts';
+import { isAllOpenNow } from '../app/version.ts';
 import { BRIDGE_REFLECTIONS, PALMA_CRANES, WATER_Y, palmaItems, palmaLabels } from '../logic/palmaLayout.ts';
 import { PalmaGround } from './palmaGround.ts';
 import { daylightAt, leafTint, snowAmount } from '../logic/atmosphere.ts';
@@ -250,7 +251,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     // Ekranga joylash kameraga bog'liq — `placeNow` (kadrlarda, tez-tez emas) yangi kamera bilan qiladi.
     // 36-qadam: egali binolar — oltin nik va "Egasi" lavhasi; auksiondagi bino — "Auksion".
     const lotTags = lotLabels(getApp().lots, lotSpots(plan), v.x, v.z, lang);
-    const palmaTags: LabelInfo[] = palmaLabels(lang).filter((l) => v.label > 0 && Math.hypot(l.x - v.x, l.z - v.z) < PALMA_LABEL_RANGE)
+    const palmaTags: LabelInfo[] = palmaLabels(lang, isAllOpenNow()).filter((l) => v.label > 0 && Math.hypot(l.x - v.x, l.z - v.z) < PALMA_LABEL_RANGE)
       .map((l) => ({ key: l.key, text: l.text, kind: l.isSite ? 'plain' : 'gold', badge: null, icon: l.isSite ? 'bank' : 'star', x: l.x, y: l.y, z: l.z, size: l.isSite ? 1.3 : 1.1 }));
     pending.current = { fixed: [...heroLabel, ...works, ...lotTags, ...palmaTags], detail: labels, nicks };
     placedAt.current = 0;

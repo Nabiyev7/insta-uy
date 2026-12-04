@@ -12,7 +12,7 @@ const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
 const shot = (page, name) => page.screenshot({ path: path.join(out, name), type: name.endsWith('.png') ? 'png' : 'jpeg', ...(name.endsWith('.png') ? {} : { quality: 82 }) }).then(() => console.log('✓', name));
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
-const s = await startServers({ base: 8827, site: 5213, hasDemo: false, env: { AHOLI: '1' } });
+const s = await startServers({ base: 8827, site: 5213, hasDemo: false, env: { AHOLI: '1', LOKAL_REJIM: 'ochiq' } });
 const browser = await launch();
 try {
   // ---------- Sayt: "Hammasi ochiq" ----------
@@ -68,7 +68,7 @@ try {
   // ---------- Sayt: "Serverdek" ----------
   await page.reload();
   await page.locator('.nav5').waitFor({ state: 'attached', timeout: 90_000 });
-  await waitFor(() => page.locator('.version-tag .mode.serverdek').count().then((n) => n > 0), 'serverdek belgisi');
+  await waitFor(() => page.locator('.version-tag .mode.serverdek[aria-pressed="true"]').count().then((n) => n > 0), 'serverdek belgisi');
   await page.evaluate((id) => window.__app.setState({ panel: { kind: 'palma', id } }), palmaId);
   await page.locator('.sheet').waitFor();
   await page.waitForTimeout(1500);

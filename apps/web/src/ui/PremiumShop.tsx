@@ -4,6 +4,7 @@ import { tryDecor } from '../app/actions.ts';
 import { fmt, useT, type Key } from '../app/i18n.ts';
 import { setting, toast, useApp } from '../app/store.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
+import { useIsAllOpen } from '../app/version.ts';
 import type { CatalogRow } from '../logic/decorCatalog.ts';
 import { premiumTabs, type PremiumTab } from '../logic/shopTabs.ts';
 import { BotBuy } from './BotBuy.tsx';
@@ -53,6 +54,9 @@ function SalutePremium(): React.JSX.Element {
 
 function Soon({ text }: { readonly text: Key }): React.JSX.Element {
   const t = useT();
+  const isAllOpen = useIsAllOpen();
+  // 38b: lokal "Hammasi ochiq" — "Tez kunda" yo'q, bo'sh bo'lim oddiy yozuv bilan.
+  if (isAllOpen) return <div className="premium-soon"><Icon name="star" /><b>{t('shopEmpty')}</b></div>;
   return <div className="premium-soon"><Icon name="star" /><b>{t(text)}</b><span className="muted">{t('soon')}</span></div>;
 }
 

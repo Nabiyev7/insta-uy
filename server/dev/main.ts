@@ -12,7 +12,7 @@ import type { Ctx, Env } from '../src/types.ts';
 import { openDb } from './db.ts';
 import { seedDemo } from './demo.ts';
 import { clearAholi, readPalmaOwners, seedAholi } from './aholi.ts';
-import { readMode, setMode, type LocalMode } from './rejim.ts';
+import { applyModeState, readMode, setMode, type LocalMode } from './rejim.ts';
 import { commitVersion } from '../../packages/shared/scripts/versiya.ts';
 import { createEmulator, makeKeys } from './supabase-emu.ts';
 
@@ -69,6 +69,10 @@ const serve = async (req: IncomingMessage, res: ServerResponse): Promise<void> =
     await devMode(req, res);
     return;
   }
+  if (req.url === '/dev/lot-win') {
+    await devLotWin(req, res);
+    return;
+  }
   const request = await toRequest(req);
   const isEmulator = /^\/(rest|auth|storage)\/v1\//.test(new URL(request.url).pathname);
   const out = isEmulator ? await emulator(request) : await handle(request, ctx(req.socket.remoteAddress ?? 'local'), logError);
@@ -101,6 +105,37 @@ const devMode = async (req: IncomingMessage, res: ServerResponse): Promise<void>
   res.writeHead(200, head).end(modeInfo());
 };
 
+/** 38b: lokal "Olish (lokal)" bino loti uchun — FAQAT "Hammasi ochiq" rejimida, lokal saytdan, egasi-admin (Worker'da yo'q).
+ *  Auksion haqiqiy g'olibdek yopiladi: lot egasi — siz (oltin nik, "Egasi" lavhasi). */
+const devLotWin = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+  const origin = req.headers.origin;
+  const isLocal = !origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const head = { 'content-type': 'application/json', ...(origin && isLocal ? { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type, authorization' } : {}) };
+  if (req.method === 'OPTIONS') { res.writeHead(204, head).end(); return; }
+  const fail = (code: number, error: string): void => { res.writeHead(code, head).end(JSON.stringify({ error })); };
+  if (req.method !== 'POST' || !isLocal) { fail(403, 'forbidden'); return; }
+  if (readMode(dataRoot) !== 'ochiq') { fail(403, 'not_open_mode'); return; }
+  const request = await toRequest(req);
+  const jwt = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
+  const user = jwt ? await backend.userByJwt(jwt) : null;
+  if (!user) { fail(401, 'not_signed_in'); return; }
+  const lot = (await request.json().catch(() => ({})) as { lot?: unknown }).lot;
+  if (typeof lot !== 'string' || !/^[\w-]{1,40}$/.test(lot)) { fail(400, 'bad_format'); return; }
+  const isOwner = (await db.query<{ o: boolean }>('select private.is_owner_admin(p) o from public.profiles p where user_id = $1', [user.id])).rows[0]?.o === true;
+  if (!isOwner) { fail(403, 'forbidden'); return; }
+  const won = await db.transaction(async (tx) => {
+    const { rows } = await tx.query<{ id: string }>('select id from public.lots where id = $1 for update', [lot]);
+    if (rows.length === 0) return false;
+    const stars = (await tx.query<{ s: number | null }>("select coalesce((select max(b.stars) from public.bids b join public.auctions a on a.id = b.auction_id where a.lot_id = $1 and a.status = 'open'), (select start_stars from public.auctions where lot_id = $1 and status = 'open')) s", [lot])).rows[0]?.s ?? null;
+    await tx.query("update public.auctions set status = 'closed', closed_at = now(), winner = $2, final_stars = $3 where lot_id = $1 and status = 'open'", [lot, user.id, stars]);
+    await tx.query('update public.lots set owner = $2, won_at = now(), won_stars = $3, for_sale = false where id = $1', [lot, user.id, stars]);
+    await tx.query('delete from public.lot_requests where lot_id = $1', [lot]);
+    return true;
+  });
+  if (!won) { fail(404, 'not_found'); return; }
+  res.writeHead(200, head).end(JSON.stringify({ ok: true, lot }));
+};
+
 const http = createServer((req, res) => {
   if (req.url?.startsWith('/socket.io')) return;
   serve(req, res).catch((error: unknown) => {
@@ -124,6 +159,8 @@ if (process.env.AHOLI === '1' || process.env.AHOLI === 'yangi') {
   if (made) process.stdout.write(`Soxta aholi: ${made.houses} uy, ${made.owners} egasi, ${made.premium} premium, ${made.lots} auksion, ${made.palma} Palma
 `);
 }
+// 38b: saqlangan rejimga mos lokal baza holati ("Hammasi ochiq" — premium bayroqlari, ochiq mahallalar, mavsum qulfi yo'q).
+await applyModeState(db, readMode(dataRoot));
 setInterval(() => { void runCron(ctx('cron'), '*/10 * * * *').then((e) => e.forEach((m) => logError('cron', m))); }, 600_000);
 http.listen(port, '127.0.0.1', () => {
   process.stdout.write(`API: ${base}\nANON=${keys.anon}\nSERVICE=${keys.service}\nAdmin: ${ADMIN.login} / ${ADMIN.password}\n`);

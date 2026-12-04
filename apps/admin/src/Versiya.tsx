@@ -1,4 +1,5 @@
-/** 38-qadam: admin burchagida versiya (`v-<commit>`); lokalda — rejim tugmasi "Hammasi ochiq" / "Serverdek". */
+/** 38-qadam: admin burchagida versiya (`v-<commit>`); lokalda — rejim tugmasi "Hammasi ochiq" / "Serverdek".
+ *  38b: tugmalar kirish oynasi va har qanday oyna ustida (z-index), kirmagan holda ham bosiladi. */
 import { useEffect, useState } from 'react';
 
 declare const __APP_VERSION__: string | undefined;
@@ -8,6 +9,7 @@ type Mode = 'ochiq' | 'serverdek';
 interface Info { readonly mode: Mode; readonly api: string; readonly error?: string }
 /** Lokal API (vite /dev proksi orqali). */
 const DEV_API = '/dev/mode';
+const POLL_MS = 4000;
 
 const MODES: readonly (readonly [Mode, string, string])[] = [
   ['ochiq', 'Hammasi ochiq', 'To‘lovsiz istalgan uy, bezak, premium; yopiq joylar ochiq'],
@@ -17,7 +19,13 @@ const MODES: readonly (readonly [Mode, string, string])[] = [
 function LocalMode(): React.JSX.Element {
   const [info, setInfo] = useState<Info | null>(null);
   const [isBusy, setBusy] = useState(false);
-  useEffect(() => { void fetch(DEV_API).then((r) => r.json() as Promise<Info>).then(setInfo).catch(() => setInfo(null)); }, []);
+  // 38b: sayt ham rejimni almashtirishi mumkin — tugmalar holati vaqti-vaqti bilan yangilanadi.
+  useEffect(() => {
+    const load = (): void => { void fetch(DEV_API).then((r) => r.json() as Promise<Info>).then(setInfo).catch(() => setInfo(null)); };
+    load();
+    const id = setInterval(load, POLL_MS);
+    return () => clearInterval(id);
+  }, []);
   const choose = async (mode: Mode): Promise<void> => {
     setBusy(true);
     try {

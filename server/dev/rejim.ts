@@ -2,6 +2,8 @@
  *  - "ochiq" (standart): lokal admin — egasi (hamma narsa to'lovsiz), yopiq joylar (Palma villalari) ochiq.
  *  - "serverdek": haqiqiy saytdagi sozlama va katalog nusxasi (faqat o'qib olinadi). Foydalanuvchi, to'lov, uy ma'lumotlari va
  *    maxfiy sozlamalar (karta va h.k.) KO'CHIRILMAYDI. Lokal admin oddiy foydalanuvchidek ko'radi (egasi imtiyozi o'chadi).
+ *  38b: "ochiq" da lokal bazaga qo'shimcha (`applyOpen`): premium bayroqlari yoqiladi, hamma mahalla ochiq, mavsum qulfi yo'q
+ *  (`private.in_season` lokal bazada `true`). "serverdek" da mavsum funksiyasi asliga qaytadi, bayroqlar serverdagidek.
  *  Ishlab chiqarish kaliti faqat egasining kompyuteridagi `.env.render` dan o'qiladi va hech qayerga chiqarilmaydi. */
 import type { PGlite } from '@electric-sql/pglite';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,8 +22,10 @@ const modeFile = (data: string): string => `${data}/rejim.json`;
 const localCopyFile = (data: string): string => `${data}/rejim-lokal-nusxa.json`;
 export const serverCopyFile = (data: string): string => `${data}/rejim-server-nusxa.json`;
 
+/** Fayl bo'lmasa — `LOKAL_REJIM` (e2e: sukut "serverdek", eski sinovlar "Tez kunda"ni ko'radi), aks holda "ochiq". */
 export const readMode = (data: string): LocalMode => {
-  try { return (JSON.parse(readFileSync(modeFile(data), 'utf8')) as { mode?: string }).mode === 'serverdek' ? 'serverdek' : 'ochiq'; } catch { return 'ochiq'; }
+  const fallback: LocalMode = process.env.LOKAL_REJIM === 'serverdek' ? 'serverdek' : 'ochiq';
+  try { return (JSON.parse(readFileSync(modeFile(data), 'utf8')) as { mode?: string }).mode === 'serverdek' ? 'serverdek' : 'ochiq'; } catch { return fallback; }
 };
 
 /** `.env.render` dan (gitda yo'q). Qiymat qaytariladi, lekin hech qachon log/javobga yozilmaydi. */
@@ -76,10 +80,39 @@ export const applyCopy = async (db: PGlite, copy: Copy, isServer: boolean): Prom
     if (copy.decor_discounts.length > 0) await t.query('insert into public.decor_discounts (decor_id, pct, starts_at, ends_at) select decor_id, pct, starts_at, ends_at from jsonb_populate_recordset(null::public.decor_discounts, $1::jsonb)', [JSON.stringify(copy.decor_discounts)]);
     for (const d of copy.districts) await t.query('update public.districts set is_open = $2, opened_at = $3 where id = $1', [d.id, d.is_open, d.opened_at]);
     // Egasi imtiyozi: serverdek — o'chadi (mavjud bo'lmagan Telegram), ochiq — lokal admin yana egasi.
+    // 38b: serverda bayroq kaliti umuman bo'lmasa — o'chiq (lokal "ochiq"dagi true qolib ketmasin).
+    if (isServer) for (const key of OPEN_FLAGS.filter((k) => !copy.settings.some((r) => r.key === k))) await t.query("update public.settings set value = 'false' where key = $1", [key]);
     if (isServer) await t.query('insert into private.owner (id, telegram_id) values (true, -1) on conflict (id) do update set telegram_id = -1');
     else if (copy.owner) await t.query('insert into private.owner (id, telegram_id) values (true, $1) on conflict (id) do update set telegram_id = excluded.telegram_id', [copy.owner]);
     else await t.query('delete from private.owner where telegram_id = -1');
   });
+};
+
+/** 38b: "Hammasi ochiq" da yoqiladigan premium bayroqlari ("Tez kunda" o'rniga tovar). */
+export const OPEN_FLAGS = ['premium_designs_enabled', 'premium_house_enabled'] as const;
+/** `private.in_season` — 0014 migratsiyasidagi asl ko'rinishi ("serverdek" ga qaytganda tiklanadi). */
+const IN_SEASON_ORIGINAL = `create or replace function private.in_season(p_from date, p_to date, p_now date default current_date) returns boolean language sql stable set search_path = '' as $$
+  select case when p_from is null or p_to is null then true
+    when to_char(p_from, 'MMDD') <= to_char(p_to, 'MMDD') then to_char(p_now, 'MMDD') between to_char(p_from, 'MMDD') and to_char(p_to, 'MMDD')
+    else to_char(p_now, 'MMDD') >= to_char(p_from, 'MMDD') or to_char(p_now, 'MMDD') <= to_char(p_to, 'MMDD') end
+$$`;
+const IN_SEASON_OPEN = `create or replace function private.in_season(p_from date, p_to date, p_now date default current_date) returns boolean language sql stable set search_path = '' as $$
+  select true
+$$`;
+/** Lokal "Hammasi ochiq": premium bayroqlari, hamma mahalla ochiq, mavsumiy bezaklar yil bo'yi. Takror chaqirsa bo'ladi. */
+export const applyOpen = async (db: PGlite): Promise<void> => {
+  await db.transaction(async (tx) => {
+    for (const key of OPEN_FLAGS) await tx.query("insert into public.settings (key, value, is_public) values ($1, 'true', true) on conflict (key) do update set value = 'true'", [key]);
+    await tx.query('update public.districts set is_open = true, opened_at = coalesce(opened_at, now()) where not is_open');
+    await tx.query(IN_SEASON_OPEN);
+  });
+};
+/** "Serverdek": mavsum funksiyasi asliga (bayroq va mahallalar — server nusxasidan). */
+export const restoreSeason = async (db: PGlite): Promise<void> => { await db.query(IN_SEASON_ORIGINAL); };
+/** `npm run dev` ishga tushganda — saqlangan rejimga mos holat. */
+export const applyModeState = async (db: PGlite, mode: LocalMode): Promise<void> => {
+  if (mode === 'ochiq') await applyOpen(db);
+  else await restoreSeason(db);
 };
 
 /** Rejimni almashtiradi. "serverdek"ga birinchi o'tishda lokal holat saqlanadi, "ochiq"ga qaytganda tiklanadi. */
@@ -90,10 +123,12 @@ export const setMode = async (db: PGlite, data: string, mode: LocalMode): Promis
     if (now === 'ochiq') writeFileSync(localCopyFile(data), JSON.stringify(await localCopy(db)));
     writeFileSync(serverCopyFile(data), JSON.stringify(server));
     await applyCopy(db, server, true);
+    await restoreSeason(db);
     writeFileSync(modeFile(data), JSON.stringify({ mode, at: new Date().toISOString() }));
     return { mode, copied: Object.fromEntries(Object.entries(server).map(([k, v]) => [k, (v as Row[]).length])) };
   }
   if (now === 'serverdek' && existsSync(localCopyFile(data))) await applyCopy(db, JSON.parse(readFileSync(localCopyFile(data), 'utf8')) as Copy, false);
+  await applyOpen(db);
   writeFileSync(modeFile(data), JSON.stringify({ mode, at: new Date().toISOString() }));
   return { mode, copied: {} };
 };
