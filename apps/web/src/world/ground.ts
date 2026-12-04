@@ -1,6 +1,7 @@
 /** Yer, yo'l, maydon — 375 m bo'laklar (chunk streaming). */
 import { Group, Mesh, type MeshLambertMaterial } from 'three';
 import { isPalmaWater, padHeight, rotatedSize, riverStrips, terrainHeight, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
+import { tunnelFloor } from '../logic/tunnel.ts';
 import { createKitMaterial } from './kit.ts';
 import { GRASS, LAYER_NAMES, addBaseGrass, addMarks, addMeadow, addPaving, addPlot, addRoads, emptyLayers, type Layers, type Rect } from './groundParts.ts';
 
@@ -98,6 +99,9 @@ export class Ground {
 
 /** Odam turgan joy balandligi: tepalikdagi hovli maydonchasi yoki tabiiy yer. */
 export const groundHeight = (x: number, z: number, nearbyPlots: readonly Plot[]): number => {
+  // 40-qadam: Palma orol tunneli — rampada pastga, suv ostida −8 m.
+  const tunnel = tunnelFloor(x, z);
+  if (tunnel !== null) return tunnel;
   const h = terrainHeight(x, z);
   if (h < 0.2) return h;
   const p = nearbyPlots.find((q) => {

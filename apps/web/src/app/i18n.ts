@@ -65,7 +65,7 @@ const T = {
   e_premium_design: ['Dizaynli uy tayyor — level oshirilmaydi', 'Дизайнерский дом готов — уровень не повышается'], e_wrong_type: ['Dizaynli uy faqat villa uchastkasiga quriladi', 'Дизайнерский дом строится только на участке виллы'],
   e_no_room: ['Bu bezak uchun joy yetmaydi (kattaroq hovli kerak)', 'Для этого декора мало места (нужен двор побольше)'], e_fireworks_today: ['Bugun mushak otildi — ertaga yana', 'Сегодня салют уже был — завтра снова'],
   fireworksFire: ['Mushak otish', 'Запустить салют'], fireworksDone: ['Salyut! Atrofdagilar ham ko‘radi', 'Салют! Его видят все рядом'], pdNoRoom: ['Joy yetmaydi', 'Мало места'], pgObro: ['Obro‘', 'Престиж'], pgDost: ['Do‘stlar bilan', 'С друзьями'], nightView: ['Tunda', 'Ночью'], dayView: ['Kunduzi', 'Днём'],
-  palma: ['PALMA OROL', 'PALMA OROL'], palmaSoon: ['PALMA OROL villalari tez kunda ochiladi', 'Виллы PALMA OROL скоро откроются'],
+  palma: ['PALMA OROL', 'PALMA OROL'], palmaTunnel: ['Suv osti tunneli', 'Подводный тоннель'], palmaSoon: ['PALMA OROL villalari tez kunda ochiladi', 'Виллы PALMA OROL скоро откроются'],
   palmaSoonHint: ['Hozircha sotib olish va bron yo‘q. Orolni aylanib ko‘ring: ko‘prik, ark, bulvar, barglar va yarim oy.', 'Пока нельзя купить или забронировать. Прогуляйтесь по острову: мост, арка, бульвар, «листья» и полумесяц.'],
   palmaPlot: ['Villa uchastkasi', 'Участок виллы'], palmaSize: ['24×30 m · suv bo‘yida', '24×30 м · у воды'],
   lotSale: ['Bino sotuvda — auksion', 'Здание продаётся — аукцион'], lotOwner: ['Egasi', 'Владелец'], lotYours: ['Bu bino sizniki', 'Это здание ваше'], lotTitleField: ['Bino nomi', 'Название здания'], lotTitleHint: ['Masalan: Azizbek maktabi', 'Например: Школа Азизбека'], lotInstaField: ['Instagram havolasi', 'Ссылка на Instagram'],

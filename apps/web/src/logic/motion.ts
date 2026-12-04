@@ -1,6 +1,7 @@
 import { CITY_HALF, LAGOON, WORLD_MAX, isPalmaWater } from '../../../../packages/shared/src/index.ts';
 import type { Solid } from './item.ts';
 import { inMinoraWater } from './minora.ts';
+import { inTube, keepInTunnel } from './tunnel.ts';
 
 export const PLAYER_RADIUS = 0.45;
 export const CITY_LIMIT = CITY_HALF + 60;
@@ -23,7 +24,8 @@ const pushOut = (p: Point, s: Solid, radius: number): Point => {
 
 /** 37-qadam: laguna suviga kirib bo'lmaydi (orol, ko'prik va qirg'oq — quruqlik); suvga tegsa o'q bo'ylab sirpanadi. */
 /** 35-qadam: markazdagi minora ko'li ham (faqat ko'priklar va orolcha). */
-export const isWaterAt = (x: number, z: number): boolean => isPalmaWater(x, z) || inMinoraWater(x, z);
+/** 40-qadam: suv osti tunneli ichi — quruq (shisha ichida yuriladi). */
+export const isWaterAt = (x: number, z: number): boolean => (isPalmaWater(x, z) && !inTube(x, z)) || inMinoraWater(x, z);
 const keepOffWater = (from: Point, to: Point): Point => {
   if (!isWaterAt(to.x, to.z)) return to;
   if (!isWaterAt(to.x, from.z)) return { x: to.x, z: from.z };
@@ -35,7 +37,7 @@ const keepOffWater = (from: Point, to: Point): Point => {
 export const movePlayer = (from: Point, dx: number, dz: number, solids: readonly Solid[], _hasBridge = false, radius = PLAYER_RADIUS): Point => {
   const target = { x: from.x + dx, z: from.z + dz };
   const pushed = solids.reduce<Point>((p, s) => pushOut(p, s, radius), target);
-  const dry = keepOffWater(from, pushed);
+  const dry = keepInTunnel(from, keepOffWater(from, pushed), radius);
   // Shahar chegarasidan faqat orol tomonda (janubi-sharq burchagi) tashqariga chiqiladi.
   const hi = (other: number): number => (other > LAGOON.z0 - PALMA_SIDE ? CITY_LIMIT_MAX : CITY_LIMIT);
   const clamp = (v: number, other: number): number => Math.max(-CITY_LIMIT, Math.min(hi(other), v));

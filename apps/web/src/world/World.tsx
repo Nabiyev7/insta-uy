@@ -11,6 +11,7 @@ import { PlayerLayer } from './PlayerLayer.tsx';
 import { NeonSigns } from './NeonSigns.tsx';
 import { PremiumFx } from './PremiumFx.tsx';
 import { Minora } from './Minora.tsx';
+import { Tunnel } from './Tunnel.tsx';
 
 export function World(): React.JSX.Element | null {
   const kit = useApp((s) => s.kit);
@@ -31,6 +32,7 @@ export function World(): React.JSX.Element | null {
       <LifeLayer kit={kit} />
       <PremiumFx kit={kit} />
       <Minora />
+      <Tunnel />
       <NeonSigns />
       <PhotoLayer />
     </Canvas>

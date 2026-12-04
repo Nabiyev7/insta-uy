@@ -2,10 +2,11 @@
  *  Bir marta quriladi (bir necha draw call), qatlamlar polygonOffset bilan: qum → maysa → qoplama → yo'l → uchastka → chiziq. */
 import { Color, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry } from 'three';
 import {
-  CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, LAGOON, LAGOON_CAPES, MAIN_Y, PALMA, PALMA_BERTHS, PALMA_PLOTS, PALMA_SITES, SECTION, TRUNK_BOT, TRUNK_TOP, TUNNEL, T_Y, B_Y,
+  CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, LAGOON, LAGOON_CAPES, MAIN_Y, PALMA, PALMA_BERTHS, PALMA_O, PALMA_PLOTS, PALMA_SITES, SECTION, TRUNK_BOT, TRUNK_TOP, T_Y, B_Y,
   frondDir, frondRoadOffset, palmaToWorld, rectCorners, type Frond,
 } from '../../../../packages/shared/src/index.ts';
 import { WATER_Y } from '../logic/palmaLayout.ts';
+import { AQUA, PATH, TUBE } from '../logic/tunnel.ts';
 import { GeoBuilder } from './groundParts.ts';
 import { createKitMaterial } from './kit.ts';
 
@@ -176,10 +177,22 @@ const bridge = (o: Out): void => {
     }
   }
 };
-const tunnelPads = (o: Out): void => {
-  rect(o.road, -4, 4, TUNNEL.a[1] - 22, TUNNEL.a[1] - 2, C.asphalt);
-  rect(o.road, -4, 4, TUNNEL.b[1] + 2, CRESCENT_ROAD_R, C.asphalt);
-  for (const [, ly] of [TUNNEL.a, TUNNEL.b]) rect(o.line, -6.6, 6.6, ly - 0.6, ly + 0.6, C.dark);
+/** 40-qadam: tunnel izi (rampa va devorlar) — orol yeri shu yerda chizilmaydi (shader `discard`); tunnel o'zi `Tunnel.tsx` da.
+ *  Suv osti hajmida qirg'oq qiyaligining suv ostidagi qismi ham chizilmaydi (tunnel ichidan chiziq bo'lib ko'rinardi).
+ *  Tunnel ustidagi suv shaffofroq — tepadan shisha tunnel suv ostida ko'rinadi; rampalar ostida suv yo'q. */
+export const PALMA_LOCAL = `vec2 palmaLocal(vec2 w) { vec2 d = w - vec2(${PALMA_O.toFixed(3)}); return vec2(0.70710678 * (d.y - d.x), 0.70710678 * (d.x + d.y)); }`;
+const withTunnelHole = (m: MeshLambertMaterial): MeshLambertMaterial => {
+  const base = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    base.call(m, s, r);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHoleW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHoleW = (modelMatrix * vec4(position, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vHoleW;\n${PALMA_LOCAL}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      { vec2 l = palmaLocal(vHoleW.xz); if (abs(l.x) < ${TUBE.outer.toFixed(2)} && l.y > ${PATH.a0.toFixed(1)} && l.y < ${PATH.b1.toFixed(1)}) discard;
+        if (vHoleW.y < ${WATER_Y.toFixed(2)} && abs(l.x) < ${AQUA.half.toFixed(1)} && l.y > ${AQUA.from.toFixed(1)} && l.y < ${AQUA.to.toFixed(1)}) discard; }`);
+  };
+  m.customProgramCacheKey = () => 'kit-palma-hole';
+  return m;
 };
 const EDGE = 0.25;
 const plots = (o: Out): void => {
@@ -230,8 +243,15 @@ const waterMesh = (time: { value: number }): Mesh => {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vW; uniform float uTime;')
       .replace('#include <color_fragment>', `#include <color_fragment>
       float w = sin(vW.x * 0.05 + sin(vW.y * 0.07 + uTime * 0.4) * 1.6) + sin(vW.y * 0.06 - vW.x * 0.03 - uTime * 0.3);
-      diffuseColor.rgb *= 0.96 + 0.04 * w; diffuseColor.rgb += 0.06 * smoothstep(1.5, 1.9, w);`);
+      diffuseColor.rgb *= 0.96 + 0.04 * w; diffuseColor.rgb += 0.06 * smoothstep(1.5, 1.9, w);
+      { vec2 l = palmaLocal(vW); float k = (1.0 - smoothstep(${(TUBE.outer + 1).toFixed(1)}, ${(TUBE.outer + 5).toFixed(1)}, abs(l.x))) * step(${PATH.shoreA - 3}.0, l.y) * step(l.y, ${PATH.glassB + 3}.0);
+        diffuseColor.a = 1.0 - 0.55 * k; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.8, 0.92), 0.25 * k);
+        if (abs(l.x) < ${TUBE.outer.toFixed(2)} && ((l.y > ${PATH.a0.toFixed(1)} && l.y < ${PATH.shoreA.toFixed(1)}) || (l.y > ${PATH.glassB.toFixed(1)} && l.y < ${PATH.b1.toFixed(1)}))) discard; }`);
+    s.fragmentShader = s.fragmentShader.replace('varying vec2 vW; uniform float uTime;', `varying vec2 vW; uniform float uTime;
+${PALMA_LOCAL}`);
   };
+  // 40-qadam: tunnel ustida yarim shaffof (shisha va jonzotlar suv ostida ko'rinadi); shisha suvdan oldin chiziladi.
+  m.transparent = true;
   const mesh = new Mesh(g, m);
   mesh.position.set((LAGOON.x0 + LAGOON.x1) / 2, WATER_Y, (LAGOON.z0 + LAGOON.z1) / 2);
   mesh.receiveShadow = true;
@@ -250,11 +270,10 @@ export class PalmaGround {
     crescent(out);
     trunk(out);
     bridge(out);
-    tunnelPads(out);
     plots(out);
     piers(out);
     // Mahalliy o'qlar ko'zgu aksida — uchburchaklar ikki tomondan ko'rinadi.
-    this.materials = LAYERS.map((_, i) => { const m = createKitMaterial({ offset: -(i + 1) }); m.side = DoubleSide; return m; });
+    this.materials = LAYERS.map((_, i) => { const m = withTunnelHole(createKitMaterial({ offset: -(i + 1) })); m.side = DoubleSide; return m; });
     this.group.add(waterMesh(this.time));
     LAYERS.forEach((l, i) => {
       const mesh = new Mesh(out[l].build(), this.materials[i]);

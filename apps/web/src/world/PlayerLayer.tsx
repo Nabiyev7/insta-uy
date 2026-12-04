@@ -9,6 +9,7 @@ import { ANIM_AWAY, ANIM_CAR, carById, carOfAnim } from '../logic/drive.ts';
 import type { Item } from '../logic/item.ts';
 import { isWaterAt, lerpAngle } from '../logic/motion.ts';
 import { MINORA_WALKS } from '../logic/minora.ts';
+import { TUNNEL_WALK } from '../logic/tunnel.ts';
 import { PEOPLE_HEIGHT } from '../logic/view.ts';
 import { QUALITY, startGovernor, stepGovernor } from '../logic/quality.ts';
 import { worldIndex } from '../logic/worldIndex.ts';
@@ -45,7 +46,7 @@ export function PlayerLayer({ plan, kit }: PlayerLayerProps): null {
   const tick = useRef({ hud: 0, smoothY: 0, fpsFrames: 0, fpsTime: 0 });
   const npcs = useMemo(() => createNpcs(QUALITY[level].npcs), [level]);
   // 35-qadam: markazda NPC minora ko'priklari va bulvar o'qi bo'ylab ham yuradi (suvga kirmaydi).
-  const walkRoads = useMemo(() => [...plan.roads, ...MINORA_WALKS], [plan]);
+  const walkRoads = useMemo(() => [...plan.roads, ...MINORA_WALKS, TUNNEL_WALK], [plan]);
   const hasBridge = boot?.projects.some((p) => p.kind === 'koprik' && p.status === 'done') ?? false;
 
   useEffect(() => {

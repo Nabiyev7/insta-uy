@@ -6,7 +6,7 @@ import { distanceFrom, type View } from '../logic/view.ts';
 import type { LabelInfo } from './labels.ts';
 import type { SignInfo } from './signs.ts';
 
-const BIG = new Set(['crane', 'office', 'office_low', 'bank', 'agentlik', 'novostroyka', 'choyxona', 'maktab', 'stadium', 'bridge', 'hero_statue', 'plaza_fountain', 'billboard', 'kafe', 'sport', 'palma_ark', 'mayoq', 'monorels', 'palma_fonar']);
+const BIG = new Set(['crane', 'office', 'office_low', 'bank', 'agentlik', 'novostroyka', 'choyxona', 'maktab', 'stadium', 'bridge', 'hero_statue', 'plaza_fountain', 'billboard', 'kafe', 'sport', 'palma_ark', 'mayoq', 'monorels', 'palma_fonar', 'tunnel_ayvon', 'tunnel_halqa']);
 const TREES: Readonly<Record<string, string>> = { daraxt_palma: 'daraxt_palma', tree_chinor: 'tree_chinor_lod', tree_round: 'tree_round_lod', tree_wide: 'tree_round_lod', tree_tall: 'tree_terak_lod', tree_terak: 'tree_terak_lod', tree_archa: 'tree_archa' };
 /** Uzoq shakli balandroq chizilgan daraxtlar shu nisbatda kichrayadi. */
 const TREE_FIT: Readonly<Record<string, number>> = { tree_tall: 0.72 };

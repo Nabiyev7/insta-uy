@@ -251,9 +251,11 @@ cityland-uz/
 **39 (2026-12-04, lokal):** egasi-admin saytda o'z uyini "Buzib tashlash" (tasdiq, ~1,5 s effekt, joy bo'shaydi; server `my_demolish` — faqat egasi-admin va o'z uyi; rasmlar `docs/chat/uy-buzish-39/`).
 **35 (2026-12-05, lokal):** markazda 200 m minora majmuasi (`minora.glb`): ko'l, 4 ko'prik, tunda rang almashadi, LED nik ekrani, favvora shousi 19–23, 8 lot "Tez kunda"; eski maydon va haykal olib tashlandi (rasmlar `docs/chat/minora/35-kirish/`).
 
-**Ish tartibi:** hammasi avval lokalda yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda. **Navbat:** 40 tunnel lokalda (`docs/chat/TUNNEL-40.md`) → 33 reels (egasi fikri kutilmoqda).
+**40 (2026-12-05, lokal):** Palma orolda teleportsiz shisha suv osti tunneli: rampa (ayvon "PALMA OROL"), suv ostida −8,5 m, ichida baliqlar, manta, uzoqda kit, marjonlar; piyoda, mashina va NPC ichidan o'tadi (rasmlar `docs/palma-orol/40-tunnel/`).
 
-**Bajarilgan qadamlar (qisqa):** 1-bosqich shahar va bosh reja (qulflangan) · v1–v3 kodi · 6/6a–6f bot, tanga, premium, tuzatishlar · 9–11 uchastkalar, lyuks, interfeys · 12–13 internetga chiqish va ochilish · 14–15 admin, narxlar · 16–17, 21, 27, 29 Instagram va foto rejimi · 19 surat va referal · 20 yuklama · 22–23 reyting, bo'limlar · 24–25 chiqarish va tuzatishlar · 26 admin xarita olib tashlandi · 28 logo · 30–31 premium uylar va bezaklar · 32 tuzatish 13 · 34 tun · 36 auksion · 37 Palma orol · 37b, 38, 38b, 39, 35 (lokal).
+**Ish tartibi:** hammasi avval lokalda yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda. **Navbat:** 33 reels (egasi fikri kutilmoqda).
+
+**Bajarilgan qadamlar (qisqa):** 1-bosqich shahar va bosh reja (qulflangan) · v1–v3 kodi · 6/6a–6f bot, tanga, premium, tuzatishlar · 9–11 uchastkalar, lyuks, interfeys · 12–13 internetga chiqish va ochilish · 14–15 admin, narxlar · 16–17, 21, 27, 29 Instagram va foto rejimi · 19 surat va referal · 20 yuklama · 22–23 reyting, bo'limlar · 24–25 chiqarish va tuzatishlar · 26 admin xarita olib tashlandi · 28 logo · 30–31 premium uylar va bezaklar · 32 tuzatish 13 · 34 tun · 36 auksion · 37 Palma orol · 37b, 38, 38b, 39, 35, 40 (lokal).
 
 **Ochiq:**
 - [ ] 33 reels (ochilish videosi — egasi fikri), 18 video (keyinga)

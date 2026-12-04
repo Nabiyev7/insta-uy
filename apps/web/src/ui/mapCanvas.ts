@@ -6,6 +6,7 @@ import {
 import { here, remotes } from '../app/runtime.ts';
 import { getApp } from '../app/store.ts';
 import { ICONS, type IconName } from './icons.tsx';
+import { PATH, TUBE } from '../logic/tunnel.ts';
 
 export const MAP_SIZE = 1100;
 /** 37-qadam: xarita janubi-sharqda Palma orol bilan kengaygan. */
@@ -41,6 +42,9 @@ const drawPalma = (g: CanvasRenderingContext2D, k: number): void => {
   line([0, TRUNK_BOT], [0, TRUNK_TOP], PALMA.trunkW, '#efe6d4', 'butt');
   line([0, MAIN_Y - 10], [0, TRUNK_BOT], PALMA.bridgeW, '#efe6d4', 'butt');
   line([0, MAIN_Y - 10], [0, TRUNK_TOP], 8, '#8b8f97', 'butt');
+  // 40-qadam: shisha suv osti tunneli (o'rta barg uchidan yarim oyga).
+  line([0, PATH.a0], [0, PATH.b1], TUBE.outer * 2, '#bfe9f5', 'butt');
+  line([0, PATH.a0], [0, PATH.b1], 3, '#d9a93a', 'butt');
   g.lineCap = 'butt';
 };
 

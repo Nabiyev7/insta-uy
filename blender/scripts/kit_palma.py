@@ -4,7 +4,9 @@ Modellar old tomoni −Y (saytda +Z). Haqiqiy brend/logo yo'q.
 - palma_ark: ulkan darvoza-ark (≈30 m): 2 ta krem-marmar ustun (oltin vertikal chiziqlar), keng to'sin, ikki tomonda "PALMA OROL"
   oltin hajmli harflar, tepada kichik oltin palma; kechasi harflar va chiziqlar yumshoq yonadi, ustunlar tagidan yuqoriga yorug'lik.
 - palma_ark_lod: uzoq ko'rinish.  palma_fonar: ko'prikdagi baland oltin fonar.  palma_panjara: ko'prik panjarasi (10 m).
-- mayoq: mayoq.  monorels: estakada (ustun + 40 m to'sin).  tunnel_portal: suv osti tunneli kirishi.
+- mayoq: mayoq.  monorels: estakada (ustun + 40 m to'sin).
+- 40-qadam (shisha tunnel, `docs/palma-orol/tunnel/`): tunnel_halqa — oltin yarim halqa (har 6 m), tunnel_ayvon — kirish arkasi va
+  yonib turadigan "PALMA OROL" lavhasi, marjon_a/b/c — suv osti marjonlari. Shisha, devorlar, baliqlar — saytda (`world/Tunnel.tsx`).
 """
 import math
 
@@ -14,7 +16,8 @@ from mathutils import Vector
 from kit_core import CONCRETE, M_GLOW, M_NONE, M_SOFT, PLAIN, STONE, Model
 
 CREAM, MARBLE, GOLD, DARK = '#efe6d4', '#f4efe6', '#d9a93a', '#2a2d33'
-MAX_TRIS = {'palma_ark': 7000, 'palma_ark_lod': 300, 'palma_fonar': 260, 'palma_panjara': 260, 'mayoq': 700, 'monorels': 200, 'tunnel_portal': 400}
+MAX_TRIS = {'palma_ark': 7000, 'palma_ark_lod': 300, 'palma_fonar': 260, 'palma_panjara': 260, 'mayoq': 700, 'monorels': 200,
+             'tunnel_halqa': 160, 'tunnel_ayvon': 5000, 'marjon_a': 220, 'marjon_b': 200, 'marjon_c': 120}
 ARCH = {'half': 22.0, 'pillar': 6.0, 'depth': 6.0, 'beam0': 22.0, 'beam1': 29.0}
 
 
@@ -172,25 +175,77 @@ def monorels():
     return m
 
 
-def tunnel_portal():
-    """Suv osti tunneli kirishi: qiya devorlar, yarim doira portal, ichi qorong'i."""
-    m = Model('tunnel_portal', max_face=99)
-    w, h = 7.0, 6.0
+def _arch(m, r0, r1, y0, y1, color, mask, n=14):
+    """Yarim halqa (X-Z tekisligida, asosi z=0): ichki r0, tashqi r1, qalinligi y0..y1."""
+    def pt(r, k, y):
+        a = math.pi * k / n
+        return (math.cos(a) * r, y, math.sin(a) * r)
+    for k in range(n):
+        for (ra, ya), (rb, yb) in (((r0, y0), (r1, y0)), ((r1, y0), (r1, y1)), ((r1, y1), (r0, y1)), ((r0, y1), (r0, y0))):
+            m.poly([pt(ra, k, ya), pt(rb, k, yb), pt(rb, k + 1, yb), pt(ra, k + 1, ya)], PLAIN, color, mask)
+    for k in (0, n):
+        m.poly([pt(r0, k, y0), pt(r1, k, y0), pt(r1, k, y1), pt(r0, k, y1)][:: (1 if k else -1)], PLAIN, color, mask)
+
+
+def tunnel_halqa():
+    """Shisha tunnelning oltin halqasi (ichki r 6.6), saytda har 6 m da; rampada kattalashtirib (ayvon qovurg'asi)."""
+    m = Model('tunnel_halqa', max_face=99)
+    _arch(m, 6.6, 7.0, -0.22, 0.22, GOLD, M_NONE)  # tunda yonmaydi (LED yo'q, ichkari to'q)
+    return m
+
+
+def tunnel_ayvon():
+    """Rampa ustidagi ayvon kirishi: qalin oltin arka, ustida "PALMA OROL" lavhasi (kunduzi yumshoq, tunda iliq yonadi)."""
+    m = Model('tunnel_ayvon', max_face=99)
+    _arch(m, 7.0, 7.9, -0.45, 0.45, GOLD, M_SOFT, n=18)
     for s in (-1, 1):
-        m.poly([(s * w, -14, 0), (s * w, 0, 0), (s * w, 0, h), (s * w, -14, 1.0)][::(1 if s > 0 else -1)], CONCRETE, CREAM)
-        m.box(s * w - (0.8 if s > 0 else 0), -14, 0, s * w + (0 if s > 0 else 0.8), 0, 0.01, CONCRETE, CREAM)
-        m.box(min(s * w, s * (w + 1.5)), -0.5, 0, max(s * w, s * (w + 1.5)), 1.5, h + 1.4, STONE, CREAM)
-    m.box(-w - 1.5, -0.5, h, w + 1.5, 1.5, h + 1.4, STONE, CREAM)
-    m.box(-w, 0, 0.01, w, 1.4, h, PLAIN, '#14161a')
-    m.box(-w - 1.5, -0.56, h + 0.45, w + 1.5, -0.5, h + 0.65, PLAIN, GOLD, M_SOFT)
-    for k in range(5):
-        x = -w + 1.2 + k * (2 * w - 2.4) / 4
-        m.box(x - 0.35, 0.3, h - 0.3, x + 0.35, 0.6, h - 0.1, PLAIN, '#fff1c2', M_GLOW)
+        m.box(s * 7.0 - (0 if s > 0 else 1.0), -0.6, -1.0, s * 7.0 + (1.0 if s > 0 else 0), 0.6, 0.2, STONE, CREAM)
+        m.box(s * 2.6 - 0.18, -0.18, 7.6, s * 2.6 + 0.18, 0.18, 8.7, PLAIN, GOLD, M_SOFT)
+    m.box(-7.2, -0.32, 8.7, 7.2, 0.32, 10.9, STONE, '#c9a14a')
+    m.box(-7.4, -0.36, 10.9, 7.4, 0.36, 11.15, PLAIN, GOLD, M_SOFT)
+    m.box(-7.4, -0.36, 8.45, 7.4, 0.36, 8.7, PLAIN, GOLD, M_SOFT)
+    for y, flip in ((-0.34, False), (0.34, True)):
+        for pts in _text_polys('PALMA OROL', 1.25, 9.35, y, flip):
+            if len(pts) == 4:
+                m.poly(pts[:3], PLAIN, '#fff3cf', M_GLOW)
+                m.poly([pts[0], pts[2], pts[3]], PLAIN, '#fff3cf', M_GLOW)
+            else:
+                _fan(m, pts, '#fff3cf', M_GLOW)
+    return m
+
+
+def marjon_a():
+    """Shoxli marjon (pushti): bir nechta qiya shox."""
+    m = Model('marjon_a', max_face=99)
+    for k in range(6):
+        a = k * 1.05
+        h = 1.2 + (k % 3) * 0.45
+        tx, ty = math.cos(a) * 0.55, math.sin(a) * 0.55
+        m.cyl(tx * 0.3, ty * 0.3, 0, h, 0.16, 0.07, 5, PLAIN, ('#f08aa8', '#ff9f7a', '#e879b6')[k % 3])
+    m.cyl(0, 0, 0, 0.35, 0.55, 0.4, 7, PLAIN, '#c76a8f')
+    return m
+
+
+def marjon_b():
+    """Yumaloq "miya" marjon (binafsha/sariq)."""
+    m = Model('marjon_b', max_face=99)
+    m.blob(0, 0, 0.45, 0.75, '#b89cf0', seed=3, squash=0.7, layer=PLAIN, sub=1, smooth=False, noise=0.12)
+    m.blob(0.7, 0.3, 0.3, 0.45, '#ffd27a', seed=5, squash=0.7, layer=PLAIN, sub=1, smooth=False, noise=0.12)
+    return m
+
+
+def marjon_c():
+    """Yelpig'ich marjon (zangori), ikki tomondan ko'rinadi."""
+    m = Model('marjon_c', max_face=99)
+    pts = [(0, 0, 0)] + [(math.cos(a) * 1.3, 0, 0.25 + math.sin(a) * 1.5) for a in [math.pi * (0.15 + 0.7 * k / 6) for k in range(7)]]
+    _fan(m, pts, '#5fd0c4', M_NONE)
+    _fan(m, [pts[0]] + pts[1:][::-1], '#5fd0c4', M_NONE)
+    m.cyl(0, 0, 0, 0.3, 0.2, 0.15, 5, PLAIN, '#3e9e93')
     return m
 
 
 def palma_models():
-    models = [palma_ark(), palma_ark_lod(), palma_fonar(), palma_panjara(), mayoq(), monorels(), tunnel_portal()]
+    models = [palma_ark(), palma_ark_lod(), palma_fonar(), palma_panjara(), mayoq(), monorels(), tunnel_halqa(), tunnel_ayvon(), marjon_a(), marjon_b(), marjon_c()]
     for model in models:
         tris = sum(len(p[0]) - 2 for p in model.polys)
         if tris > MAX_TRIS[model.name]:

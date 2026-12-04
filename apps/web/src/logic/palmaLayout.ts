@@ -1,10 +1,11 @@
 /** 37-qadam: "PALMA OROL" — orol ustidagi narsalar (ark, ko'prik, fonarlar, palmalar, mayoq, monorels, tunnel, qurilish maydonlari),
- *  yorliqlar ("Tez kunda"), uchastkani topish va tunnel orqali o'tish. Sof hisob (Three.js yo'q). */
+ *  yorliqlar ("Tez kunda"), uchastkani topish. 40-qadam: tunnel teleportsiz — ichidan yuriladi (`tunnel.ts`). Sof hisob (Three.js yo'q). */
 import {
-  ARCH_LY, CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, FROND_SIGNS, LIGHTHOUSES, MAIN_Y, MONORAIL, PALMA, PALMA_PLOTS, PALMA_SITES, TRUNK_BOT, TRUNK_TOP, TUNNEL, T_Y, B_Y,
+  ARCH_LY, CRESCENT_ROAD_R, CRESCENT_SEGMENTS, FRONDS, FROND_SIGNS, LIGHTHOUSES, MAIN_Y, MONORAIL, PALMA, PALMA_PLOTS, PALMA_SITES, TRUNK_BOT, TRUNK_TOP, T_Y, B_Y,
   FROND_VILLAS, SECTION, frondDir, frondRoadOffset, plotOffset, isPalmaWater, palmaAngle, palmaToWorld, worldToPalma, type Lang, type PalmaPlot, type PalmaSiteKind,
 } from '../../../../packages/shared/src/index.ts';
 import { item, type Item } from './item.ts';
+import { AQUA, PATH, TUBE, floorAt, inTunnelFootprint, isUnderwater, sandAt } from './tunnel.ts';
 
 /** Lagunadagi suv sathi (orol va qirg'oq 0 da). */
 export const WATER_Y = -1.3;
@@ -71,7 +72,31 @@ const crescentItems = (): Item[] => CRESCENT_SEGMENTS.flatMap(([a0, a1]) => {
 });
 /** Monorels: ustunlar har 40 m da, to'sin ustun markazida. */
 const monorailItems = (): Item[] => range(MONORAIL.from + MONORAIL.step / 2, MONORAIL.to - MONORAIL.step / 2, MONORAIL.step).map((ly) => at('monorels', MONORAIL.lx, ly, { yaw: faceYaw(0, 1) }));
-const tunnelItems = (): Item[] => [at('tunnel_portal', ...TUNNEL.a, { yaw: faceYaw(0, -1) }), at('tunnel_portal', ...TUNNEL.b, { yaw: faceYaw(0, 1) })];
+/** 40-qadam: shisha tunnel — har 6 m da oltin halqa (rampada ayvon qovurg'asi), ikki kirishda "PALMA OROL" ayvoni,
+ *  yonida palmalar va fonarlar; suv ostida marjonlar (qum ustida). Shisha, devorlar va jonzotlar — `world/Tunnel.tsx`. */
+export const RING_STEP = 6;
+const RING_R = 6.6;
+const tunnelItems = (): Item[] => {
+  const rings = range(PATH.a0 + 7, PATH.b1 - 2, RING_STEP).map((ly) => {
+    const isWet = isUnderwater(ly);
+    const k = isWet ? TUBE.r / RING_R : TUBE.canopyR / RING_R;
+    return at('tunnel_halqa', 0, ly, { y: isWet ? floorAt(ly) : TUBE.canopyY, yaw: faceYaw(0, 1), sx: k, sy: k, sz: 1 });
+  });
+  const gates = [at('tunnel_ayvon', 0, PATH.a0 + 4, { y: TUBE.canopyY, yaw: faceYaw(0, -1) }), at('tunnel_ayvon', 0, PATH.b1 - 1.5, { y: TUBE.canopyY, yaw: faceYaw(0, 1) })];
+  const sides = [-1, 1].flatMap((s) => [
+    at('daraxt_palma', s * 11, PATH.a0 + 2, { yaw: s }), at('daraxt_palma', s * 11, PATH.a0 + 22, { yaw: s * 2 }), at('daraxt_palma', s * 11, PATH.a0 + 42, { yaw: s * 3 }),
+    at('palma_fonar', s * 9.5, PATH.a0 - 4, { yaw: faceYaw(0, -1) }), at('palma_fonar', s * 9.5, PATH.a0 + 32, { yaw: faceYaw(-s, 0) }),
+    at('palma_fonar', s * 9.5, PATH.b1 + 1, { yaw: faceYaw(0, 1) }), at('daraxt_palma', s * 12, PATH.b1 - 6, { yaw: s * 4 }),
+  ]);
+  const corals = range(0, 27, 1).map((i) => {
+    const side = i % 2 === 0 ? 1 : -1;
+    const lx = side * (TUBE.r + 3 + ((i * 7.3) % 26));
+    const ly = AQUA.from + 4 + ((i * 13.7) % (AQUA.to - AQUA.from - 8));
+    const s = 0.8 + ((i * 3.1) % 7) / 10;
+    return at(`marjon_${'abc'[i % 3]}`, lx, ly, { y: sandAt(lx, ly) - 0.2, yaw: i * 1.3, sx: s, sy: s, sz: s });
+  });
+  return [...rings, ...gates, ...sides, ...corals];
+};
 const lighthouseItems = (): Item[] => LIGHTHOUSES.map(([x, z]) => item('mayoq', x, z, { y: 0 }));
 
 /** Qurilish maydoni: to'siq (8 m bo'laklar) va bitta kran (kran — `PALMA_CRANES`, sekin aylanadi). */
@@ -91,11 +116,16 @@ export const PALMA_CRANES: readonly Item[] = PALMA_SITES.map((s) => item('crane'
 let cached: readonly Item[] | null = null;
 /** Orolning qo'zg'almas narsalari (bir marta hisoblanadi). */
 export const palmaItems = (): readonly Item[] => {
-  cached ??= [...bridgeItems(), ...trunkItems(), ...spineItems(), ...frondItems(), ...crescentItems(), ...monorailItems(), ...tunnelItems(), ...lighthouseItems(), ...siteItems()];
+  // Tunnel izida (rampa va devorlar) orolning boshqa narsalari turmaydi.
+  cached ??= [
+    ...[...bridgeItems(), ...trunkItems(), ...spineItems(), ...frondItems(), ...crescentItems(), ...monorailItems(), ...lighthouseItems(), ...siteItems()]
+      .filter((i) => !inTunnelFootprint(...worldToPalma(i.x, i.z))),
+    ...tunnelItems(),
+  ];
   return cached;
 };
 /** Palma-kit modellari (shular bo'lsa — palma-kit.glb kerak). */
-export const PALMA_MODELS: ReadonlySet<string> = new Set(['palma_ark', 'palma_ark_lod', 'palma_fonar', 'palma_panjara', 'mayoq', 'monorels', 'tunnel_portal']);
+export const PALMA_MODELS: ReadonlySet<string> = new Set(['palma_ark', 'palma_ark_lod', 'palma_fonar', 'palma_panjara', 'mayoq', 'monorels', 'tunnel_ayvon', 'tunnel_halqa', 'marjon_a', 'marjon_b', 'marjon_c']);
 /** Ko'prik fonarlarining suvdagi aksi (tunda yorug' dog'lar). */
 export const BRIDGE_REFLECTIONS: readonly (readonly [number, number])[] = [-1, 1].flatMap((s) => range(MAIN_Y - 2, TRUNK_BOT, 20).map((ly) => palmaToWorld(s * (PALMA.bridgeW / 2 + 4), ly))).filter(([x, z]) => isPalmaWater(x, z));
 
@@ -121,23 +151,14 @@ export const palmaPlotAt = (x: number, z: number): PalmaPlot | null => PALMA_PLO
   return Math.abs(dx * Math.cos(p.angle) + dz * Math.sin(p.angle)) <= p.w / 2 && Math.abs(-dx * Math.sin(p.angle) + dz * Math.cos(p.angle)) <= p.d / 2;
 }) ?? null;
 
-/** Tunnel: portal ichiga kirgan odam/mashina narigi portaldan chiqadi (tunnel ichi chizilmaydi). */
-const PORTAL_DEPTH = 3;
-const EXIT = 8;
 export interface Jump { readonly x: number; readonly z: number; readonly yaw: number }
-export const tunnelJump = (x: number, z: number): Jump | null => {
-  const [lx, ly] = worldToPalma(x, z);
-  if (Math.abs(lx) > TUNNEL.half) return null;
-  const go = (to: number, dir: 1 | -1): Jump => {
-    const [wx, wz] = palmaToWorld(0, to + dir * EXIT);
-    return { x: wx, z: wz, yaw: faceYaw(0, dir) };
-  };
-  if (ly > TUNNEL.a[1] - 1 && ly < TUNNEL.a[1] + PORTAL_DEPTH) return go(TUNNEL.b[1], 1);
-  if (ly < TUNNEL.b[1] + 1 && ly > TUNNEL.b[1] - PORTAL_DEPTH) return go(TUNNEL.a[1], -1);
-  return null;
-};
 /** Teleport ro'yxatidagi "PALMA OROL": ko'prik boshi, arkka qarab. */
 export const PALMA_GATE: Jump = (() => {
   const [x, z] = palmaToWorld(0, MAIN_Y + 4);
+  return { x, z, yaw: faceYaw(0, 1) };
+})();
+/** 40-qadam: teleport ro'yxatidagi "Tunnel": o'rta barg yo'lida, rampa boshiga qarab. */
+export const PALMA_TUNNEL: Jump = (() => {
+  const [x, z] = palmaToWorld(0, PATH.a0 - 18);
   return { x, z, yaw: faceYaw(0, 1) };
 })();

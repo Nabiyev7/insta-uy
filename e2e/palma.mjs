@@ -1,9 +1,10 @@
-/** 37-qadam: Palma orol oqimi (telefon): xarita → "PALMA OROL" → ko'prikdan piyoda → ark → bulvar → (tunnel) → barg → uchastka → "Tez kunda" oynasi.
+/** 37-qadam: Palma orol oqimi (telefon): xarita → "PALMA OROL" → ko'prikdan piyoda → ark → bulvar → tunnel ichidan yurib (40: teleportsiz) → yarim oy → barg → uchastka → "Tez kunda" oynasi.
  *  Suvga kirib bo'lmasligi va mashina ham orolga kirishi tekshiriladi. Ishga tushirish: node e2e/palma.mjs [skrinshot papkasi] */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { launch, root, startServers } from './harness.mjs';
-import { ARCH_LY, FRONDS, MAIN_Y, PALMA_PLOTS, TRUNK_BOT, TRUNK_TOP, TUNNEL, frondDir, frondRoadOffset, isPalmaWater, onPalma, palmaToWorld, worldToPalma } from '../packages/shared/src/palma/index.ts';
+import { FLOOR, PATH } from '../apps/web/src/logic/tunnel.ts';
+import { ARCH_LY, FRONDS, MAIN_Y, PALMA_PLOTS, TRUNK_BOT, TRUNK_TOP, frondDir, frondRoadOffset, isPalmaWater, onPalma, palmaToWorld, worldToPalma } from '../packages/shared/src/palma/index.ts';
 
 const out = process.argv[2] ?? path.join(root, 'docs/palma-orol/37-kirish');
 mkdirSync(out, { recursive: true });
@@ -62,11 +63,16 @@ try {
   await page.waitForTimeout(1500);
   await shot('3-bulvar');
 
-  // 4) Tunnel: o'rta barg uchidagi portal → yarim oy.
-  await place(0, TUNNEL.a[1] - 6);
-  await hold('KeyW', 2500);
-  const [, ty] = await local();
-  check(ty > TUNNEL.b[1], `tunnel orqali yarim oyga o‘tdi (ly ${ty.toFixed(0)})`);
+  // 4) Tunnel (40-qadam): o'rta barg uchidagi rampadan pastga, shisha tunnel ichidan yurib → yarim oy (teleportsiz).
+  await place(0, PATH.a0 - 4);
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyW');
+  let deepest = 0;
+  for (let i = 0; i < 40; i++) { await page.waitForTimeout(500); deepest = Math.min(deepest, await page.evaluate(() => window.__player.y)); }
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  const [tx, ty] = await local();
+  check(ty > PATH.b1 && Math.abs(tx) < 6 && deepest < FLOOR + 0.5, `tunnel ichidan yurib yarim oyga o‘tdi (ly ${ty.toFixed(0)}, eng past ${deepest.toFixed(1)} m)`);
   await shot('4-yarim-oy');
 
   // 5) Barg yo'li → uchastka bosiladi → "Tez kunda" oynasi.

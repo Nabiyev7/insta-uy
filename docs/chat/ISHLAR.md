@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b, 39 (2026-12-04) va 35 (2026-12-05) bajarildi. **Hozir (hammasi lokalda): 40 tunnel (`TUNNEL-40.md`).** `npm run chiqar` ni ishga tushirma.
+**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b, 39 (2026-12-04) 35 va 40 (2026-12-05) bajarildi. **Hozir: navbat egasi aytgunicha bo'sh (33 reels — egasi fikri kutilmoqda).** `npm run chiqar` ni ishga tushirma.
 
 **33-qadam: avval ochilish videosi** (egasining fikri kutilmoqda — kutish paytida 34 va 36-qadamlarni bajar; 35 — dizayn tasdig'idan keyin) (`VIDEO-OCHILISH.md` — 1 ta video, egasi tasdiqlasin), keyin `VIDEO-33.md` dagi 4 ta (18-qadam ham shu yerda yopiladi). 6–10-level uylar — keyin. (2026-12-01)
 
@@ -64,7 +64,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **38. Lokal (VS Code) va server 1ga 1: bitta buyruq bilan chiqarish, versiya, avtomatik orqaga qaytish, soxta aholi, "Hammasi ochiq / Serverdek" rejimi** — `docs/chat/LOKAL-38.md` (2026-12-03, egasi) (2026-12-03 — kod tayyor: `npm run farq`, `npm run chiqar`, versiya, soxta aholi, rejim tugmasi; rasmlar `docs/chat/lokal-38/`; birinchi chiqarish — 37b, egasi "chiqar" desa)
 - [x] **38b. Lokalda admin uchun hamma narsa ochiq — bezaklar, premium, "Tez kunda" yo'q, "Olish (lokal)"** — `docs/chat/LOKAL-OCHIQ-38b.md` (2026-12-04, egasi; 35 dan oldin)
 - [x] **39. Admin saytda o'z uyini "Buzib tashlash"** — `docs/chat/UY-BUZISH-39.md` (2026-12-04, egasi; 35 dan oldin)
-- [ ] **40. Palma orol: yangi shisha suv osti tunneli (rampa + ayvon, ichida baliqlar, manta, marjonlar; teleport yo'q)** — `docs/chat/TUNNEL-40.md` (2026-12-04, egasi; 35 dan keyin)
+- [x] **40. Palma orol: yangi shisha suv osti tunneli (rampa + ayvon, ichida baliqlar, manta, marjonlar; teleport yo'q)** — `docs/chat/TUNNEL-40.md` (2026-12-04, egasi; 35 dan keyin)
 
 ## Har qadamdan keyin
 
