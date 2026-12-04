@@ -10,7 +10,7 @@ import { daylightAt, leafTint, snowAmount } from '../logic/atmosphere.ts';
 import { PHOTO_NIGHT_GLOW, lightOf } from '../logic/photo.ts';
 import type { Item } from '../logic/item.ts';
 import { HERO_SPOT, holidayItems } from '../logic/landscape.ts';
-import { constructionItems, freshHouse, BUILD_MS } from '../logic/construction.ts';
+import { constructionItems, demolitionItems, freshHouse, BUILD_MS, DEMOLISH_MS } from '../logic/construction.ts';
 import { commerceItem, expansionItems, projectItems, type HouseState } from '../logic/placement.ts';
 import { QUALITY } from '../logic/quality.ts';
 import { closedDistrictItems } from '../logic/streets.ts';
@@ -103,9 +103,11 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const preview = useApp((s) => s.preview);
   const designPreview = useApp((s) => s.designPreview);
   const building = useApp((s) => s.building);
+  const demolish = useApp((s) => s.demolish);
   const lang = useApp((s) => s.lang);
   /** Qurilayotgan uy effekt tugaguncha oddiy ro'yxatda ko'rinmaydi. */
-  const houses = useMemo(() => without(withDesign(withPreview(saved, preview), designPreview), building?.plot ?? null), [saved, preview, designPreview, building]);
+  // 39-qadam: buzilayotgan uy ham — serverdan o'chguncha effekt ostida ikki marta chizilmasin.
+  const houses = useMemo(() => without(without(withDesign(withPreview(saved, preview), designPreview), building?.plot ?? null), demolish?.plot ?? null), [saved, preview, designPreview, building, demolish]);
   /** Dizaynli uylar modellari: shunday uy bo'lsa yoki ko'rib chiqilsa yuklanadi, keyin ro'yxat qayta yig'iladi. */
   // Dizaynli uy yoki premium bezak (31-qadam) bo'lsa — premium-kit.glb yuklanadi.
   const hasDesign = useMemo(() => [...houses.values()].some((h) => h.design || h.decor.some((x) => x.includes(':pb_'))), [houses]);
@@ -311,6 +313,12 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
 
   const isWorking = useRef(false);
   const updateWorks = (): void => {
+    const broken = demolish ? getApp().plotById.get(demolish.plot) : undefined;
+    if (demolish && broken) {
+      isWorking.current = true;
+      world.works.set(demolitionItems(broken, demolish.state, (performance.now() - demolish.at) / DEMOLISH_MS));
+      return;
+    }
     const plot = building ? plan.plots.find((p) => p.id === building.plot) : undefined;
     if (!building || !plot) {
       if (isWorking.current) world.works.set([]);

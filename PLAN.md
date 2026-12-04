@@ -248,10 +248,11 @@ cityland-uz/
 **Lokalda tayyor, serverga chiqmagan:** 37b (Palma: 124 villa, pristan, yaxta joylari; baza 0053) va 38 (versiya `v-<commit>`, `npm run farq`, `npm run chiqar` + avtomatik orqaga, soxta aholi, "Hammasi ochiq / Serverdek"). Hozircha lokalda qoladi.
 
 **38b (2026-12-04, lokal):** "Hammasi ochiq" rejimida admin uchun hamma bezak va premium ochiq, "Tez kunda" yo'q, bot o'rniga "Olish (lokal)"; "Serverdek" va sayt o'zgarmaydi (rasmlar `docs/chat/lokal-38b/`).
+**39 (2026-12-04, lokal):** egasi-admin saytda o'z uyini "Buzib tashlash" (tasdiq, ~1,5 s effekt, joy bo'shaydi; server `my_demolish` — faqat egasi-admin va o'z uyi; rasmlar `docs/chat/uy-buzish-39/`).
 
 **Ish tartibi:** hammasi avval lokalda yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda. **Navbat:** 35 minora lokalda (`docs/chat/MINORA-35.md`, model `blender/minora.glb`) → 33 reels (egasi fikri kutilmoqda).
 
-**Bajarilgan qadamlar (qisqa):** 1-bosqich shahar va bosh reja (qulflangan) · v1–v3 kodi · 6/6a–6f bot, tanga, premium, tuzatishlar · 9–11 uchastkalar, lyuks, interfeys · 12–13 internetga chiqish va ochilish · 14–15 admin, narxlar · 16–17, 21, 27, 29 Instagram va foto rejimi · 19 surat va referal · 20 yuklama · 22–23 reyting, bo'limlar · 24–25 chiqarish va tuzatishlar · 26 admin xarita olib tashlandi · 28 logo · 30–31 premium uylar va bezaklar · 32 tuzatish 13 · 34 tun · 36 auksion · 37 Palma orol · 37b, 38, 38b (lokal).
+**Bajarilgan qadamlar (qisqa):** 1-bosqich shahar va bosh reja (qulflangan) · v1–v3 kodi · 6/6a–6f bot, tanga, premium, tuzatishlar · 9–11 uchastkalar, lyuks, interfeys · 12–13 internetga chiqish va ochilish · 14–15 admin, narxlar · 16–17, 21, 27, 29 Instagram va foto rejimi · 19 surat va referal · 20 yuklama · 22–23 reyting, bo'limlar · 24–25 chiqarish va tuzatishlar · 26 admin xarita olib tashlandi · 28 logo · 30–31 premium uylar va bezaklar · 32 tuzatish 13 · 34 tun · 36 auksion · 37 Palma orol · 37b, 38, 38b, 39 (lokal).
 
 **Ochiq:**
 - [ ] 33 reels (ochilish videosi — egasi fikri), 18 video (keyinga)

@@ -77,6 +77,9 @@ e_bad_link: ['Faqat instagram.com havolasi', 'Только ссылка instagra
   levelPremium: ['Premium', 'Премиум'], designYard: ['Dizaynli hovli tayyor: panjara, darvoza va nik lavhasini almashtirish mumkin', 'Дизайнерский двор готов: можно сменить забор, ворота и табличку'], designNoUpgrade: ['Dizaynli uy tayyor — level oshirilmaydi', 'Дизайнерский дом готов — уровень не повышается'],
   tabNew: ['Yangi', 'Новое'], tabYard: ['Hovli', 'Двор'], tabGarden: ['Bog‘', 'Сад'], tabCar: ['Mashina', 'Машины'], tabLuxe: ['Lyuks', 'Люкс'], tabPet: ['Hayvonlar', 'Животные'], tabSet: ['To‘plamlar', 'Наборы'], tabSpecial: ['Maxsus', 'Особое'], get: ['Olish', 'Взять'], getMore: ['Yana olish', 'Ещё'], atLevel: ['levelda', 'й уровень'], have: ['Sizda bor', 'У вас есть'], soldOut: ['Tugadi', 'Распродано'], seasonOver: ['Mavsumi tugagan', 'Сезон прошёл'], putYard: ['Hovliga qo‘yish', 'Поставить'], shopEmpty: ['Hozircha tovar yo‘q', 'Пока товаров нет'], kmh: ['km/soat', 'км/ч'], pickCar: ['Mashina tanlash', 'Выбор машины'],
   offline: ['Internet yo‘q. Ulanish tiklanishini kutyapmiz…', 'Нет интернета. Ждём соединения…'], serverDown: ['Server javob bermadi', 'Сервер не ответил'], wait: ['Yuklanmoqda…', 'Загрузка…'], listEmpty: ['Hozircha bo‘sh', 'Пока пусто'],
+  // 39-qadam: egasi-admin o'z uyini buzadi
+  demolish: ['Buzib tashlash', 'Снести дом'], demolishSure: ['@{nick} — {addr}: uy buziladi. Joy yana bo‘sh bo‘ladi. Qaytarib bo‘lmaydi.', '@{nick} — {addr}: дом будет снесён. Участок снова станет свободным. Отменить нельзя.'],
+  demolishHas: ['Uyda', 'В доме'], demolishDecor: ['{n} ta bezak', 'украшений: {n}'], demolishDone: ['Uy buzildi — joy yana bo‘sh', 'Дом снесён — участок снова свободен'],
 } satisfies Record<string, Pair>;
 
 export type Key = keyof typeof T;

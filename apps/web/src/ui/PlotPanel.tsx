@@ -11,7 +11,8 @@ import { DesignPlot } from './DesignHouses.tsx';
 import { designById } from '../../../../packages/shared/src/premium.ts';
 import { BADGE_ICONS } from './badges.ts';
 import { Icon } from './icons.tsx';
-import { Field, LoadState, RowLink, Sheet, useAction, useLoad } from './kit.tsx';
+import { Field, LoadState, RowLink, Sheet, askConfirm, useAction, useLoad } from './kit.tsx';
+import { demolishHouse } from '../app/demolish.ts';
 import { listOf } from '../logic/safe.ts';
 import { canClaimFree } from '../logic/lively.ts';
 import { sinceDay } from '../logic/sinceDay.ts';
@@ -170,10 +171,31 @@ function Owner({ info, isMine }: { readonly info: PlotInfo; readonly isMine: boo
   );
 }
 
+/** 39-qadam: faqat egasi-admin va faqat o'z uyi — "Buzib tashlash" (tasdiq bilan). Server ham shuni tekshiradi (`my_demolish`). */
+function DemolishButton({ mine, full }: { readonly mine: MyPlot; readonly full: Plot }): React.JSX.Element {
+  const t = useT();
+  const lang = useApp((s) => s.lang);
+  const house = useApp((s) => s.houses.get(mine.plot));
+  const nick = useApp((s) => mine.instagram ?? s.profile?.instagram ?? s.profile?.login ?? '');
+  const { isBusy, run } = useAction();
+  const press = (): void => {
+    const design = designById(house?.design);
+    const decor = house?.decor.length ?? mine.decor.length;
+    const has = [design ? `${t('levelPremium')} · ${design[lang]}` : `L${mine.tier}`, t('demolishDecor').replace('{n}', fmt(decor))].join(' · ');
+    const text = `${t('demolishSure').replace('{nick}', nick).replace('{addr}', addressOf(full))}
+${t('demolishHas')}: ${has}`;
+    void askConfirm(text, true, { yes: t('demolish'), no: t('cancel') }).then((ok) => {
+      if (ok) void run(() => demolishHouse(mine.plot), t('demolishDone'));
+    });
+  };
+  return <button type="button" className="btn block danger demolish" disabled={isBusy} onClick={press}><Icon name="ban" />{t('demolish')}</button>;
+}
+
 /** O'z uyim: ko'tarish, bezash, ranglar, stories, ulashish. */
 function MineActions({ mine, full }: { readonly mine: MyPlot; readonly full: Plot }): React.JSX.Element {
   const t = useT();
   const hasYard = full.type !== 'kvartira' && mine.status === 'owned';
+  const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
   return (
     <>
       {hasYard && <UpgradeButton plot={mine} />}
@@ -184,6 +206,7 @@ function MineActions({ mine, full }: { readonly mine: MyPlot; readonly full: Plo
         <button type="button" onClick={() => openHousePhoto(mine.plot)}><Icon name="photo" />{t('photoTile')}</button>
       </div>
       <RowLink icon="walk" text={t('closeLook')} onClick={() => walkTo(mine.plot)} />
+      {isAdmin && <DemolishButton mine={mine} full={full} />}
     </>
   );
 }

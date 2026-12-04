@@ -3,7 +3,7 @@ import { PHOTO_DEFAULT, type PhotoSettings } from '../logic/photo.ts';
 import { applyPalma, decodePlan, type EncodedPlan, type Lang, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
 import { FIREWORKS_SECONDS } from '../../../../packages/shared/src/premiumDecor.ts';
 import { setCatalog, type CatalogRow, type SetRow } from '../logic/decorCatalog.ts';
-import type { Construction } from '../logic/construction.ts';
+import type { Construction, Demolition } from '../logic/construction.ts';
 import type { HouseState } from '../logic/placement.ts';
 import type { LotRow } from '../logic/lots.ts';
 import type { Mode } from './runtime.ts';
@@ -89,7 +89,7 @@ export interface AppState {
   /** Hozir topilgan xazina (tanga). */
   readonly treasure: number | null;
   /** Tasdiq oynasi (askConfirm). */
-  readonly ask: { readonly text: string; readonly isDanger: boolean; readonly resolve: (isYes: boolean) => void } | null;
+  readonly ask: { readonly text: string; readonly isDanger: boolean; readonly yes?: string; readonly no?: string; readonly resolve: (isYes: boolean) => void } | null;
   /** Ko'rib bo'lingan yangi bezaklar. */
   readonly seenNew: readonly string[];
   readonly isPhoto: boolean;
@@ -115,6 +115,8 @@ export interface AppState {
   readonly lotRequests: ReadonlySet<string>;
   /** Hozir qurilayotgan uy (effekt). */
   readonly building: Construction | null;
+  /** 39-qadam: buzilayotgan uy (effekt, ~1,5 s). */
+  readonly demolish: Demolition | null;
   readonly chat: readonly ChatLine[];
   readonly unread: number;
   readonly muted: readonly Muted[];
@@ -126,7 +128,7 @@ export interface AppState {
 export type AuthState = 'unknown' | 'guest' | 'user';
 export const useApp = create<AppState>(() => ({
   stage: 'loading', progress: 0, error: '', kit: null, plan: null, plotById: new Map(), boot: null, houses: new Map(), profile: null, authState: 'unknown', panel: null, trail: [], toasts: [],
-  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), building: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
+  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), building: null, demolish: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
 }));
 export const setApp = useApp.setState;
 export const getApp = useApp.getState;

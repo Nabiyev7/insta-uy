@@ -126,9 +126,10 @@ export function LoadState({ of, empty, isEmpty = false }: LoadStateProps): React
 }
 
 /** Tasdiq so'rash: "Ha" bosilsa true. Oynasi — `ConfirmDialog`. */
-export const askConfirm = (text: string, isDanger = false): Promise<boolean> => new Promise((resolve) => {
+interface ConfirmLabels { readonly yes?: string; readonly no?: string }
+export const askConfirm = (text: string, isDanger = false, labels: ConfirmLabels = {}): Promise<boolean> => new Promise((resolve) => {
   getApp().ask?.resolve(false);
-  setApp({ ask: { text, isDanger, resolve } });
+  setApp({ ask: { text, isDanger, ...labels, resolve } });
 });
 export function ConfirmDialog(): React.JSX.Element | null {
   const t = useT();
@@ -142,10 +143,10 @@ export function ConfirmDialog(): React.JSX.Element | null {
     <div className="modal" role="alertdialog" aria-modal="true" aria-label={t('confirmTitle')} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); answer(false); } }}>
       <div className="box">
         <h2>{t('confirmTitle')}</h2>
-        <p>{ask.text}</p>
+        <p className="pre-line">{ask.text}</p>
         <div className="row two">
-          <button type="button" className="btn soft" autoFocus onClick={() => answer(false)}>{t('no')}</button>
-          <button type="button" className={`btn ${ask.isDanger ? 'danger' : ''}`} onClick={() => answer(true)}>{t('yes')}</button>
+          <button type="button" className="btn soft" autoFocus onClick={() => answer(false)}>{ask.no ?? t('no')}</button>
+          <button type="button" className={`btn ${ask.isDanger ? 'danger' : ''}`} onClick={() => answer(true)}>{ask.yes ?? t('yes')}</button>
         </div>
       </div>
     </div>
