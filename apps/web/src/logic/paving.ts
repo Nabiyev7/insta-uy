@@ -13,16 +13,28 @@ const [, KZ0, KX] = ZONES.bulvarKichik.rect;
 /** Bulvarlarning o'rta va yon yo'laklari. */
 export const WALK = { main: 7, side: 58, sideHalf: 2.5, small: 5, smallSide: 38 } as const;
 const CROSS_STEP = 150;
+/** Park cheti (halqa ko'cha ichki chekkasi). */
+const PARK_EDGE = PARK_R - 4;
+/** 35-qadam: o'rta yo'lak minora ko'prigi uchidan (sohil) boshlanadi — park ichidan uzilmasdan bulvarga o'tadi;
+ *  yon va ko'ndalang yo'laklar park chetidan (lotlarga tegmaydi). Ko'ndalang yo'laklar joyi o'zgarmaydi. */
+const BRIDGE_END = 122;
 const boulevards = (): PaveRect[] => {
   const start = PLAZA_R - 2;
-  const big = [[BX0, -start], [start, BX1]].flatMap(([a = 0, b = 0]) => [
-    rect('tile', [a, -WALK.main, b, WALK.main], 1), ...[-1, 1].map((s) => rect('path', around((a + b) / 2, s * WALK.side, (b - a) / 2, WALK.sideHalf))),
-    ...Array.from({ length: Math.floor((b - a) / CROSS_STEP) }, (_, i) => rect('path', around(a + (i + 0.5) * CROSS_STEP, 0, 2, BZ))),
-  ]);
-  const small = [[KZ0, -start], [start, -KZ0]].flatMap(([a = 0, b = 0]) => [
-    rect('tile', [-WALK.small, a, WALK.small, b], 1), ...[-1, 1].map((s) => rect('path', around(s * WALK.smallSide, (a + b) / 2, 2, (b - a) / 2))),
-    ...Array.from({ length: Math.floor((b - a) / CROSS_STEP) }, (_, i) => rect('path', around(0, a + (i + 0.5) * CROSS_STEP, KX, 2))),
-  ]);
+  const side = (a: number, b: number): readonly [number, number] => (a < 0 ? [a, Math.min(b, -PARK_EDGE)] : [Math.max(a, PARK_EDGE), b]);
+  const big = [[BX0, -start], [start, BX1]].flatMap(([a = 0, b = 0]) => {
+    const [sa, sb] = side(a, b);
+    return [
+      rect('tile', [a < 0 ? a : BRIDGE_END, -WALK.main, a < 0 ? -BRIDGE_END : b, WALK.main], 1), ...[-1, 1].map((s) => rect('path', around((sa + sb) / 2, s * WALK.side, (sb - sa) / 2, WALK.sideHalf))),
+      ...Array.from({ length: Math.floor((b - a) / CROSS_STEP) }, (_, i) => a + (i + 0.5) * CROSS_STEP).filter((u) => Math.abs(u) > PARK_EDGE).map((u) => rect('path', around(u, 0, 2, BZ))),
+    ];
+  });
+  const small = [[KZ0, -start], [start, -KZ0]].flatMap(([a = 0, b = 0]) => {
+    const [sa, sb] = side(a, b);
+    return [
+      rect('tile', [-WALK.small, a < 0 ? a : BRIDGE_END, WALK.small, a < 0 ? -BRIDGE_END : b], 1), ...[-1, 1].map((s) => rect('path', around(s * WALK.smallSide, (sa + sb) / 2, 2, (sb - sa) / 2))),
+      ...Array.from({ length: Math.floor((b - a) / CROSS_STEP) }, (_, i) => a + (i + 0.5) * CROSS_STEP).filter((u) => Math.abs(u) > PARK_EDGE).map((u) => rect('path', around(0, u, KX, 2))),
+    ];
+  });
   return [...big, ...small];
 };
 
@@ -57,8 +69,7 @@ export const PAVING: readonly PaveRect[] = [...boulevards(), ...admin(), ...mark
 export interface PaveRing { readonly x: number; readonly z: number; readonly r0: number; readonly r1: number; readonly kind: PaveKind; readonly level: 0 | 1 }
 const ring = (kind: PaveKind, r0: number, r1: number, level: 0 | 1 = 0, x = 0, z = 0): PaveRing => ({ x, z, r0, r1, kind, level });
 export const PAVE_RINGS: readonly PaveRing[] = [
-  ring('tile', 0, PLAZA_R), ring('path', 14, 18, 1), ring('lawn', 34, 62, 1), ring('path', 66, 69, 1), ring('lawn', 92, 122, 1), ring('path', PARK_R - 34, PARK_R - 30),
+  // 35-qadam: markaz — minora majmuasi (ko'l, sohil yo'lagi modelda); park chetida aylana yo'lak.
+  ring('path', PARK_R - 12, PARK_R - 6),
   ring('water', 0, POND.r, 1, POND.x, POND.z), ring('path', POND.r, POND.r + 4, 1, POND.x, POND.z),
 ];
-/** Maydondagi maysa halqalari orasidan o'tadigan yo'laklar (to'rt tomon va diagonallar). */
-export const PLAZA_AISLES = { half: 9, angles: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (k * Math.PI) / 4) } as const;

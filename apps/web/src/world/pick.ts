@@ -2,7 +2,7 @@
 import { Vector3, type Camera } from 'three';
 import { CIVIC, civicById, civicRect, footprint, padHeight, type MasterPlan } from '../../../../packages/shared/src/index.ts';
 import { here, session } from '../app/runtime.ts';
-import { getApp, openRoot } from '../app/store.ts';
+import { getApp, openRoot, toast } from '../app/store.ts';
 import { flyTo, goToHouse } from '../app/modes.ts';
 import { viewOfPoint } from '../logic/cityCamera.ts';
 import { pickNearest, type PickBox, type Ray } from '../logic/motion.ts';
@@ -11,6 +11,8 @@ import { worldIndex } from '../logic/worldIndex.ts';
 import { lotSpots } from '../logic/lots.ts';
 import { palmaPlotAt } from '../logic/palmaLayout.ts';
 import { activeMarkers } from './markers.ts';
+import { LOT_HALF, MINORA_LOTS, minoraLotText } from '../logic/minora.ts';
+import { isAllOpenNow } from '../app/version.ts';
 
 const TAP_MOVE = 8;
 const TAP_MS = 400;
@@ -24,6 +26,8 @@ const boxes = (plan: MasterPlan): PickBox[] => {
   return [
     ...index.plots.query(at.x, at.z, REACH[session.mode]).map((p): PickBox => { const y = padHeight(p); return { id: p.id, ...footprint(p), y0: y - 1, y1: y + pickHeight(p, houses.get(p.id)) }; }),
     ...CIVIC.map((c): PickBox => ({ id: c.id, ...civicRect(c), y0: 0, y1: c.height * 0.7 })),
+    // 35-qadam: minora parkidagi lotlar — hozircha yopiq.
+    ...MINORA_LOTS.map((l): PickBox => ({ id: l.id, x: l.x, z: l.z, hx: LOT_HALF, hz: LOT_HALF, y0: 0, y1: 5 })),
     ...plan.buildings.map((b): PickBox => ({ id: `#${b.id}`, x: b.x, z: b.z, hx: 22, hz: 8, y0: 0, y1: b.floors * 3 + 1 })),
     // 36-qadam: mahalla markazlaridagi binolar (maktab, kafe, do'kon) — auksion lotlari.
     ...[...lotSpots(plan).values()].filter((l) => l.id.startsWith('M')).map((l): PickBox => ({ id: l.id, x: l.x, z: l.z, hx: l.hx, hz: l.hz, y0: 0, y1: l.top })),
@@ -37,6 +41,7 @@ const CIVIC_VIEW_HEIGHT = 48;
 const openPicked = (id: string): void => {
   const s = getApp();
   const isCity = session.mode === 'city';
+  if (id.startsWith('minora_lot')) { toast(minoraLotText(s.lang, isAllOpenNow())); return; }
   const civic = civicById(id);
   if (civic) {
     if (isCity) flyTo(viewOfPoint(civic.x, civic.z, (civic.rot * Math.PI) / 2, CIVIC_VIEW_HEIGHT));

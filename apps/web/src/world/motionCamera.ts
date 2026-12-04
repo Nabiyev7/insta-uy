@@ -5,6 +5,7 @@ import { camera as cam, car, city, houseShot, input, player, transition } from '
 import { orbitPose as houseOrbitPose, stepOrbit } from '../logic/houseOrbit.ts';
 import { getApp } from '../app/store.ts';
 import type { Pose } from '../logic/cameraPath.ts';
+import { towerFramed } from '../logic/minora.ts';
 import { cityPose, clampView, flightAt, metersPerPixel, pan, rotate, viewOfPlot, zoom } from '../logic/cityCamera.ts';
 import { animOfCar, carById, stepCar } from '../logic/drive.ts';
 import { cameraDistance, lerpAngle, movePlayer } from '../logic/motion.ts';
@@ -117,7 +118,10 @@ export const walkPose = (c: StepContext, smoothY: number, plots: readonly Plot[]
 const CHASE = 7.2;
 const CHASE_PER_SPEED = 0.2;
 export const drivePose = (smoothY: number): Pose => orbitPose(car.state.x, smoothY, car.state.z, CHASE + Math.abs(car.state.speed) * CHASE_PER_SPEED);
-export const currentCityPose = (): Pose => (houseShot.orbit ? houseOrbitPose(houseShot.orbit) : cityPose(city.view, terrainHeight(city.view.x, city.view.z)));
+/** 35-qadam: minora yaqinida kamera uni to'liq ko'rsatadi va ichiga kirmaydi (`towerFramed`). */
+export const currentCityPose = (): Pose => (houseShot.orbit
+  ? houseOrbitPose(houseShot.orbit)
+  : towerFramed(cityPose(city.view, terrainHeight(city.view.x, city.view.z)), city.view.height, globalThis.innerHeight > globalThis.innerWidth));
 
 /** Rejim almashganda eski kameradan yangisiga silliq o'tish (1 soniyadan tez). */
 export const blend = (to: Pose): Pose => {

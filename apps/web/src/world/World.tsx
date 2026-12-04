@@ -10,6 +10,7 @@ import { PhotoLayer } from './PhotoLayer.tsx';
 import { PlayerLayer } from './PlayerLayer.tsx';
 import { NeonSigns } from './NeonSigns.tsx';
 import { PremiumFx } from './PremiumFx.tsx';
+import { Minora } from './Minora.tsx';
 
 export function World(): React.JSX.Element | null {
   const kit = useApp((s) => s.kit);
@@ -29,6 +30,7 @@ export function World(): React.JSX.Element | null {
       <CityLayer kit={kit} plan={plan} />
       <LifeLayer kit={kit} />
       <PremiumFx kit={kit} />
+      <Minora />
       <NeonSigns />
       <PhotoLayer />
     </Canvas>

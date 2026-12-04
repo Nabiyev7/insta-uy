@@ -9,7 +9,8 @@ import { PalmaGround } from './palmaGround.ts';
 import { daylightAt, leafTint, snowAmount } from '../logic/atmosphere.ts';
 import { PHOTO_NIGHT_GLOW, lightOf } from '../logic/photo.ts';
 import type { Item } from '../logic/item.ts';
-import { HERO_SPOT, holidayItems } from '../logic/landscape.ts';
+import { holidayItems } from '../logic/landscape.ts';
+import { MINORA_LOTS, minoraLotText } from '../logic/minora.ts';
 import { constructionItems, demolitionItems, freshHouse, BUILD_MS, DEMOLISH_MS } from '../logic/construction.ts';
 import { commerceItem, expansionItems, projectItems, type HouseState } from '../logic/placement.ts';
 import { QUALITY } from '../logic/quality.ts';
@@ -50,6 +51,7 @@ const WHITE_COLOR = new Color('#ffffff');
 const VIDEO_BOOST = 1.5;
 const VIDEO_CHUNKS = 60;
 const HERO_RANGE = 70;
+const MINORA_LOT_RANGE = 260;
 const NOWHERE = 1e9;
 const STEP = { ground: { move: 6, turn: 0.25 }, city: { move: 6, turn: 0.12, perHeight: 0.09, height: 0.12 } } as const;
 
@@ -241,8 +243,9 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     world.boards.set(boards);
     // Uyi bor odamga (admin ham) "+" umuman chizilmaydi.
     world.markers.set(showClaimMarks(getApp().authState, getApp().profile) ? free : []);
-    const hero = boot?.hero;
-    const heroLabel: LabelInfo[] = hero && Math.hypot(v.x - HERO_SPOT.x, v.z - HERO_SPOT.z) < HERO_RANGE ? [{ key: 'hero', text: hero.nick, kind: 'gold', badge: null, icon: 'rank', x: HERO_SPOT.x, y: 9.4, z: HERO_SPOT.z }] : [];
+    // 35-qadam: minora parkidagi 8 lot — hozircha yopiq ("Tez kunda"; lokal "Hammasi ochiq" da — "Minora loti").
+    const minoraTags: LabelInfo[] = v.label > 0 ? MINORA_LOTS.filter((l) => Math.hypot(v.x - l.x, v.z - l.z) < MINORA_LOT_RANGE)
+      .map((l) => ({ key: l.id, text: minoraLotText(lang, isAllOpenNow()), kind: 'plain', badge: null, icon: 'bank', x: l.x, y: 8, z: l.z, size: 1.2 })) : [];
     // Shahar loyihalari joyida taxta: "Stadion · 34%" (ko'prik uchun joy hali yo'q).
     const works: LabelInfo[] = (boot?.projects ?? []).flatMap((p) => {
       const at = PROJECT_SPOTS[p.kind];
@@ -255,7 +258,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     const lotTags = lotLabels(getApp().lots, lotSpots(plan), v.x, v.z, lang);
     const palmaTags: LabelInfo[] = palmaLabels(lang, isAllOpenNow()).filter((l) => v.label > 0 && Math.hypot(l.x - v.x, l.z - v.z) < PALMA_LABEL_RANGE)
       .map((l) => ({ key: l.key, text: l.text, kind: l.isSite ? 'plain' : 'gold', badge: null, icon: l.isSite ? 'bank' : 'star', x: l.x, y: l.y, z: l.z, size: l.isSite ? 1.3 : 1.1 }));
-    pending.current = { fixed: [...heroLabel, ...works, ...lotTags, ...palmaTags], detail: labels, nicks };
+    pending.current = { fixed: [...minoraTags, ...works, ...lotTags, ...palmaTags], detail: labels, nicks };
     placedAt.current = 0;
     placedCam.current = '';
   };

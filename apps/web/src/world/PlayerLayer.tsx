@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from 'three';
-import { DEFAULT_AVATAR, districtAt, hash01, isPalmaWater, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
+import { DEFAULT_AVATAR, districtAt, hash01, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
 import { camera as cam, city, director, here, player, remotes, session, snapshotters, transition } from '../app/runtime.ts';
 import { getApp, setApp, useApp } from '../app/store.ts';
 import { MIN_HEIGHT } from '../logic/cityCamera.ts';
 import { ANIM_AWAY, ANIM_CAR, carById, carOfAnim } from '../logic/drive.ts';
 import type { Item } from '../logic/item.ts';
-import { lerpAngle } from '../logic/motion.ts';
+import { isWaterAt, lerpAngle } from '../logic/motion.ts';
+import { MINORA_WALKS } from '../logic/minora.ts';
 import { PEOPLE_HEIGHT } from '../logic/view.ts';
 import { QUALITY, startGovernor, stepGovernor } from '../logic/quality.ts';
 import { worldIndex } from '../logic/worldIndex.ts';
@@ -43,6 +44,8 @@ export function PlayerLayer({ plan, kit }: PlayerLayerProps): null {
   const governor = useRef(startGovernor(level));
   const tick = useRef({ hud: 0, smoothY: 0, fpsFrames: 0, fpsTime: 0 });
   const npcs = useMemo(() => createNpcs(QUALITY[level].npcs), [level]);
+  // 35-qadam: markazda NPC minora ko'priklari va bulvar o'qi bo'ylab ham yuradi (suvga kirmaydi).
+  const walkRoads = useMemo(() => [...plan.roads, ...MINORA_WALKS], [plan]);
   const hasBridge = boot?.projects.some((p) => p.kind === 'koprik' && p.status === 'done') ?? false;
 
   useEffect(() => {
@@ -104,7 +107,7 @@ export function PlayerLayer({ plan, kit }: PlayerLayerProps): null {
       if (spec) vehicles.push(carItem(spec.model, spec.scale, r.x, y, r.z, r.yaw));
       else bodies.push({ x: r.x, y, z: r.z, yaw: r.yaw, anim: r.anim, look: DEFAULT_AVATAR, phase: hash01(r.id) * 10 });
     }
-    if (isPeopleVisible()) for (const n of npcs) if (n.x < NPC_HIDDEN && !isPalmaWater(n.x, n.z)) bodies.push({ x: n.x, y: groundHeight(n.x, n.z, []), z: n.z, yaw: n.yaw, anim: n.pause > 0 ? 0 : 1, look: n.look, phase: n.seed, scale: 0.92 + (n.seed % 5) * 0.03 });
+    if (isPeopleVisible()) for (const n of npcs) if (n.x < NPC_HIDDEN && !isWaterAt(n.x, n.z)) bodies.push({ x: n.x, y: groundHeight(n.x, n.z, []), z: n.z, yaw: n.yaw, anim: n.pause > 0 ? 0 : 1, look: n.look, phase: n.seed, scale: 0.92 + (n.seed % 5) * 0.03 });
     avatars.update(bodies, seconds);
     cars.set(vehicles);
     const named = isPeopleVisible() ? [...remotes.values()].filter((r) => r.nick && r.anim !== ANIM_AWAY).slice(0, 12) : [];
@@ -147,7 +150,7 @@ export function PlayerLayer({ plan, kit }: PlayerLayerProps): null {
     const c: StepContext = { plan, dt, hasBridge, fov, viewportHeight: size.height, maxHeight: Math.max(MIN_HEIGHT, QUALITY[level].cityMax) };
     const plots = director.pose ? [] : step(c);
     placeCamera(c, plots);
-    if (isPeopleVisible()) updateNpcs(npcs, here(), plan.roads, dt);
+    if (isPeopleVisible()) updateNpcs(npcs, here(), walkRoads, dt);
     drawBodies(dt, clock.elapsedTime % (FULL_YAW * 1e4));
     updateHud(dt);
     const s = getApp();

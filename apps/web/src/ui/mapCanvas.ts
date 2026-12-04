@@ -1,6 +1,7 @@
 /** Katta xarita: shahar bir marta chiziladi, ustiga nomlar va o'yinchilar qo'yiladi. */
+import { MINORA } from '../logic/minora.ts';
 import {
-  CENTER_BOXES, CITY_HALF, CIVIC, CRESCENT_SEGMENTS, FRONDS, HILL, LAGOON, LAGOON_CAPES, MAIN_Y, PALMA, PLAZA_R, RIVER, SITES, TRUNK_BOT, TRUNK_TOP, T_Y, B_Y, WORLD_MAX, ZONES, civicRect, palmaToWorld, rotatedSize, type ZoneId,
+  CENTER_BOXES, CITY_HALF, CIVIC, CRESCENT_SEGMENTS, FRONDS, HILL, LAGOON, LAGOON_CAPES, MAIN_Y, PALMA, RIVER, SITES, TRUNK_BOT, TRUNK_TOP, T_Y, B_Y, WORLD_MAX, ZONES, civicRect, palmaToWorld, rotatedSize, type ZoneId,
 } from '../../../../packages/shared/src/index.ts';
 import { here, remotes } from '../app/runtime.ts';
 import { getApp } from '../app/store.ts';
@@ -78,8 +79,16 @@ const paint = (): HTMLCanvasElement => {
   g.beginPath();
   RIVER.points.forEach(([x, z], i) => { if (i) g.lineTo(toMap(x), toMap(z)); else g.moveTo(toMap(x), toMap(z)); });
   g.stroke();
-  g.fillStyle = '#f6efe0';
-  disc(0, 0, PLAZA_R);
+  // 35-qadam: markaz — minora majmuasi: sohil yo'lagi, ko'l, orolcha va minora.
+  g.fillStyle = '#efe6d2';
+  disc(0, 0, MINORA.walkR);
+  g.fillStyle = '#4f8fc9';
+  disc(0, 0, MINORA.lakeR);
+  g.fillStyle = '#d8c9a4';
+  disc(0, 0, MINORA.islandR);
+  for (const [w, d] of [[MINORA.bridgeTo * 2, MINORA.bridgeHalf * 2], [MINORA.bridgeHalf * 2, MINORA.bridgeTo * 2]] as const) rect(0, 0, w, d);
+  g.fillStyle = '#1d3d6e';
+  disc(0, 0, MINORA.towerR);
   for (const r of s.plan.roads) {
     g.save();
     g.translate(toMap(r.x), toMap(r.z));

@@ -3,7 +3,7 @@ import { BufferAttribute, BufferGeometry, Color } from 'three';
 import {
   CITY_HALF, HILL, HILL_EDGE, LAGOON, LAGOON_CAPES, RING, RIVER, SpatialIndex, inLagoon, ZONES, fromLocal, hash01, inBox, padHeight, rotatedSize, terrainHeight, type Building, type MasterPlan, type Plot, type Road,
 } from '../../../../packages/shared/src/index.ts';
-import { PAVE, PAVE_RINGS, PAVING, PLAZA_AISLES, type PaveKind, type PaveRing } from '../logic/paving.ts';
+import { PAVE, PAVE_RINGS, PAVING, type PaveKind, type PaveRing } from '../logic/paving.ts';
 import { isOnRoad } from '../logic/roadGrid.ts';
 import { isWide } from '../logic/streets.ts';
 
@@ -262,18 +262,6 @@ const addRing = (target: GeoBuilder, r: PaveRing, chunk: Rect, color: Color): vo
     else target.tri(at(a, r.r1), [r.x, 0, r.z], at(b, r.r1), color);
   }
 };
-const addAisles = (out: Layers, chunk: Rect): void => {
-  const [from, to] = [20, 124];
-  for (const t of PLAZA_AISLES.angles) {
-    const [c, s] = [Math.cos(t), Math.sin(t)];
-    const at = (u: number, v: number): P3 => [c * u - s * v, 0, s * u + c * v];
-    for (let u = from; u < to; u += 13) {
-      const end = Math.min(to, u + 13);
-      const mid = at((u + end) / 2, 0);
-      if (holds(chunk, mid[0], mid[2])) out.top.quad(at(u, 6), at(end, 6), at(end, -6), at(u, -6), PAVE_COLOR.tile);
-    }
-  }
-};
 const APT_HALF = 25;
 /** Ko'p qavatli uy: old yo'lagi, hovli maydonchasi va orqadagi avtoturargoh. */
 const addBuildingYard = (out: Layers, b: Building, chunk: Rect): void => {
@@ -294,7 +282,6 @@ export const addPaving = (out: Layers, plan: MasterPlan, chunk: Rect): void => {
     if (part && !inLagoon((part[0] + part[2]) / 2, (part[1] + part[3]) / 2)) (level === 0 ? out.low : out.walk).rect(...part, PAVE_COLOR[kind]);
   }
   for (const r of PAVE_RINGS) addRing(r.level === 0 ? out.walk : out.high, r, chunk, PAVE_COLOR[r.kind]);
-  addAisles(out, chunk);
 };
 export const addMeadow = (out: Layers, strips: readonly { readonly x: number; readonly z: number; readonly w: number; readonly d: number; readonly angle?: number }[], chunk: Rect): void => {
   for (const r of strips) {
@@ -312,8 +299,35 @@ export const GRASS = C.grass;
 
 /** 37-qadam: shahar maysasi laguna (Palma orol) o'rnida teshik bilan — suv va orol `palmaGround.ts` da. */
 const CORNER_PARTS = 12;
+/** 35-qadam: markazda minora ko'li — maysada doira teshik (suv modelda, sath −0,6 m). Bo'lak burchagi (0,0) da. */
+export const CENTER_HOLE_R = 123;
+const HOLE_PARTS = 24;
+const upTri = (out: GeoBuilder, a: P3, b: P3, c: P3, color: Color): void => {
+  const up = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+  if (up >= 0) out.tri(a, b, c, color); else out.tri(a, c, b, color);
+};
+const touchesCenter = (chunk: Rect): boolean => (chunk[0] === 0 || chunk[2] === 0) && (chunk[1] === 0 || chunk[3] === 0);
+const baseWithHole = (out: Layers, chunk: Rect, color: Color): void => {
+  const sx = chunk[0] >= 0 ? 1 : -1;
+  const sz = chunk[1] >= 0 ? 1 : -1;
+  const size = chunk[2] - chunk[0];
+  const R = CENTER_HOLE_R;
+  const box = (u0: number, v0: number, u1: number, v1: number): void => {
+    const [xa, xb] = [sx * u0, sx * u1].sort((a, b) => a - b);
+    const [za, zb] = [sz * v0, sz * v1].sort((a, b) => a - b);
+    out.base.rect(xa!, za!, xb!, zb!, color);
+  };
+  box(R, 0, size, size);
+  box(0, R, R, size);
+  const at = (u: number, v: number): P3 => [sx * u, 0, sz * v];
+  for (let i = 0; i < HOLE_PARTS; i++) {
+    const [t0, t1] = [(i / HOLE_PARTS) * (Math.PI / 2), ((i + 1) / HOLE_PARTS) * (Math.PI / 2)];
+    upTri(out.base, at(R, R), at(Math.cos(t0) * R, Math.sin(t0) * R), at(Math.cos(t1) * R, Math.sin(t1) * R), color);
+  }
+};
 export const addBaseGrass = (out: Layers, chunk: Rect, color: Color): void => {
   const { x0, z0, x1, z1, r } = LAGOON;
+  if (touchesCenter(chunk)) { baseWithHole(out, chunk, color); return; }
   if (chunk[2] <= x0 || chunk[3] <= z0 || chunk[0] >= x1 || chunk[1] >= z1) { out.base.rect(...chunk, color); return; }
   for (const part of [[chunk[0], chunk[1], x0, chunk[3]], [x1, chunk[1], chunk[2], chunk[3]], [x0, chunk[1], x1, z0], [x0, z1, x1, chunk[3]]] as const) {
     const c = clip(part, chunk);

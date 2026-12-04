@@ -1,5 +1,6 @@
 import { CITY_HALF, LAGOON, WORLD_MAX, isPalmaWater } from '../../../../packages/shared/src/index.ts';
 import type { Solid } from './item.ts';
+import { inMinoraWater } from './minora.ts';
 
 export const PLAYER_RADIUS = 0.45;
 export const CITY_LIMIT = CITY_HALF + 60;
@@ -21,10 +22,12 @@ const pushOut = (p: Point, s: Solid, radius: number): Point => {
 };
 
 /** 37-qadam: laguna suviga kirib bo'lmaydi (orol, ko'prik va qirg'oq — quruqlik); suvga tegsa o'q bo'ylab sirpanadi. */
+/** 35-qadam: markazdagi minora ko'li ham (faqat ko'priklar va orolcha). */
+export const isWaterAt = (x: number, z: number): boolean => isPalmaWater(x, z) || inMinoraWater(x, z);
 const keepOffWater = (from: Point, to: Point): Point => {
-  if (!isPalmaWater(to.x, to.z)) return to;
-  if (!isPalmaWater(to.x, from.z)) return { x: to.x, z: from.z };
-  if (!isPalmaWater(from.x, to.z)) return { x: from.x, z: to.z };
+  if (!isWaterAt(to.x, to.z)) return to;
+  if (!isWaterAt(to.x, from.z)) return { x: to.x, z: from.z };
+  if (!isWaterAt(from.x, to.z)) return { x: from.x, z: to.z };
   return from;
 };
 

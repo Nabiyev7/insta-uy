@@ -84,10 +84,10 @@ describe('to‘rt markaz va yashil bulvar', () => {
     expect(items.filter((i) => i.model === 'car_fire')).toHaveLength(2);
   });
 
-  test('bayram bezaklari maydon ichida', () => {
+  test('bayram bezaklari markazda (35-qadam: minora parki, archa orolchada; minora tanasidan tashqarida)', () => {
     for (const h of ['yangi_yil', 'navroz', 'mustaqillik'] as const) {
       expect(holidayItems(h).length).toBeGreaterThan(3);
-      expect(holidayItems(h).every((i) => Math.hypot(i.x, i.z) < 130 && Math.hypot(i.x, i.z) > 12)).toBe(true);
+      expect(holidayItems(h).every((i) => Math.hypot(i.x, i.z) < 215 && Math.hypot(i.x, i.z) > 20)).toBe(true);
     }
     expect(holidayItems(null)).toEqual([]);
   });

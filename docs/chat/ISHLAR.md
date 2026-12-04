@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b va 39 bajarildi (2026-12-04). **Hozir (hammasi lokalda): 35 minora (`MINORA-35.md`) → 40 tunnel (`TUNNEL-40.md`).** `npm run chiqar` ni ishga tushirma.
+**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b, 39 (2026-12-04) va 35 (2026-12-05) bajarildi. **Hozir (hammasi lokalda): 40 tunnel (`TUNNEL-40.md`).** `npm run chiqar` ni ishga tushirma.
 
 **33-qadam: avval ochilish videosi** (egasining fikri kutilmoqda — kutish paytida 34 va 36-qadamlarni bajar; 35 — dizayn tasdig'idan keyin) (`VIDEO-OCHILISH.md` — 1 ta video, egasi tasdiqlasin), keyin `VIDEO-33.md` dagi 4 ta (18-qadam ham shu yerda yopiladi). 6–10-level uylar — keyin. (2026-12-01)
 
@@ -57,7 +57,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **32. Tuzatish 13 — saroy fasadi, git tartibi, 26/28/30 saytga (egasi ruxsati: 2026-12-01)** — `docs/chat/TUZATISH-13.md` (2026-12-01 — saytda)
 - [ ] **33. Reels: yangi qo'shni, shahar bo'ylab uchish, do'stlar bilan, premium uylar (musiqa + diktor)** — `docs/chat/VIDEO-33.md` ← **HOZIR SHU**
 - [x] **34. Shahar ko'rinishi: tungi ko'rinish (juda yorqin) va realroq ko'chalar** — `docs/chat/SHAHAR-34.md` (2026-12-02 — saytda)
-- [ ] **35. Markazda ulkan minora va favvora** — `docs/chat/MINORA-35.md` — **dizayn tasdiqlandi (2026-12-03), model `blender/minora.glb`; "Claude Code uchun topshiriq" bo'limi bo'yicha bajar**
+- [x] **35. Markazda ulkan minora va favvora** — `docs/chat/MINORA-35.md` — **dizayn tasdiqlandi (2026-12-03), model `blender/minora.glb`; "Claude Code uchun topshiriq" bo'limi bo'yicha bajar**
 - [x] **36. Binolar auksioni (bot orqali, so'rov → 15 → narx → 1 kunlik auksion)** — `docs/chat/AUKSION-36.md` (2026-12-02 — saytda)
 - [x] **37. PALMA OROL — shaharga joylashtirish, ulug'vor kirish (ark + chiroqli ko'prik), villalar yopiq** — `docs/chat/PALMA-37.md` (2026-12-02 — saytda; qulf yopiq)
 - [x] **37b. Palma orol tuzatish — har bargda 1 qator villa, barglar orasida suv ≥ 60 m, har villaga pristan va yaxta joyi** — `docs/chat/PALMA-37B.md` (2026-12-02 — kod tayyor, 124 villa; saytga chiqarish egasi ruxsatini kutmoqda — 37 allaqachon saytda)

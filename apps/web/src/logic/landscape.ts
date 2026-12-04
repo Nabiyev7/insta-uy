@@ -1,12 +1,12 @@
 /** Jamoat joylaridagi narsalar: bulvar daraxtlari, maydon, to'rt markaz, bog', mahalla markazlari. Sof hisob. */
-import { CENTER_BOXES, CIVIC, PARK_R, PLAZA_R, RING, SITES, ZONES, civicRect, hash01, inBox, inPlaza, type Box4 } from '../../../../packages/shared/src/index.ts';
+import { CENTER_BOXES, CIVIC, PARK_R, PLAZA_R, RING, SITES, ZONES, civicRect, hash01, type Box4 } from '../../../../packages/shared/src/index.ts';
 import { item, toWorld, yawOf, type Item, type Solid } from './item.ts';
-import { PARKING, PLAZA_AISLES, POND, STADIUM, WALK } from './paving.ts';
+import { PARKING, POND, STADIUM, WALK } from './paving.ts';
+import { MINORA_SOLIDS } from './minora.ts';
 
 const TAU = Math.PI * 2;
 /** Derazasi tunda doim yonadigan bino (kit.ts: seed < 0.78). */
 const LIT_SEED = 0.5;
-export const HERO_SPOT = { x: 0, z: -78 } as const;
 const SCALE = (i: number): number => 1.05 + hash01(`ls${i}`) * 0.4;
 const treeAt = (model: string, x: number, z: number, i: number, k = 1): Item => item(model, x, z, { yaw: hash01(`ly${i}${x}`) * TAU, sx: SCALE(i) * k, sy: SCALE(i + 1) * k, sz: SCALE(i) * k });
 const TREE_KINDS = ['tree_chinor', 'tree_round', 'tree_wide', 'tree_tall'] as const;
@@ -14,7 +14,9 @@ const anyTree = (x: number, z: number, i: number): Item => treeAt(TREE_KINDS[Mat
 
 /** Halqa yo'l bulvarni kesib o'tadigan joy ochiq qoladi. */
 const onRing = (x: number, z: number, margin = 5): boolean => Math.abs(Math.hypot(x, z) - RING.r) < RING.w / 2 + margin;
-const isOpen = (x: number, z: number): boolean => !onRing(x, z) && !inPlaza(x, z, 5);
+/** 35-qadam: markaz (minora majmuasi, park cheti 215 m va halqa ko'cha) — bulvar narsalari shu yerda tugaydi. */
+const CENTER_EDGE = PARK_R + 10;
+const isOpen = (x: number, z: number): boolean => !onRing(x, z) && Math.hypot(x, z) > CENTER_EDGE;
 const line = (from: number, to: number, step: number): number[] => Array.from({ length: Math.max(0, Math.floor((to - from) / step) + 1) }, (_, i) => from + i * step);
 
 // ---------- Bulvarlar ----------
@@ -23,12 +25,14 @@ const CROSS = 150;
 const nearCross = (u: number, start: number): boolean => { const t = ((u - start - CROSS / 2) % CROSS + CROSS) % CROSS; return Math.min(t, CROSS - t) < 5; };
 interface BoulevardSpec { readonly from: number; readonly to: number; readonly start: number; readonly isX: boolean; readonly rows: readonly number[]; readonly main: number; readonly side: number }
 const [BX0, , BX1] = ZONES.bulvar.rect;
+/** Ko'ndalang yo'laklar qadami eski maydon chetidan sanaladi (joylari o'zgarmasin). */
+const CENTER_START = PLAZA_R - 2;
 const KZ = ZONES.bulvarKichik.rect[3];
 const SPECS: readonly BoulevardSpec[] = [
-  { from: BX0 + 8, to: -PLAZA_R - 8, start: BX0, isX: true, rows: [20, 33, 46, 70, 82], main: WALK.main, side: WALK.side },
-  { from: PLAZA_R + 8, to: BX1 - 8, start: PLAZA_R - 2, isX: true, rows: [20, 33, 46, 70, 82], main: WALK.main, side: WALK.side },
-  { from: -KZ + 8, to: -PLAZA_R - 8, start: -KZ, isX: false, rows: [16, 27, 48], main: WALK.small, side: WALK.smallSide },
-  { from: PLAZA_R + 8, to: KZ - 8, start: PLAZA_R - 2, isX: false, rows: [16, 27, 48], main: WALK.small, side: WALK.smallSide },
+  { from: BX0 + 8, to: -CENTER_EDGE, start: BX0, isX: true, rows: [20, 33, 46, 70, 82], main: WALK.main, side: WALK.side },
+  { from: CENTER_EDGE, to: BX1 - 8, start: CENTER_START, isX: true, rows: [20, 33, 46, 70, 82], main: WALK.main, side: WALK.side },
+  { from: -KZ + 8, to: -CENTER_EDGE, start: -KZ, isX: false, rows: [16, 27, 48], main: WALK.small, side: WALK.smallSide },
+  { from: CENTER_EDGE, to: KZ - 8, start: CENTER_START, isX: false, rows: [16, 27, 48], main: WALK.small, side: WALK.smallSide },
 ];
 const ROW_STEP = 12;
 const boulevard = (s: BoulevardSpec): Item[] => {
@@ -55,24 +59,10 @@ const boulevardBeds = (): Item[] => SPECS.flatMap((s) => line(s.from + CROSS / 2
   return isOpen(x, z) && !nearCross(u, s.start) ? [item('flower_ring', x, z)] : [];
 })));
 
-// ---------- Markaziy maydon ----------
-/** Maysa halqasidagi nuqta yo'lakka tushmaydimi. */
-const isOffAisle = (a: number, r: number, margin = 0): boolean => PLAZA_AISLES.angles.every((t) => Math.abs(Math.sin(a - t)) * r > PLAZA_AISLES.half + margin || Math.cos(a - t) < 0);
+// ---------- Markaz ----------
+// 35-qadam: eski maydon (favvora, haykal, gul va buta halqalari, daraxtlar, o'rindiq, chiroqlar) va bog' halqasi olib tashlandi —
+// o'rnida minora majmuasi (`world/Minora.tsx`, model `minora.glb`).
 const onCircle = (n: number, r: number, shift = 0): readonly (readonly [number, number, number])[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU + shift; return [Math.cos(a) * r, Math.sin(a) * r, a] as const; });
-const plaza = (): Item[] => [
-  item('plaza_fountain', 0, 0), item('hero_statue', HERO_SPOT.x, HERO_SPOT.z),
-  ...onCircle(24, 48).filter(([, , a]) => isOffAisle(a, 48, 3)).map(([x, z]) => item('flower_ring', x, z)),
-  ...onCircle(36, 57).filter(([, , a]) => isOffAisle(a, 57, 2)).map(([x, z, a]) => item('hedge', x, z, { yaw: -a + Math.PI / 2 })),
-  ...onCircle(44, 98).filter(([, , a]) => isOffAisle(a, 98, 2.5)).map(([x, z], i) => treeAt('tree_round', x, z, i)),
-  ...onCircle(48, 114).filter(([, , a]) => isOffAisle(a, 114, 4)).map(([x, z], i) => treeAt('tree_chinor', x, z, i)),
-  ...onCircle(16, 30, 0.2).map(([x, z, a]) => item('bench', x, z, { yaw: Math.PI / 2 - a })),
-  ...onCircle(24, 76, 0.13).map(([x, z]) => item('street_lamp', x, z)), ...onCircle(16, 24, 0).map(([x, z]) => item('street_lamp', x, z)),
-];
-/** Maydon bilan bulvarlar orasidagi to'rt bog' bo'lagi (r = 140…214). */
-const parkRing = (): Item[] => [150, 168, 200].flatMap((r, k) => onCircle(Math.round(r / 1.9), r, k * 0.02).flatMap(([x, z], i) => {
-  const inBoulevard = inBox(ZONES.bulvar.rect, x, z, 4) || inBox(ZONES.bulvarKichik.rect, x, z, 4);
-  return inBoulevard || Math.hypot(x, z) > PARK_R - 10 || (r > 180 && Math.abs(Math.abs(x) - Math.abs(z)) < 22) ? [] : [anyTree(x, z, i)];
-}));
 
 // ---------- Markazlar ----------
 const row = (model: string, n: number, from: readonly [number, number], step: readonly [number, number], over: Partial<Item> = {}): Item[] => Array.from({ length: n }, (_, i) => item(model, from[0] + step[0] * i, from[1] + step[1] * i, over));
@@ -153,21 +143,22 @@ const centers = (): Item[] => CENTER_BOXES.flatMap((b, k) => {
 
 export const landscapeItems = (): Item[] => [
   ...CIVIC.map((c) => item(c.id, c.x, c.z, { yaw: yawOf(c.rot), glow: 0.35, seed: LIT_SEED })),
-  ...SPECS.flatMap(boulevard), ...boulevardBeds(), ...plaza(), ...parkRing(), ...admin(), ...market(), ...business(), ...leisure(), ...sites(), ...centers(),
+  ...SPECS.flatMap(boulevard), ...boulevardBeds(), ...admin(), ...market(), ...business(), ...leisure(), ...sites(), ...centers(),
 ];
 
 /** Odam va mashina kirolmaydigan jamoat binolari. */
 export const PUBLIC_SOLIDS: readonly Solid[] = [
-  { x: 0, z: 0, hx: 11.2, hz: 11.2, h: 3 }, { ...HERO_SPOT, hx: 2.6, hz: 2.6, h: 8 },
+  ...MINORA_SOLIDS,
   ...CIVIC.filter((c) => c.id !== 'bozor').map((c): Solid => ({ ...civicRect(c), h: c.height * 0.6 })),
   ...BLOCKS.map((b): Solid => ({ x: b.x, z: b.z, hx: 12.6, hz: 10.6, h: 56 * b.sy })),
   ...CENTER_BOXES.flatMap((b) => { const c = centerOf(b); return CENTER_PARTS.filter((p) => p.h > 0).map((p): Solid => ({ x: c.x + p.x, z: c.z + p.z, hx: p.hx, hz: p.hz, h: p.h })); }),
 ];
 
-const HOLIDAY_R = 82;
+/** 35-qadam: markazda ko'l — bayram bezaklari park halqasida diagonallar bo'ylab (lotlar va ko'priklardan chetda), archa orolchada. */
+const HOLIDAY_R = [165, 200] as const;
 export const holidayItems = (h: 'yangi_yil' | 'navroz' | 'mustaqillik' | null): Item[] => {
-  const spots = [0.4, 1.17, 1.97, 2.74, 3.54, 4.31, 5.11, 5.88].map((a): readonly [number, number] => [Math.cos(a) * HOLIDAY_R, Math.sin(a) * HOLIDAY_R]);
-  if (h === 'yangi_yil') return [item('tree_newyear', 0, 22, { sx: 3, sy: 3.2, sz: 3, glow: 1 }), ...spots.map(([x, z]) => item('light_lamps', x, z))];
+  const spots = [1, 3, 5, 7].flatMap((k) => HOLIDAY_R.map((r): readonly [number, number] => [Math.cos((k * Math.PI) / 4) * r, Math.sin((k * Math.PI) / 4) * r]));
+  if (h === 'yangi_yil') return [item('tree_newyear', 0, 30, { sx: 3, sy: 3.2, sz: 3, glow: 1 }), ...spots.map(([x, z]) => item('light_lamps', x, z))];
   if (h === 'navroz') return spots.filter((_, i) => i % 2 === 0).map(([x, z]) => item('special_yurt', x, z, { sx: 1.6, sy: 1.6, sz: 1.6 }));
   return h === 'mustaqillik' ? spots.map(([x, z]) => item('light_lamps', x, z, { sx: 1.4, sy: 1.4, sz: 1.4 })) : [];
 };
