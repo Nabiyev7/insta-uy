@@ -19,7 +19,26 @@ export const inMinoraWater = (x: number, z: number, margin = 0): boolean => {
 };
 
 /** Minora tanasi (pastki pog'ona 32×32 m) — odam ham, kamera ham kirmaydi. */
-export const MINORA_SOLIDS: readonly Solid[] = [{ x: 0, z: 0, hx: 16.5, hz: 16.5, h: MINORA.height }];
+/** 4 marta takrorlanadigan narsalar (90° burib): bitta chorakdagi joyidan qolgan uchtasi. */
+const quad = (x: number, z: number): readonly (readonly [number, number])[] => [[x, z], [-z, x], [-x, -z], [z, -x]];
+/** 2026-12-06 (`minora.glb` dan o'lchangan): orolchadagi 4 kirish ayvoni ustunlari (16), parkdagi 4 kafe, 4 kiosk, sohil bo'yidagi 56 daraxt tanasi. */
+const PAVILION_POSTS: readonly (readonly [number, number])[] = [[17.2, 5], [17.2, -5], [27.6, 5], [27.6, -5]].flatMap(([x = 0, z = 0]) => quad(x, z));
+const CAFES: readonly (readonly [number, number])[] = quad(108.19, 108.19);
+const KIOSKS: readonly (readonly [number, number])[] = quad(138.16, -15.26);
+/** Bitta chorakdagi 14 daraxt (x > 0, z < 0); qolganlari 90° burilgan. */
+const TREES_Q: readonly (readonly [number, number])[] = [
+  [156.65, -20.64], [151.33, -33.57], [150.69, -47.53], [143.2, -59.33], [140.15, -72.97], [130.73, -83.3], [125.35, -96.2],
+  [94.36, -122.99], [84.89, -133.27], [71.57, -137.5], [60.46, -145.99], [46.61, -147.84], [34.2, -154.27], [20.23, -153.69],
+];
+export const MINORA_TREES: readonly (readonly [number, number])[] = TREES_Q.flatMap(([x = 0, z = 0]) => quad(x, z));
+const box = (hx: number, hz: number, h: number) => ([x = 0, z = 0]: readonly [number, number]): Solid => ({ x, z, hx, hz, h });
+export const MINORA_SOLIDS: readonly Solid[] = [
+  { x: 0, z: 0, hx: 16.5, hz: 16.5, h: MINORA.height },
+  ...PAVILION_POSTS.map(box(0.35, 0.35, 5.4)),
+  ...CAFES.map(box(5.4, 5.4, 3.5)),
+  ...KIOSKS.map(([x = 0, z = 0]) => (Math.abs(x) > Math.abs(z) ? box(3.3, 2.6, 3.2) : box(2.6, 3.3, 3.2))([x, z])),
+  ...MINORA_TREES.map(box(0.4, 0.4, 3.5)),
+];
 
 /** 8 ta lot (park halqasida, o'qlar yonida) — hozircha yopiq ("Tez kunda"). */
 export const MINORA_LOTS: readonly { readonly id: string; readonly x: number; readonly z: number }[] = [

@@ -1,5 +1,5 @@
 /** Uch rejim (Shahar, Piyoda, Mashina) orasida o'tish va "o'sha joyga borish". */
-import type { Plot } from '../../../../packages/shared/src/index.ts';
+import { PALMA_ROADS, type Plot } from '../../../../packages/shared/src/index.ts';
 import { frontOf } from '../../../../packages/shared/src/index.ts';
 import { framed, startFlight, viewOfPlot, viewOfPoint, type CityView } from '../logic/cityCamera.ts';
 import { ownedCars, roadSpot, type CarState } from '../logic/drive.ts';
@@ -28,7 +28,8 @@ const placeCar = (s: CarState): void => {
 const spawnCar = (x: number, z: number): void => {
   const plan = getApp().plan;
   if (plan) {
-    const s = roadSpot(plan.roads, x, z);
+    // Palma orol yo'llari ham (aks holda mashina materikdagi eng yaqin yo'lda paydo bo'lardi).
+    const s = roadSpot([...plan.roads, ...PALMA_ROADS], x, z);
     // Yo'lda turadi; oldi to'siq bo'lsa — teskari tomonga qaraydi.
     const solids = walkSolids(plan, getApp().houses, s.x, s.z, worldIndex(plan).plots.query(s.x, s.z, SPAWN_REACH));
     const yaw = clearDistance(s, s.yaw, solids) >= CLEAR_AHEAD || clearDistance(s, s.yaw + Math.PI, solids) < CLEAR_AHEAD ? s.yaw : s.yaw + Math.PI;

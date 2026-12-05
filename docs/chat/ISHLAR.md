@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b, 39 (2026-12-04) 35 va 40 (2026-12-05) bajarildi. **Hozir: navbat egasi aytgunicha bo'sh (33 reels — egasi fikri kutilmoqda).** `npm run chiqar` ni ishga tushirma.
+**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b, 39 (2026-12-04) 35 va 40 (2026-12-05) bajarildi. **Hozir: 41-qadam (`PALMA-VILLA-41.md`, faqat lokal).** 33 reels — egasi fikri kutilmoqda. `npm run chiqar` ni ishga tushirma.
 
 **33-qadam: avval ochilish videosi** (egasining fikri kutilmoqda — kutish paytida 34 va 36-qadamlarni bajar; 35 — dizayn tasdig'idan keyin) (`VIDEO-OCHILISH.md` — 1 ta video, egasi tasdiqlasin), keyin `VIDEO-33.md` dagi 4 ta (18-qadam ham shu yerda yopiladi). 6–10-level uylar — keyin. (2026-12-01)
 
@@ -55,7 +55,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **30. Dizaynli premium uylar: villa 150⭐, shale 150⭐, saroy 100⭐** — `docs/chat/PREMIUM-30.md` (2026-12-01 — saytda, 32-qadam)
 - [x] **31. 7 ta premium bezak (60–120 ⭐)** — `docs/chat/PREMIUM-BEZAK-31.md` (2026-12-02 — saytda)
 - [x] **32. Tuzatish 13 — saroy fasadi, git tartibi, 26/28/30 saytga (egasi ruxsati: 2026-12-01)** — `docs/chat/TUZATISH-13.md` (2026-12-01 — saytda)
-- [ ] **33. Reels: yangi qo'shni, shahar bo'ylab uchish, do'stlar bilan, premium uylar (musiqa + diktor)** — `docs/chat/VIDEO-33.md` ← **HOZIR SHU**
+- [ ] **33. Reels: yangi qo'shni, shahar bo'ylab uchish, do'stlar bilan, premium uylar (musiqa + diktor)** — `docs/chat/VIDEO-33.md` (egasi fikri kutilmoqda)
 - [x] **34. Shahar ko'rinishi: tungi ko'rinish (juda yorqin) va realroq ko'chalar** — `docs/chat/SHAHAR-34.md` (2026-12-02 — saytda)
 - [x] **35. Markazda ulkan minora va favvora** — `docs/chat/MINORA-35.md` — **dizayn tasdiqlandi (2026-12-03), model `blender/minora.glb`; "Claude Code uchun topshiriq" bo'limi bo'yicha bajar**
 - [x] **36. Binolar auksioni (bot orqali, so'rov → 15 → narx → 1 kunlik auksion)** — `docs/chat/AUKSION-36.md` (2026-12-02 — saytda)
@@ -65,6 +65,8 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **38b. Lokalda admin uchun hamma narsa ochiq — bezaklar, premium, "Tez kunda" yo'q, "Olish (lokal)"** — `docs/chat/LOKAL-OCHIQ-38b.md` (2026-12-04, egasi; 35 dan oldin)
 - [x] **39. Admin saytda o'z uyini "Buzib tashlash"** — `docs/chat/UY-BUZISH-39.md` (2026-12-04, egasi; 35 dan oldin)
 - [x] **40. Palma orol: yangi shisha suv osti tunneli (rampa + ayvon, ichida baliqlar, manta, marjonlar; teleport yo'q)** — `docs/chat/TUNNEL-40.md` (2026-12-04, egasi; 35 dan keyin)
+- [ ] **41. Palma villalari (10 dizayn) va 39 bezak (tangaga) — lokalda; avval minora va Palma mashina tuzatishlarini tekshir/commit** — `docs/chat/PALMA-VILLA-41.md` (2026-12-06, egasi: "lokalga chiqar") ← **HOZIR SHU**
+- [ ] **42. Premium uylar: 3 tasi "kottej" (villa — faqat Palma), sotishda "qayerga quriladi"** — `docs/chat/NOMLAR-42.md` (2026-12-06, egasi; 41 dan keyin)
 
 ## Har qadamdan keyin
 

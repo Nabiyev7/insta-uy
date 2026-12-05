@@ -3,7 +3,7 @@
  *  (bazada `plots_removed`), yangi uchastkalar alohida ro'yxat (`palma.lock` bilan qulflangan). */
 import type { MasterPlan, Road } from '../types.ts';
 import { fromLocal } from '../masterplan/geometry.ts';
-import { FRONDS, PALMA, SECTION, frondDir, frondRoadOffset, inLagoon, palmaAngle, palmaToWorld, plotOffset, type Frond } from './geometry.ts';
+import { B_Y, CRESCENT_SEGMENTS as CRESCENT_ARCS, FRONDS, MAIN_Y, PALMA, SECTION, TRUNK_TOP, T_Y, frondDir, frondRoadOffset, inLagoon, palmaAngle, palmaToWorld, plotOffset, type Frond } from './geometry.ts';
 
 export interface PalmaPlot {
   /** `PO-B03-12`: barg va undagi tartib raqami. */
@@ -147,3 +147,29 @@ export const applyPalma = (plan: MasterPlan): MasterPlan => {
     roads: plan.roads.flatMap(clipRoad),
   };
 };
+
+/** Orol yo'llari (ko'prik + tana, toj yo'li, barglar, yarim oy) — mashina shu yerda paydo bo'ladi (`roadSpot`).
+ *  Chizish `world/palmaGround.ts` da; bu ro'yxat faqat joy topish uchun (shahar `plan.roads` ga qo'shilmaydi). */
+const roadPiece = (a: readonly [number, number], b: readonly [number, number], width: number, kind: Road['kind']): Road => {
+  const [x, z] = palmaToWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  return { x, z, w: Math.hypot(b[0] - a[0], b[1] - a[1]), d: width, kind, angle: palmaAngle(b[0] - a[0], b[1] - a[1]) };
+};
+const ARC_STEP = 4;
+export const PALMA_ROADS: readonly Road[] = [
+  roadPiece([0, MAIN_Y - 12], [0, TRUNK_TOP], 15, 'halqa'),
+  roadPiece([0, B_Y - 1], [0, T_Y - 24], 8, 'kocha'),
+  ...FRONDS.map((f) => {
+    const { len, u, n } = frondDir(f);
+    const o = frondRoadOffset(f);
+    const p = (t: number): readonly [number, number] => [f.base[0] + u[0] * t + n[0] * o, f.base[1] + u[1] * t + n[1] * o];
+    return roadPiece(p(f.villaSide === 0 ? 0 : -14), p(len - 4), SECTION.road, 'kocha');
+  }),
+  ...crescentRoads(),
+];
+function crescentRoads(): Road[] {
+  const pt = (deg: number): readonly [number, number] => [CRESCENT_ROAD_R * Math.cos((deg * Math.PI) / 180), CRESCENT_ROAD_R * Math.sin((deg * Math.PI) / 180)];
+  return CRESCENT_ARCS.flatMap(([a0, a1]) => {
+    const n = Math.max(1, Math.ceil((a1 - a0 - 2) / ARC_STEP));
+    return Array.from({ length: n }, (_, i) => roadPiece(pt(a0 + 1 + ((a1 - a0 - 2) * i) / n), pt(a0 + 1 + ((a1 - a0 - 2) * (i + 1)) / n), 7, 'kocha'));
+  });
+}

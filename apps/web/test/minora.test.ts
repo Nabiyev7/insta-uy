@@ -131,3 +131,26 @@ describe('markaz', () => {
     expect(minoraLotText('uz', true)).not.toMatch(/Tez kunda/);
   });
 });
+
+describe('minora to‘siqlari (2026-12-06): ayvon ustunlari, kafe, kiosk, daraxtlar', () => {
+  test('ichidan o‘tib bo‘lmaydi; yo‘laklar, ko‘priklar, lotlar va boshlanish nuqtasi bo‘sh', async () => {
+    const { MINORA_SOLIDS, MINORA_TREES, MINORA_WALKS, LOT_HALF } = await import('../src/logic/minora.ts');
+    expect(MINORA_SOLIDS.length).toBe(1 + 16 + 4 + 4 + 56);
+    expect(MINORA_TREES.length).toBe(56);
+    for (const s of MINORA_SOLIDS.slice(1)) {
+      // Har birining markaziga yurib bo'lmaydi (2 m chetdan to'g'ri yurilsa ham to'xtaydi).
+      let p = { x: s.x - s.hx - 2, z: s.z };
+      for (let i = 0; i < 40; i++) p = movePlayer(p, (4 + s.hx * 2) / 40, 0, PUBLIC_SOLIDS);
+      expect(p.x, `${s.x},${s.z}`).toBeLessThan(s.x - s.hx + 0.01);
+      // Yo'lak (ko'prik + bulvar o'qi) va lotlarga tegmaydi.
+      for (const w of MINORA_WALKS) expect(Math.abs(s.x - w.x) < s.hx + w.w / 2 && Math.abs(s.z - w.z) < s.hz + w.d / 2, `${s.x},${s.z} yo‘lakda`).toBe(false);
+      for (const l of MINORA_LOTS) expect(Math.abs(s.x - l.x) < s.hx + LOT_HALF && Math.abs(s.z - l.z) < s.hz + LOT_HALF).toBe(false);
+      expect(inMinoraWater(s.x, s.z)).toBe(false);
+    }
+    expect(movePlayer({ x: 0, z: 30 }, 0, 0, PUBLIC_SOLIDS)).toEqual({ x: 0, z: 30 });
+    // Ko'prik bo'ylab minoragacha to'siqsiz.
+    let b = { x: 0, z: 140 };
+    for (let i = 0; i < 100; i++) b = movePlayer(b, 0, -1, PUBLIC_SOLIDS);
+    expect(b.z).toBeCloseTo(40);
+  });
+});

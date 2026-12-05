@@ -56,3 +56,17 @@ describe('Palma orol (sayt)', () => {
     expect(merged.plots.some((p) => inLagoon(p.x, p.z))).toBe(false);
   });
 });
+
+describe('Palma orolda mashina (2026-12-06)', () => {
+  test('oroldagi joydan mashinaga o‘tsa — orol yo‘lida paydo bo‘ladi (materikda emas)', async () => {
+    const { PALMA_ROADS } = await import('../../../packages/shared/src/index.ts');
+    const { roadSpot } = await import('../src/logic/drive.ts');
+    const roads = [...applyPalma(plan).roads, ...PALMA_ROADS];
+    expect(PALMA_ROADS.every((r) => onPalma(r.x, r.z))).toBe(true);
+    for (const p of PALMA_PLOTS.filter((_, i) => i % 10 === 0)) {
+      const s = roadSpot(roads, p.x, p.z);
+      expect(onPalma(s.x, s.z), p.id).toBe(true);
+      expect(Math.hypot(s.x - p.x, s.z - p.z), p.id).toBeLessThan(40);
+    }
+  });
+});
