@@ -1,3 +1,4 @@
+import type { PalmaVilla } from '../logic/palmaVilla.ts';
 import { create } from 'zustand';
 import { PHOTO_DEFAULT, type PhotoSettings } from '../logic/photo.ts';
 import { applyPalma, decodePlan, type EncodedPlan, type Lang, type MasterPlan, type Plot } from '../../../../packages/shared/src/index.ts';
@@ -113,6 +114,8 @@ export interface AppState {
   /** 36-qadam: sotuvdagi va egali binolar (auksion); men so'rov qoldirgan binolar. */
   readonly lots: ReadonlyMap<string, LotRow>;
   readonly lotRequests: ReadonlySet<string>;
+  /** 41-qadam: Palma orol villalari (egasi, dizayn, bezaklar) — uchastka → villa. */
+  readonly palmaVillas: ReadonlyMap<string, PalmaVilla>;
   /** Hozir qurilayotgan uy (effekt). */
   readonly building: Construction | null;
   /** 39-qadam: buzilayotgan uy (effekt, ~1,5 s). */
@@ -128,7 +131,7 @@ export interface AppState {
 export type AuthState = 'unknown' | 'guest' | 'user';
 export const useApp = create<AppState>(() => ({
   stage: 'loading', progress: 0, error: '', kit: null, plan: null, plotById: new Map(), boot: null, houses: new Map(), profile: null, authState: 'unknown', panel: null, trail: [], toasts: [],
-  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), building: null, demolish: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
+  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), palmaVillas: new Map(), building: null, demolish: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
 }));
 export const setApp = useApp.setState;
 export const getApp = useApp.getState;
@@ -185,7 +188,13 @@ export const refreshBoot = async (): Promise<Boot> => {
   return getApp().boot ?? boot;
 };
 /** 36-qadam: binolar (auksion) — ochiq ro'yxat va mening so'rovlarim (kirgan bo'lsa). Xato bo'lsa eski holat qoladi. */
+/** 41-qadam: Palma villalari — binolar bilan birga yangilanadi (bitta jadval, kichik). */
+export const refreshPalma = async (): Promise<void> => {
+  const rows = await rpc<readonly PalmaVilla[]>('api_palma').catch(() => null);
+  if (rows) setApp({ palmaVillas: new Map(rows.map((r) => [r.plot, r])) });
+};
 export const refreshLots = async (): Promise<void> => {
+  void refreshPalma();
   const rows = await rpc<readonly LotRow[]>('api_lots').catch(() => null);
   const mine = getApp().profile ? await rpc<readonly string[]>('my_lot_requests').catch(() => null) : [];
   setApp({ ...(rows ? { lots: new Map(rows.map((r) => [r.id, r])) } : {}), ...(mine ? { lotRequests: new Set(mine) } : {}) });

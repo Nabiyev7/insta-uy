@@ -14,7 +14,7 @@ import { PremiumShop } from './PremiumShop.tsx';
 import { Icon } from './icons.tsx';
 import { DecorImage, LoadState, Sheet, useAction, useLoad } from './kit.tsx';
 
-const TAB_NAMES: Readonly<Record<ShopTab, Key>> = { sale: 'tabSale', new: 'tabNew', yard: 'tabYard', garden: 'tabGarden', car: 'tabCar', luxe: 'tabLuxe', pet: 'tabPet', set: 'tabSet', special: 'tabSpecial' };
+const TAB_NAMES: Readonly<Record<ShopTab, Key>> = { sale: 'tabSale', new: 'tabNew', yard: 'tabYard', garden: 'tabGarden', car: 'tabCar', luxe: 'tabLuxe', pet: 'tabPet', set: 'tabSet', special: 'tabSpecial', palma: 'tabPalma' };
 const useAdmin = (): boolean => useApp((s) => isOwnerAdmin(s.profile));
 
 interface BestPlot { readonly level: number; readonly id: string | null }
@@ -80,14 +80,15 @@ function SetCard({ set, rows, level, isPicked, onPick }: SetProps): React.JSX.El
 }
 
 /** Tanlangan tovar tugmalari. Kirmagan odam "Olish" ni bossa — kirish oynasi, keyin shu yerga qaytadi. */
-function BuyBar({ row, best }: { readonly row: CatalogRow; readonly best: BestPlot }): React.JSX.Element {
+/** 41-qadam: `villa` — Palma bezagi: "Sinab ko'rish" o'rniga "Villaga qo'yish" (villa oynasi). */
+function BuyBar({ row, best, villa = null }: { readonly row: CatalogRow; readonly best: BestPlot; readonly villa?: string | null }): React.JSX.Element {
   const t = useT();
   const lang = useApp((s) => s.lang);
   const profile = useApp((s) => s.profile);
   const { isBusy, run } = useAction();
   const qty = profile?.decor[row.id] ?? 0;
   const isAdmin = isOwnerAdmin(profile);
-  const state = goodState(row, best.level, isAdmin);
+  const state = goodState(row, villa ? Math.max(best.level, 1) : best.level, isAdmin);
   const yard = best.id;
   const short = profile && !isAdmin && state === 'free' ? row.coins - profile.coins : 0;
   const buy = (): void => {
@@ -96,7 +97,7 @@ function BuyBar({ row, best }: { readonly row: CatalogRow; readonly best: BestPl
       await rpc('my_buy_decor_coins', { p_id: row.id });
       buzz(BUZZ.coin);
       await refreshShop();
-    }, t('bought'));
+    }, t(villa ? 'boughtVilla' : 'bought'));
   };
   const offer = `${t(qty > 0 ? 'getMore' : 'get')} · ${fmt(row.coins)}`;
   // 23-qadam: qulflangan tovarda "Olish" o'rniga "N-levelda ochiladi" (mehmonga ham; mehmon bossa — kirish).
@@ -107,7 +108,9 @@ function BuyBar({ row, best }: { readonly row: CatalogRow; readonly best: BestPl
     {short > 0 && <p className="need-coins">{t('needCoins').replace('{n}', fmt(short))}</p>}
     {state === 'locked' && profile && <p className="need-coins locked-note">{label}</p>}
     <div className="row two">
-      {qty > 0 && yard
+      {villa
+        ? <button type="button" className="btn soft" onClick={() => openPanel({ kind: 'palma', id: villa })}><Icon name="plus" />{t('palmaToVilla')}</button>
+        : qty > 0 && yard
         ? <button type="button" className="btn soft" onClick={() => openPanel({ kind: 'yard', id: yard })}><Icon name="plus" />{t('putYard')}</button>
         : <button type="button" className="btn soft" aria-label={`${row[lang]}: ${t('tryIt')}`} onClick={() => { if (!tryDecor(row)) toast(t('noHouse'), true); }}>{t('tryIt')}</button>}
       {setting('coins_enabled', true) && (state === 'locked' && profile && yard
@@ -170,7 +173,9 @@ export function ShopPanel(): React.JSX.Element {
   const [picked, setPicked] = useState(memory.picked);
   useEffect(() => { saveMemory({ part, tab, premium, picked }); }, [part, tab, premium, picked]);
   const loaded = useLoad(refreshCatalog, 'catalog');
-  const tabs = shopTabs(catalog, sets);
+  const villas = useApp((s) => s.palmaVillas);
+  const myVilla = [...villas.values()].find((v) => v.isMine)?.plot ?? null;
+  const tabs = shopTabs(catalog, sets, myVilla !== null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const current = tabs.find((x) => x.tab === tab) ?? tabs[0];
   const row = current?.rows.find((c) => c.id === picked) ?? current?.rows[0];
@@ -178,7 +183,7 @@ export function ShopPanel(): React.JSX.Element {
   useEffect(() => { tabsRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' }); }, [current?.tab, part]);
   const set = current?.sets.find((x) => x.id === picked) ?? current?.sets[0];
   const rowsOf = (x: SetRow): readonly CatalogRow[] => x.items.flatMap((id) => catalog.find((c) => c.id === id) ?? []);
-  const footer = set ? <BuySetBar set={set} level={best.level} need={Math.max(...rowsOf(set).map((c) => c.min))} /> : row && <BuyBar row={row} best={best} />;
+  const footer = set ? <BuySetBar set={set} level={best.level} need={Math.max(...rowsOf(set).map((c) => c.min))} /> : row && <BuyBar row={row} best={best} villa={current?.tab === 'palma' ? myVilla : null} />;
   const wallet = coins !== undefined && <button type="button" className="pill coins flat" aria-label={`${t('coins')}: ${fmt(coins)}`} onClick={() => openPanel({ kind: 'coins' })}><Icon name="coin" /><b>{fmt(coins)}</b></button>;
   const parts = (
     <div className="shop-parts" role="tablist" aria-label={t('shop')}>
@@ -193,6 +198,7 @@ export function ShopPanel(): React.JSX.Element {
       <div className="tabs chips" role="tablist" aria-label={t('shopCoins')} ref={tabsRef}>
         {tabs.map((x) => <button type="button" role="tab" key={x.tab} aria-selected={x.tab === current?.tab} onClick={() => { setTab(x.tab); setPicked(null); }}>{t(TAB_NAMES[x.tab])}</button>)}
       </div>
+      {current?.tab === 'palma' && <p className="muted">{t('palmaShopHint')}</p>}
       {(loaded.hasError || !current) && <LoadState of={loaded} isEmpty={!current} empty={t('shopEmpty')} />}
       <div className="goods">
         {current?.rows.map((c) => <Good key={c.id} row={c} level={best.level} isPicked={c.id === row?.id} onPick={() => setPicked(c.id)} />)}

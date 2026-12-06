@@ -241,7 +241,7 @@ cityland-uz/
 
 ## Holat
 
-> Oxirgi yangilanish: 2026-12-04. Qisqa holat; har qadam tafsiloti — `docs/HOLAT-ARXIV.md`, topshiriqlar — `docs/chat/`. Yangi qadam tugasa: shu yerga **bitta qisqa qator** qo'sh, tafsilotni arxivga yoz.
+> Oxirgi yangilanish: 2026-12-06. Qisqa holat; har qadam tafsiloti — `docs/HOLAT-ARXIV.md`, topshiriqlar — `docs/chat/`. Yangi qadam tugasa: shu yerga **bitta qisqa qator** qo'sh, tafsilotni arxivga yoz.
 
 **Saytda (citylanduz.pages.dev):** server versiyasi = 37-qadam (commit `4595d2d`). Ishlaydi: Telegram bot orqali kirish, bepul uy + uylar 1–5 level, tanga iqtisodi, bezaklar (oddiy, lyuks, 7 premium), premium uylar (bayroq o'chiq), Stars to'lov (faqat botda), yurak, reyting, foto rejimi, referal, auksion (36), tungi ko'rinish (34), Palma orol 246 yopiq uchastka (37), jonli server (Render), kunlik zaxira, sog'liq tekshiruvi.
 
@@ -252,6 +252,7 @@ cityland-uz/
 **35 (2026-12-05, lokal):** markazda 200 m minora majmuasi (`minora.glb`): ko'l, 4 ko'prik, tunda rang almashadi, LED nik ekrani, favvora shousi 19–23, 8 lot "Tez kunda"; eski maydon va haykal olib tashlandi (rasmlar `docs/chat/minora/35-kirish/`).
 
 **40 (2026-12-05, lokal):** Palma orolda teleportsiz shisha suv osti tunneli: rampa (ayvon "PALMA OROL"), suv ostida −8,5 m, ichida baliqlar, manta, uzoqda kit, marjonlar; piyoda, mashina va NPC ichidan o'tadi (rasmlar `docs/palma-orol/40-tunnel/`).
+**41 (2026-12-06, lokal):** Palma orolda 124 uchastkada villalar (10 dizayn, sukut — har biri boshqa, qo'shnilar farqli; `palma-villa.glb`, instancing, bezak ≤300 m), 22 joy va 39 bezak tangaga (faqat villa egasiga, har joyga 1, almashtirsa omborda; tekin pristan); villa olish faqat "Hammasi ochiq"da egasi-admin; do'kon "Palma villa" bo'limi; baza 0055 (rasmlar `docs/palma-orol/41-villa/`).
 
 **Ish tartibi:** hammasi avval lokalda yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda. **Navbat:** 33 reels (egasi fikri kutilmoqda).
 

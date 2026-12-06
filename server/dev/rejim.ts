@@ -89,7 +89,7 @@ export const applyCopy = async (db: PGlite, copy: Copy, isServer: boolean): Prom
 };
 
 /** 38b: "Hammasi ochiq" da yoqiladigan premium bayroqlari ("Tez kunda" o'rniga tovar). */
-export const OPEN_FLAGS = ['premium_designs_enabled', 'premium_house_enabled'] as const;
+export const OPEN_FLAGS = ['premium_designs_enabled', 'premium_house_enabled', 'palma_villas_open'] as const;
 /** `private.in_season` — 0014 migratsiyasidagi asl ko'rinishi ("serverdek" ga qaytganda tiklanadi). */
 const IN_SEASON_ORIGINAL = `create or replace function private.in_season(p_from date, p_to date, p_now date default current_date) returns boolean language sql stable set search_path = '' as $$
   select case when p_from is null or p_to is null then true

@@ -3,7 +3,7 @@ import { LUXE_MODELS, type DecorSlot } from '../../../../packages/shared/src/ind
 import type { CatalogRow, SetRow } from './decorCatalog.ts';
 import { isOnSale } from './sale.ts';
 
-export type ShopTab = 'sale' | 'new' | 'yard' | 'garden' | 'car' | 'luxe' | 'pet' | 'set' | 'special';
+export type ShopTab = 'sale' | 'new' | 'yard' | 'garden' | 'car' | 'luxe' | 'pet' | 'set' | 'special' | 'palma';
 /** "Premium" bo'limi: faqat pulga (karta yoki Stars). */
 export type PremiumTab = 'houses' | 'decor' | 'cars' | 'packs';
 const inSlots = (...slots: readonly DecorSlot[]) => (c: CatalogRow): boolean => slots.includes(c.slot);
@@ -21,12 +21,15 @@ const isPremium = (c: CatalogRow): boolean => c.premium === true;
 
 export interface TabRows { readonly tab: ShopTab; readonly rows: readonly CatalogRow[]; readonly sets: readonly SetRow[] }
 /** Bo'sh tab ko'rsatilmaydi. Mavsumi tugagan tovar do'konda ko'rinmaydi (admin panelda hammasi bor). */
-export const shopTabs = (catalog: readonly CatalogRow[], sets: readonly SetRow[]): readonly TabRows[] => {
-  const tabs = FILTERS.map(([tab, test]): TabRows => ({ tab, sets: [], rows: catalog.filter((c) => c.onSale && !isPremium(c) && test(c)) }));
+/** 41-qadam: Palma villa bezaklari (`slot = 'palma'`) — faqat Palma villa egasiga, alohida bo'limda (birinchi), boshqa tablarda yo'q. */
+const isPalma = (c: CatalogRow): boolean => (c.slot as string) === 'palma';
+export const shopTabs = (catalog: readonly CatalogRow[], sets: readonly SetRow[], hasVilla = false): readonly TabRows[] => {
+  const tabs = FILTERS.map(([tab, test]): TabRows => ({ tab, sets: [], rows: catalog.filter((c) => c.onSale && !isPremium(c) && !isPalma(c) && test(c)) }));
+  const palma: TabRows = { tab: 'palma', sets: [], rows: hasVilla ? catalog.filter((c) => c.onSale && isPalma(c) && c.id !== 'vb_pristan_oddiy') : [] };
   // Premium tovar tanga do'konida ham, to'plamda ham yo'q.
   const onSale = new Set(catalog.filter((c) => c.onSale && !isPremium(c)).map((c) => c.id));
   const setTab: TabRows = { tab: 'set', rows: [], sets: sets.filter((s) => s.items.length > 0 && s.items.every((id) => onSale.has(id))) };
-  return [...tabs.slice(0, -1), setTab, ...tabs.slice(-1)].filter((t) => t.rows.length > 0 || t.sets.length > 0);
+  return [palma, ...tabs.slice(0, -1), setTab, ...tabs.slice(-1)].filter((t) => t.rows.length > 0 || t.sets.length > 0);
 };
 
 export interface PremiumRows { readonly tab: PremiumTab; readonly rows: readonly CatalogRow[] }

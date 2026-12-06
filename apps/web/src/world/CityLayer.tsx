@@ -33,6 +33,7 @@ import { labelPx } from '../logic/declutter.ts';
 import { POND, STADIUM } from '../logic/paving.ts';
 /** Loyiha joylari bosh rejadagi mavjud joylarda (qulfga tegilmaydi): stadion — o'z joyi, bog' — hovuz yonida. */
 const PROJECT_SPOTS: Readonly<Partial<Record<'bog' | 'stadion' | 'koprik', { readonly x: number; readonly z: number }>>> = { stadion: STADIUM, bog: { x: POND.x, z: POND.z + POND.r + 12 } };
+import { palmaVillaItems } from '../logic/palmaVilla.ts';
 import { Beacons, Markers, Selection, activeBeacons, activeMarkers } from './markers.ts';
 import { showClaimMarks, waitingPlots } from '../logic/lively.ts';
 import { Pools } from './pools.ts';
@@ -41,6 +42,8 @@ import { Sky } from './sky.ts';
 
 /** 37-qadam: Palma orol modellari (palma-kit.glb) — kamera orolga shu masofagacha yaqinlashganda yuklanadi. */
 const PALMA_KIT_URL = '/assets/palma-kit.glb';
+/** 41-qadam: villalar (10 uy) va 39 bezak — palma-kit bilan birga yuklanadi. */
+const PALMA_VILLA_URL = '/assets/palma-villa.glb';
 const PALMA_LOAD_RANGE = 1900;
 /** Orol yorliqlari ("Tez kunda", "Tez orada: …") shu masofagacha. */
 const PALMA_LABEL_RANGE = 320;
@@ -128,8 +131,9 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const askPalma = (x: number, z: number): void => {
     if (palmaAsked.current || Math.hypot(x - PALMA_O, z - PALMA_O) > PALMA_LOAD_RANGE) return;
     palmaAsked.current = true;
-    void loadPremiumKit(kit, PALMA_KIT_URL).then((ok) => { if (ok) setPalmaReady(true); else palmaAsked.current = false; });
+    void Promise.all([loadPremiumKit(kit, PALMA_KIT_URL), loadPremiumKit(kit, PALMA_VILLA_URL)]).then(([ok, okVilla]) => { if (ok && okVilla) setPalmaReady(true); else palmaAsked.current = false; });
   };
+  const palmaVillas = useApp((s) => s.palmaVillas);
   const authState = useApp((s) => s.authState);
   const boot = useApp((s) => s.boot);
   const catalog = useApp((s) => s.catalog);
@@ -156,8 +160,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     const expanded = plan.expansions.filter((e) => houses.get(e.plotId)?.expanded).flatMap(expansionItems);
     // 37-qadam: laguna o'rnidagi eski narsalar chizilmaydi; Palma orol narsalari qo'shiladi.
     const old = [...closed, ...custom, ...expanded, ...projectItems(boot?.projects ?? []), ...holidayItems(holidayOf(Date.now()))].filter((i) => !inLagoon(i.x, i.z));
-    return new SpatialIndex([...old, ...palmaItems()]);
-  }, [plan, open, boot, houses]);
+    return new SpatialIndex([...old, ...palmaItems(), ...palmaVillaItems(palmaVillas)]);
+  }, [plan, open, boot, houses, palmaVillas]);
   const commerce = useMemo(() => new SpatialIndex(plan.commerce.map(commerceItem)), [plan]);
 
   useEffect(() => {

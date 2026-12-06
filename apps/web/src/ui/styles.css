@@ -565,3 +565,14 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 
 /* 39-qadam: tasdiq matnida qator ko‘chishi (uy buzish ro‘yxati). */
 .pre-line { white-space: pre-line; }
+/* 41-qadam: Palma villa oynasi */
+.villa-designs .good[aria-selected="true"] { border-color: var(--gold, #d4a645); }
+.villa-pic { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.villa-head { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; margin-bottom: 8px; }
+.villa-head .villa-pic { height: 80px; }
+.villa-head > div { display: grid; gap: 4px; }
+.villa-spots { display: grid; gap: 8px; }
+.villa-spot { display: grid; grid-template-columns: 1fr minmax(0, 46%); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--field); }
+.villa-spot > span { display: grid; gap: 2px; }
+.villa-spot small { color: var(--text-2); }
+

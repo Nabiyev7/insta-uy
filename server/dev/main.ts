@@ -11,7 +11,7 @@ import { telegramApi } from '../src/telegram.ts';
 import type { Ctx, Env } from '../src/types.ts';
 import { openDb } from './db.ts';
 import { seedDemo } from './demo.ts';
-import { clearAholi, readPalmaOwners, seedAholi } from './aholi.ts';
+import { clearAholi, readPalmaOwners, seedAholi, seedPalmaVillas } from './aholi.ts';
 import { applyModeState, readMode, setMode, type LocalMode } from './rejim.ts';
 import { commitVersion } from '../../packages/shared/scripts/versiya.ts';
 import { createEmulator, makeKeys } from './supabase-emu.ts';
@@ -157,6 +157,12 @@ if (process.env.AHOLI === '1' || process.env.AHOLI === 'yangi') {
   if (process.env.AHOLI === 'yangi') await clearAholi(db);
   const made = await seedAholi(db, dataRoot);
   if (made) process.stdout.write(`Soxta aholi: ${made.houses} uy, ${made.owners} egasi, ${made.premium} premium, ${made.lots} auksion, ${made.palma} Palma
+`);
+}
+// 41-qadam: lokal Palma egalari villalari (bir marta).
+if (process.env.AHOLI === '1' || process.env.AHOLI === 'yangi') {
+  const villas = await seedPalmaVillas(db, dataRoot);
+  if (villas) process.stdout.write(`Palma villalari: ${villas}
 `);
 }
 // 38b: saqlangan rejimga mos lokal baza holati ("Hammasi ochiq" — premium bayroqlari, ochiq mahallalar, mavsum qulfi yo'q).

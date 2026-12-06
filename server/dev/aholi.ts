@@ -3,7 +3,7 @@
  *  `npm run chiqar` migratsiyalarda va serverda `demo_` niklar yo'qligini tekshiradi. */
 import type { PGlite } from '@electric-sql/pglite';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { PALMA_PLOTS, decodePlan, hash01, type EncodedPlan } from '../../packages/shared/src/index.ts';
+import { PALMA_DECOR, PALMA_PLOTS, PALMA_SPOT_IDS, decodePlan, hash01, hasSpot, palmaDecorKey, villaOf, type EncodedPlan } from '../../packages/shared/src/index.ts';
 import { pickPlaces } from './demo.ts';
 
 export const DEMO_PREFIX = 'demo_';
@@ -99,4 +99,23 @@ export const seedAholi = async (db: PGlite, dataRoot: string): Promise<Aholi | n
   const palma = Object.fromEntries(PALMA_PLOTS.filter((p) => hash01(`palma:${p.id}`) < PALMA_OWNERS / PALMA_PLOTS.length).map((p) => [p.id, `${DEMO_PREFIX}${NAMES[Math.floor(hash01(`po${p.id}`) * NAMES.length)] ?? 'x'}`]));
   writeFileSync(palmaOwnersFile(dataRoot), JSON.stringify(palma, null, 1));
   return { houses: chosen.length, owners: owners.length, premium, lots: lots.length, palma: Object.keys(palma).length };
+};
+
+/** 41-qadam: lokal Palma egalari (`aholi-palma.json`) bazaga — villa (sukut dizayni) va har joyga ~55% ehtimol bilan bezak.
+ *  Bir marta (bazada `demo_` villasi bo'lsa — hech narsa qilmaydi). Faqat lokal. */
+export const seedPalmaVillas = async (db: PGlite, dataRoot: string): Promise<number> => {
+  const has = await db.query("select 1 from public.palma_villas v join public.profiles p on p.user_id = v.owner where left(p.login, 5) = 'demo_' limit 1").catch(() => null);
+  if (!has || has.rows.length > 0) return 0;
+  let made = 0;
+  for (const [plot, login] of Object.entries(readPalmaOwners(dataRoot))) {
+    const design = villaOf(plot);
+    const places = Object.fromEntries(PALMA_SPOT_IDS.filter((spot) => hasSpot(design, spot) && hash01(`pv:${plot}:${spot}`) < 0.55).flatMap((spot) => {
+      const options = PALMA_DECOR.filter((d) => d.spot === spot && !d.isFree);
+      const pick = options[Math.floor(hash01(`pd:${plot}:${spot}`) * options.length)];
+      return pick ? [[spot, palmaDecorKey(pick.id)]] : [];
+    }));
+    const { rows } = await db.query('insert into public.palma_villas (plot_id, owner, design, places) select $1, user_id, $3, $4 from public.profiles where login = $2 on conflict do nothing returning plot_id', [plot, login, design, JSON.stringify(places)]);
+    made += rows.length;
+  }
+  return made;
 };

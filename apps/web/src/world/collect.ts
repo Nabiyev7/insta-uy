@@ -1,4 +1,5 @@
 /** Ko'rinishga qarab chiziladigan narsalar ro'yxati: uylar, daraxtlar, binolar, yorliqlar. */
+import { DECOR_RANGE } from '../logic/palmaVilla.ts';
 import { CIVIC, LUXE_MODELS, isFreeType, type Building, type MasterPlan, type Plot, type SpatialIndex } from '../../../../packages/shared/src/index.ts';
 import type { Item } from '../logic/item.ts';
 import { BOARD, buildingItem, houseItem, houseTop, pdecorFrames, plotItems, shellSize, type HouseState } from '../logic/placement.ts';
@@ -145,6 +146,9 @@ const staticItem = (v: View, it: Item, d: number): Item | null => {
   if (civic) return d < v.near * CIVIC_NEAR ? it : asLod(it, civic);
   const palma = PALMA_LODS[it.model];
   if (palma) return d < v.near * CIVIC_NEAR ? it : asLod(it, palma);
+  // 41-qadam: Palma villalari uzoqdan, bezaklari yaqinda (kuchsiz telefonda — daraxtlar masofasigacha).
+  if (it.model.startsWith('villa_V')) return it;
+  if (it.model.startsWith('vb_')) return d < Math.min(DECOR_RANGE, Math.max(v.tree, v.near)) ? it : null;
   if (d < v.near || BIG.has(it.model)) return it;
   const tree = TREES[it.model];
   if (tree) return d < v.tree ? asLod(it, tree, TREE_FIT[it.model]) : null;

@@ -88,6 +88,7 @@ function AdminPlace({ plot }: InfoProps): React.JSX.Element {
   };
   return (
     <div className="section admin-place">
+      <p className="muted">{t('adminLevel')}</p>
       <div className="seg" role="group" aria-label={`${t('adminTag')}: ${t('levelWord')}`}>{TIERS.map((x) => <button type="button" key={x.id} aria-pressed={x.id === tier} onClick={() => setTier(x.id)}>{x.id}</button>)}</div>
       <button type="button" className="btn block" disabled={isBusy} onClick={place}><Icon name="tools" />{t('adminPlace')}</button>
     </div>

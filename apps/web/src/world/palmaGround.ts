@@ -104,20 +104,8 @@ const fronds = (o: Out): void => {
     disc(o.road, f.base[0] + u[0] * (len - 4) + n[0] * road, f.base[1] + u[1] * (len - 4) + n[1] * road, 7, C.asphalt, 16);
   }
 };
-/** 37b: har villa orqasida oddiy yog'och pristan (bo'sh, tekin). Yaxta va "Suvda" joylari chizilmaydi (faqat koordinatasi). */
+/** 41-qadam: pristan endi model (`vb_pristan_oddiy`, `logic/palmaVilla.ts`) — bu yerda faqat rasm uchun joylar balandligi. */
 const DECK_Y = 0.35;
-const piers = (o: Out): void => {
-  for (const b of PALMA_BERTHS) {
-    const pts = rectCorners(b.pier);
-    const p3 = pts.map(([x, z]) => [x, DECK_Y, z] as P3);
-    o.sand.quad(p3[3]!, p3[2]!, p3[1]!, p3[0]!, C.wood);
-    // Yon taxtalar suvgacha (uzoqdan ham ko'rinsin).
-    for (let i = 0; i < 4; i++) {
-      const [a, c] = [pts[i]!, pts[(i + 1) % 4]!];
-      o.sand.quad([a[0], DECK_Y, a[1]], [c[0], DECK_Y, c[1]], [c[0], WATER_Y, c[1]], [a[0], WATER_Y, a[1]], C.woodDark);
-    }
-  }
-};
 const crescent = (o: Out): void => {
   const half = PALMA.cresW / 2;
   for (const [a0, a1] of CRESCENT_SEGMENTS) {
@@ -271,7 +259,6 @@ export class PalmaGround {
     trunk(out);
     bridge(out);
     plots(out);
-    piers(out);
     // Mahalliy o'qlar ko'zgu aksida — uchburchaklar ikki tomondan ko'rinadi.
     this.materials = LAYERS.map((_, i) => { const m = withTunnelHole(createKitMaterial({ offset: -(i + 1) })); m.side = DoubleSide; return m; });
     this.group.add(waterMesh(this.time));
