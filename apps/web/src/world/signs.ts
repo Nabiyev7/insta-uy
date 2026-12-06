@@ -60,9 +60,12 @@ export class Signs {
   }
 }
 
-const BOARD_TEXT: Readonly<Record<Lang, readonly [string, string]>> = { uz: ["Bo‘sh joy —", 'oling!'], ru: ['Свободно —', 'забирайте!'] };
+type BoardText = Readonly<Record<Lang, readonly [string, string]>>;
+const BOARD_TEXT: BoardText = { uz: ["Bo‘sh joy —", 'oling!'], ru: ['Свободно —', 'забирайте!'] };
+/** 43-qadam: Palma orolning bo'sh (egasi ham, namuna villasi ham yo'q) uchastkasi — villa sotuvda. */
+export const SALE_TEXT: BoardText = { uz: ['Sotuvda —', 'villa joyi'], ru: ['Продаётся —', 'место виллы'] };
 const BOARD = { w: 1.7, h: 0.72, y: 1.15, out: 0.075, max: 400, pxW: 512, pxH: 216 } as const;
-const boardTexture = (lang: Lang): CanvasTexture => {
+const boardTexture = (lang: Lang, text: BoardText): CanvasTexture => {
   const c = document.createElement('canvas');
   c.width = BOARD.pxW;
   c.height = BOARD.pxH;
@@ -74,7 +77,7 @@ const boardTexture = (lang: Lang): CanvasTexture => {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = '800 92px system-ui, "Segoe UI", Roboto, sans-serif';
-    BOARD_TEXT[lang].forEach((line, i) => g.fillText(line, c.width / 2, c.height * (0.28 + i * 0.46), c.width - 24));
+    text[lang].forEach((line, i) => g.fillText(line, c.width / 2, c.height * (0.28 + i * 0.46), c.width - 24));
   }
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
@@ -89,7 +92,10 @@ export class Boards {
   private readonly matrix = new Matrix4();
   private readonly scale = new Vector3();
 
-  constructor() {
+  private readonly text: BoardText;
+
+  constructor(text: BoardText = BOARD_TEXT) {
+    this.text = text;
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;
     this.mesh.visible = false;
@@ -99,7 +105,7 @@ export class Boards {
     if (lang === this.lang) return;
     this.lang = lang;
     this.mesh.material.map?.dispose();
-    this.mesh.material.map = boardTexture(lang);
+    this.mesh.material.map = boardTexture(lang, this.text);
     this.mesh.material.needsUpdate = true;
   }
 

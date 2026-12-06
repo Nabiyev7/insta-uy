@@ -69,7 +69,7 @@ const simpleItem = (src: CollectSource, p: Plot, s: HouseState, isSimple: boolea
 
 /** Uzoq nik nomzodi (ekranda declutter bilan tanlanadi). */
 export interface NickCandidate { readonly d: number; readonly info: LabelInfo }
-interface PlotResult { readonly items: Item[]; readonly labels: readonly LabelInfo[]; /** Batafsil yorliqqa kirmagan hamma egali uylar, yaqinidan. */ readonly nicks: readonly NickCandidate[]; readonly signs: readonly SignInfo[]; /** Ko'rinayotgan "Bo'sh joy" taxtachalari. */ readonly boards: readonly Item[]; /** "+" belgisi chiqadigan bo'sh joylar, yaqinidan. */ readonly free: readonly Plot[] }
+interface PlotResult { readonly items: Item[]; readonly labels: readonly LabelInfo[]; /** Batafsil yorliqqa kirmagan hamma egali uylar, yaqinidan. */ readonly nicks: readonly NickCandidate[]; readonly signs: readonly SignInfo[]; /** Ko'rinayotgan "Bo'sh joy" taxtachalari. */ readonly boards: readonly Item[]; /** 43: Palma "Sotuvda" taxtachalari (yozuvi boshqa). */ readonly saleBoards?: readonly Item[]; /** "+" belgisi chiqadigan bo'sh joylar, yaqinidan. */ readonly free: readonly Plot[] }
 
 /** Lavhali uylar: yozuv modelning old yuzasida turadi. */
 const SIGN_MODEL = 'sign_nick';
@@ -176,10 +176,13 @@ const collectBuildings = (v: View, list: readonly Building[]): Item[] => list.fl
 
 export const collect = (v: View, src: CollectSource, maxLabels: number): PlotResult => {
   const plots = collectPlots(v, src, maxLabels);
+  const extras = collectStatics({ ...v, near: v.near * 1.6 }, src.extras.query(v.x, v.z, v.far));
+  // 43: Palma bo'sh uchastkasi taxtachasi — yozuvi yaqinda (shahardagi taxtacha kabi).
+  const saleBoards = extras.filter((it) => it.model === BOARD && distanceFrom(v, it.x, it.z) < v.detail);
   return {
-    labels: plots.labels, nicks: plots.nicks, signs: plots.signs, boards: plots.boards, free: plots.free,
+    labels: plots.labels, nicks: plots.nicks, signs: plots.signs, boards: plots.boards, saleBoards, free: plots.free,
     items: [
-      ...plots.items, ...collectStatics(v, src.statics.query(v.x, v.z, v.far)), ...collectStatics({ ...v, near: v.near * 1.6 }, src.extras.query(v.x, v.z, v.far)),
+      ...plots.items, ...collectStatics(v, src.statics.query(v.x, v.z, v.far)), ...extras,
       ...collectCommerce(v, src.commerce.query(v.x, v.z, v.far)), ...collectBuildings(v, src.plan.buildings),
     ],
   };

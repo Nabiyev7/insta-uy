@@ -37,7 +37,7 @@ import { palmaVillaItems } from '../logic/palmaVilla.ts';
 import { Beacons, Markers, Selection, activeBeacons, activeMarkers } from './markers.ts';
 import { showClaimMarks, waitingPlots } from '../logic/lively.ts';
 import { Pools } from './pools.ts';
-import { Boards, Signs } from './signs.ts';
+import { Boards, SALE_TEXT, Signs } from './signs.ts';
 import { Sky } from './sky.ts';
 
 /** 37-qadam: Palma orol modellari (palma-kit.glb) — kamera orolga shu masofagacha yaqinlashganda yuklanadi. */
@@ -141,7 +141,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const index = useMemo(() => worldIndex(plan), [plan]);
 
   const world = useMemo(() => ({
-    pools: new Pools(kit), ground: new Ground(plan, { openDistricts: new Set() }), farGround: new Ground(plan, { openDistricts: new Set() }, { chunk: FAR_CHUNK, hasTop: false }), sky: new Sky(), palma: new PalmaGround(), cranes: new Pools(kit), labels: new Labels(), nicks: new FarNicks(), signs: new Signs(), boards: new Boards(), markers: new Markers(), selection: new Selection(), works: new Pools(kit), beacons: new Beacons(), lamps: new LampPools(),
+    pools: new Pools(kit), ground: new Ground(plan, { openDistricts: new Set() }), farGround: new Ground(plan, { openDistricts: new Set() }, { chunk: FAR_CHUNK, hasTop: false }), sky: new Sky(), palma: new PalmaGround(), cranes: new Pools(kit), labels: new Labels(), nicks: new FarNicks(), signs: new Signs(), boards: new Boards(), saleBoards: new Boards(SALE_TEXT), markers: new Markers(), selection: new Selection(), works: new Pools(kit), beacons: new Beacons(), lamps: new LampPools(),
   }), [kit, plan]);
   const sun = useMemo(() => new DirectionalLight('#fff', 2), []);
   const hemi = useMemo(() => new HemisphereLight('#fff', '#c9d6b4', 1), []);
@@ -171,7 +171,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     world.ground.setState({ openDistricts: open });
     world.farGround.setState({ openDistricts: open });
   }, [houses, open, extras, world, level, catalog, mine, profile?.free_used, profile?.plots.length, authState, premiumReady, palmaReady]);
-  useEffect(() => { world.boards.setLang(lang); }, [lang, world]);
+  useEffect(() => { world.boards.setLang(lang); world.saleBoards.setLang(lang); }, [lang, world]);
   // 36-qadam: bino egasi yoki auksion o'zgarsa — yorliqlar qayta.
   const lots = useApp((s) => s.lots);
   useEffect(() => { last.current = FRESH; }, [lots]);
@@ -183,7 +183,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
 
   useEffect(() => {
     scene.fog = fog;
-    const parts = [world.pools.group, world.ground.group, world.farGround.group, world.sky.group, world.palma.group, world.cranes.group, world.labels.group, world.nicks.mesh, world.signs.group, world.boards.mesh, world.markers.points, world.beacons.points, world.selection.group, world.works.group, world.lamps.mesh, sun, sun.target, hemi];
+    const parts = [world.pools.group, world.ground.group, world.farGround.group, world.sky.group, world.palma.group, world.cranes.group, world.labels.group, world.nicks.mesh, world.signs.group, world.boards.mesh, world.saleBoards.mesh, world.markers.points, world.beacons.points, world.selection.group, world.works.group, world.lamps.mesh, sun, sun.target, hemi];
     scene.add(...parts);
     activeMarkers.current = world.markers;
     activeBeacons.current = world.beacons;
@@ -200,6 +200,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
       world.beacons.dispose();
       world.signs.dispose();
       world.boards.dispose();
+      world.saleBoards.dispose();
       activeMarkers.current = null;
       activeBeacons.current = null;
       world.markers.dispose();
@@ -240,11 +241,12 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
 
   const refresh = (v: View): void => {
     const src: CollectSource = { plots: index.plots, statics: index.statics, extras, commerce, plan, houses, open, building: building?.plot ?? null, mine, ...caches.current };
-    const { items, labels, nicks, signs, boards, free } = collect(v, src, q.labels);
+    const { items, labels, nicks, signs, boards, saleBoards, free } = collect(v, src, q.labels);
     world.pools.set(items);
     world.lamps.set(items);
     world.signs.set(signs);
     world.boards.set(boards);
+    world.saleBoards.set(saleBoards ?? []);
     // Uyi bor odamga (admin ham) "+" umuman chizilmaydi.
     world.markers.set(showClaimMarks(getApp().authState, getApp().profile) ? free : []);
     // 35-qadam: minora parkidagi 8 lot — hozircha yopiq ("Tez kunda"; lokal "Hammasi ochiq" da — "Minora loti").
@@ -305,6 +307,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     // Tungi Foto kadrida derazalar va chiroqlar yorqinroq (umumiy yorqinlik pasaytirilgani uchun).
     kitUniforms.uNight.value = light.night * (forced && app.photo.light === 'night' ? PHOTO_NIGHT_GLOW : 1);
     world.boards.setNight(light.night);
+    world.saleBoards.setNight(light.night);
     world.lamps.setNight(light.night);
     kitUniforms.uSnow.value = snowAmount(season, weather);
     kitUniforms.uLeaf.value.set(...leafTint(season));

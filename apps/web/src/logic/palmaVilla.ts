@@ -1,8 +1,9 @@
 /** 41-qadam: Palma orol villalari saytda — 124 uchastkada uy (egasi tanlagan yoki `DEFAULT_VILLA`), joylardagi bezaklar va
  *  har villadagi tekin pristan. Uylar uzoqdan ko'rinadi, bezaklar yaqinda (`DECOR_RANGE`). Sof hisob (Three.js yo'q). */
 import {
-  PALMA_DECOR_BY_ID, PALMA_FREE_PIER, PALMA_PLOTS, hash01, palmaDecorKey, spotPose, villaOf, villaYaw, type PalmaPlot, type PalmaVillaId,
+  PALMA_DECOR, PALMA_DECOR_BY_ID, PALMA_FREE_PIER, PALMA_PLOTS, PALMA_SPOT_IDS, hasSpot, hash01, palmaDecorKey, spotPose, villaOf, villaYaw, type PalmaPlot, type PalmaVillaId,
 } from '../../../../packages/shared/src/index.ts';
+import { BOARD, BOARD_SIZE } from './placement.ts';
 import { item, type Item } from './item.ts';
 import { WATER_Y } from './palmaLayout.ts';
 
@@ -35,5 +36,31 @@ export const villaItems = (p: PalmaPlot, villa: PalmaVilla | null): Item[] => {
   return [house, ...[...decor, ...pier].filter((i): i is Item => i !== null)];
 };
 
-/** Hamma 124 uchastka. */
-export const palmaVillaItems = (villas: ReadonlyMap<string, PalmaVilla>): Item[] => PALMA_PLOTS.flatMap((p) => villaItems(p, villas.get(p.id) ?? null));
+/** 2026-12-06 (egasi): egasi yo'q uchastkalarning faqat yarmida namuna villa turadi — mos bezaklar bilan (har joyga ~60%,
+ *  o'z joyiga mos, tekinlaridan tashqari; tasodifiy, lekin har safar bir xil). Qolgan yarmi — bo'sh joy ("Sotuvda" taxtasi). */
+export const SHOWCASE_SHARE = 0.5;
+const DECOR_CHANCE = 0.6;
+/** Namuna villada nik lavhasi yo'q (egasi va niki yo'q). */
+const NICK_SPOT = 'nik_lavha';
+export const isShowcase = (plotId: string): boolean => hash01(`namuna:${plotId}`) < SHOWCASE_SHARE;
+export const showcaseVilla = (p: PalmaPlot): PalmaVilla => {
+  const design = villaOf(p.id);
+  const places = Object.fromEntries(PALMA_SPOT_IDS.filter((spot) => spot !== NICK_SPOT && hasSpot(design, spot) && hash01(`nb:${p.id}:${spot}`) < DECOR_CHANCE).flatMap((spot) => {
+    const options = PALMA_DECOR.filter((d) => d.spot === spot && !d.isFree);
+    const pick = options[Math.floor(hash01(`nd:${p.id}:${spot}`) * options.length)];
+    return pick ? [[spot, palmaDecorKey(pick.id)]] : [];
+  }));
+  return { plot: p.id, design, places, nick: null };
+};
+/** Bo'sh uchastka: yo'l tomonda "Sotuvda" taxtasi. */
+const emptyItems = (p: PalmaPlot): Item[] => {
+  const pose = spotPose(p, 'nik_lavha', villaOf(p.id));
+  return pose ? [item(BOARD, pose.x, pose.z, { y: pose.y, yaw: pose.yaw, sx: BOARD_SIZE, sy: BOARD_SIZE, sz: BOARD_SIZE })] : [];
+};
+
+/** 124 uchastka: egasi borida — o'z villasi; egasi yo'qlarining yarmida namuna villa, qolgani bo'sh. */
+export const palmaVillaItems = (villas: ReadonlyMap<string, PalmaVilla>): Item[] => PALMA_PLOTS.flatMap((p) => {
+  const own = villas.get(p.id);
+  if (own) return villaItems(p, own);
+  return isShowcase(p.id) ? villaItems(p, showcaseVilla(p)) : emptyItems(p);
+});

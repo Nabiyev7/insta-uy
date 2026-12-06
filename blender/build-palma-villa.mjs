@@ -64,7 +64,10 @@ for (const node of doc.getRoot().listNodes()) {
 for (const m of doc.getRoot().listMaterials()) m.dispose();
 const names = doc.getRoot().listNodes().map((n) => n.getName());
 const villas = names.filter((n) => /^villa_V\d{2}$/.test(n));
-const decor = names.filter((n) => n.startsWith('vb_'));
+const decor = names.filter((n) => n.startsWith('vb_') && !n.startsWith('vb_vertolyot_maydon_'));
+// Tomdagi vertolyot maydonchasi (V01, V08) — bezak emas, vertolyot tomga qo'yilganda chiziladi.
+const pads = names.filter((n) => n.startsWith('vb_vertolyot_maydon_'));
+if (pads.length !== 2) throw new Error(`palma-villa.glb: vertolyot maydonchasi ${pads.length} (2 kerak)`);
 if (villas.length !== 10 || decor.length !== 39) throw new Error(`palma-villa.glb: ${villas.length} villa, ${decor.length} bezak (10 va 39 kerak)`);
 await doc.transform(dedup(), weld(), prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizeTexcoord: 14, quantizeColor: 8, quantizePosition: 14 }));
 await io.write(out, doc);

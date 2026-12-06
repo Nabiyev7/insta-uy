@@ -7,9 +7,9 @@ import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/exte
 import { MeshoptDecoder } from 'meshoptimizer';
 import { describe, expect, test } from 'vitest';
 import {
-  BERTH, DEFAULT_VILLA, PALMA_BERTHS, PALMA_DECOR, PALMA_PLOTS, PALMA_SPOTS, PALMA_VILLA_DESIGNS, palmaDecorKey, spotPose, villaYaw,
+  BERTH, DEFAULT_VILLA, PALMA_BERTHS, PALMA_DECOR, PALMA_DECOR_BY_ID, PALMA_PLOTS, hasSpot, PALMA_SPOTS, PALMA_VILLA_DESIGNS, palmaDecorKey, spotPose, villaYaw,
 } from '../../../packages/shared/src/index.ts';
-import { palmaVillaItems, villaItems } from '../src/logic/palmaVilla.ts';
+import { isShowcase, palmaVillaItems, showcaseVilla, villaItems } from '../src/logic/palmaVilla.ts';
 
 const root = new URL('../../../', import.meta.url);
 /** Egasining Blender eksporti (gitda yo'q; qayta eksportda narx tushib qolishi mumkin) — bo'lsa, ID/joy (va narx, bo'lsa) solishtiriladi. */
@@ -133,9 +133,22 @@ describe('Palma villa: 124 uchastkada', () => {
   });
 
   test('chizish: har villada uy va tekin pristan; joyiga mos kelmagan bezak tashlanadi; chiroqli pristan oddiysining o‘rnida', () => {
+    // 2026-12-06: egasi yo'qlarining yarmi namuna villa (mos bezaklar bilan), qolgani bo'sh.
     const items = palmaVillaItems(new Map());
-    expect(items.filter((i) => i.model.startsWith('villa_V'))).toHaveLength(124);
-    expect(items.filter((i) => i.model === 'vb_pristan_oddiy')).toHaveLength(124);
+    const shown = PALMA_PLOTS.filter((p) => isShowcase(p.id)).length;
+    expect(shown).toBeGreaterThan(124 * 0.35); expect(shown).toBeLessThan(124 * 0.65);
+    expect(items.filter((i) => i.model.startsWith('villa_V'))).toHaveLength(shown);
+    expect(items.filter((i) => i.model === 'forsale')).toHaveLength(124 - shown);
+    for (const p of PALMA_PLOTS.filter((q) => isShowcase(q.id))) {
+      const v = showcaseVilla(p);
+      for (const [spot, key] of Object.entries(v.places)) {
+        const d = PALMA_DECOR_BY_ID.get(key.replace(/^vb_/, ''));
+        expect(d?.spot, `${p.id}:${spot}`).toBe(spot); expect(d?.isFree ?? false).toBe(false);
+        expect(hasSpot(v.design, spot)).toBe(true);
+      }
+    }
+    const owned = palmaVillaItems(new Map([[PALMA_PLOTS[0]!.id, { plot: PALMA_PLOTS[0]!.id, design: 'V02' as const, nick: 'x', places: {} }]]));
+    expect(owned.some((i) => i.model === 'villa_V02')).toBe(true);
     const p = PALMA_PLOTS[3]!;
     const list = villaItems(p, { plot: p.id, design: 'V05', nick: 'x', places: { pristan: 'vb_pristan_chiroqli', basseyn: 'vb_yaxta', tom: 'vb_tom_quyosh', yaxta: 'vb_yaxta' } }).map((i) => i.model);
     expect(list).toEqual(['villa_V05', 'vb_pristan_chiroqli', 'vb_yaxta']);

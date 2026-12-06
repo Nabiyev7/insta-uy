@@ -6,6 +6,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { helpers, launch, root, startServers } from './harness.mjs';
 import { PALMA_PLOTS, PALMA_DECOR, villaDesign } from '../packages/shared/src/index.ts';
+import { isShowcase } from '../apps/web/src/logic/palmaVilla.ts';
 
 const out = path.join(root, 'docs/palma-orol/41-villa');
 mkdirSync(out, { recursive: true });
@@ -93,8 +94,6 @@ try {
   };
   await day(0.45);
   await cityAt(MAIN.x, MAIN.z, front + 0.5, 28, 9000);
-  const loaded = await page.evaluate(() => { let n = 0; window.__three.scene.traverse((o) => { if (o.isInstancedMesh && o.count > 0 && o.geometry?.attributes?.position && /villa_V|vb_/.test(o.name ?? '')) n += 1; }); return n; });
-  console.log('  villa instanced mesh:', loaded);
   await shot(page, '1-villa-yaqin-kun-k.jpg');
   await cityAt(MAIN.x, MAIN.z, front + Math.PI - 0.5, 30);
   await shot(page, '2-villa-dengizdan-kun-k.jpg');
@@ -106,6 +105,19 @@ try {
   await day(0.45);
   await cityAt(MAIN.x, MAIN.z, front + 0.2, 160);
   await shot(page, '4-barg-tepadan-k.jpg');
+  // 43-qadam: butun orol — egasi yo'qlarining yarmida namuna villa, qolgani bo'sh ("Sotuvda" taxtasi); kun va tun.
+  const cx = PALMA_PLOTS.reduce((s, p) => s + p.x, 0) / PALMA_PLOTS.length;
+  const cz = PALMA_PLOTS.reduce((s, p) => s + p.z, 0) / PALMA_PLOTS.length;
+  await cityAt(cx, cz, front + 0.3, 420, 9000);
+  await shot(page, '9-orol-kun-k.jpg');
+  await day(0.93);
+  await cityAt(cx, cz, front + 0.3, 420, 6000);
+  await shot(page, '9b-orol-tun-k.jpg');
+  await day(0.45);
+  // Bo'sh uchastka (egasi ham, namuna villasi ham yo'q): "Sotuvda" taxtasi yo'l tomonda.
+  const empty = PALMA_PLOTS.find((p) => !isShowcase(p.id) && p.frond === MAIN.frond && p.id !== MAIN.id && !NEIGHBOURS.slice(0, 4).some((n) => n.id === p.id));
+  await cityAt(empty.x, empty.z, Math.PI / 2 - empty.face + 0.4, 16, 6000);
+  await shot(page, '10-bosh-uchastka-taxta-k.jpg');
   await ctx.close();
 
   // ---------- Telefon: villa va do'kon ----------

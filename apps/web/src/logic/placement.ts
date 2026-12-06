@@ -134,7 +134,7 @@ export const BOARD = 'forsale';
 export const EMPTY_TREE = 'tree_round';
 const SECOND_TREE_SHARE = 0.45;
 const BOARD_FROM_STREET = 1.6;
-const BOARD_SIZE = 1.35;
+export const BOARD_SIZE = 1.35;
 /** Daraxt (1–2 ta) oldin, taxtacha oxirida: uzoqdan faqat daraxtlari ko'rinadi. Taxtacha faqat bepul beriladigan hovlilarda. */
 const emptyPlot = (p: Plot, y: number): Item[] => {
   const yaw = yawOf(p.rot);
