@@ -1,4 +1,4 @@
-/** 30-qadam: dizaynli premium uylar (villa, shale, saroy). Modellar — `blender/scripts/kit_premium.py` (alohida `premium-kit.glb`),
+/** 30-qadam: dizaynli premium uylar — kottejlar (42-qadamdan nomi; kodlari villa, shale, saroy). Modellar — `blender/scripts/kit_premium.py` (alohida `premium-kit.glb`),
  *  joylashuv va effektlar — `packages/shared/data/premium.json` (eksport skripti yozadi). Narx va yoqish — bazada (settings.premium.designs). */
 import data from '../data/premium.json' with { type: 'json' };
 
@@ -26,17 +26,18 @@ export interface DesignSolid { readonly x: number; readonly z: number; readonly 
 interface DesignData { readonly height: number; readonly solid: DesignSolid; readonly fx: readonly DesignFx[] }
 const RAW = data as Readonly<Record<DesignCode, DesignData>>;
 
+/** 42-qadam: bu uchtasi — "kottej" ("villa" nomi faqat Palma orol uylariga). ID/kodlar (`p_villa`, `hd_*`) o'zgarmaydi. */
 const NAMES: Readonly<Record<DesignCode, readonly [string, string, number]>> = {
-  villa: ['Zamonaviy villa', 'Современная вилла', 150],
-  shale: ['Tog‘ shaleti', 'Горное шале', 150],
-  saroy: ['Ichki hovlili saroy', 'Дворец с внутренним двором', 100],
+  villa: ['Zamonaviy kottej', 'Современный коттедж', 150],
+  shale: ['Tog‘ kotteji', 'Горный коттедж', 150],
+  saroy: ['Ichki hovlili kottej', 'Коттедж с внутренним двором', 100],
 };
 export const DESIGNS: readonly DesignInfo[] = (['villa', 'shale', 'saroy'] as const).map((code) => ({
   id: `p_${code}`, code, model: `premium_${code}`, lod: `premium_${code}_lod`, height: RAW[code].height, solid: RAW[code].solid, fx: RAW[code].fx,
   uz: NAMES[code][0], ru: NAMES[code][1], stars: NAMES[code][2],
 }));
 export const designById = (id: string | null | undefined): DesignInfo | undefined => DESIGNS.find((d) => d.id === id);
-/** Dizaynli uy faqat shu turdagi uchastkaga (30×42). */
+/** Kottej (dizaynli uy) faqat shu turdagi uchastkaga (30×42) — shaharda; Palma orolga emas (bazada ham). */
 export const DESIGN_PLOT_TYPE = 'villa';
 /** Dizaynli hovlida bezak faqat shu nuqtalarga (basseyn, gulxan, favvora joylari band; bazada ham shunday). */
 export const DESIGN_ANCHORS: ReadonlySet<string> = new Set(['fence', 'gate', 'sign']);

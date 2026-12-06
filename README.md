@@ -126,7 +126,7 @@ Admin paneldagi "Xarita" muharriri olib tashlandi. Daraxt, haykal, choyxona kabi
 
 ## Dizaynli premium uylar (30-qadam)
 
-Zamonaviy villa, tog' shaleti va ichki hovlili saroy — tayyor uy va hovli, faqat Telegram Stars bilan, faqat villa uchastkasiga (30×42).
+Kottejlar (42-qadamdan nomi): zamonaviy kottej, tog' kotteji va ichki hovlili kottej — tayyor uy va hovli, faqat Telegram Stars bilan, faqat villa uchastkasiga (30×42).
 
 - **Manba:** `blender/uslub-v2.blend` → sahna "Premium uylar", kolleksiyalar `P1_villa`, `P2_shale`, `P3_saroy` (gitda yo'q — zaxira qiling).
 - **Modellar:** `npm run models` → `blender/scripts/kit_premium.py` kit uslubiga o'tkazadi (qirra yumaloqlashsiz, kit materiallari; maysa, g'isht devor, trotuar, yo'l kirmaydi) → alohida `apps/web/public/assets/premium-kit.glb` (sayt faqat shunday uy bo'lsa yoki ko'rilsa yuklaydi) va `packages/shared/data/premium.json` (balandlik, uy qutisi, harakatli qismlar). Uchburchak chegarasi: uy ≤ 6000, uzoq shakli ≤ 700.

@@ -576,3 +576,11 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 .villa-spot > span { display: grid; gap: 2px; }
 .villa-spot small { color: var(--text-2); }
 
+/* 42-qadam: "qayerga quriladi" qatori va premium uylar guruhlari. */
+.design-where { display: flex; align-items: flex-start; gap: 4px; color: var(--text-2); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.design-where .icon { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--gold-a); }
+.designs .good-group + .good-group { margin-top: 18px; }
+.designs.not-fit .show-fit { margin-top: 6px; }
+/* "Premium uylar" yorlig'i uzunroq — birinchi ustun kengroq, sig'masa ikki qatorga. */
+.premium-tabs { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); }
+.premium-tabs button { white-space: normal; line-height: 1.1; }

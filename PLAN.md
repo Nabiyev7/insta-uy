@@ -253,6 +253,7 @@ cityland-uz/
 
 **40 (2026-12-05, lokal):** Palma orolda teleportsiz shisha suv osti tunneli: rampa (ayvon "PALMA OROL"), suv ostida −8,5 m, ichida baliqlar, manta, uzoqda kit, marjonlar; piyoda, mashina va NPC ichidan o'tadi (rasmlar `docs/palma-orol/40-tunnel/`).
 **41 (2026-12-06, lokal):** Palma orolda 124 uchastkada villalar (10 dizayn, sukut — har biri boshqa, qo'shnilar farqli; `palma-villa.glb`, instancing, bezak ≤300 m), 22 joy va 39 bezak tangaga (faqat villa egasiga, har joyga 1, almashtirsa omborda; tekin pristan); villa olish faqat "Hammasi ochiq"da egasi-admin; do'kon "Palma villa" bo'limi; baza 0055 (rasmlar `docs/palma-orol/41-villa/`).
+**42 (2026-12-06, lokal):** 3 premium uy — "kottej" (Zamonaviy kottej, Tog' kotteji, Ichki hovlili kottej; ID o'zgarmagan), "villa" — faqat Palma; do'kon "Premium uylar": Kottejlar + Palma villalari, har kartada "qayerga quriladi", mos bo'lmasa — "Mos uchastkani ko'rsat"; botda ham; baza 0056 (kottej Palmaga, villa shaharga — `wrong_type`); rasmlar `docs/chat/nomlar-42/`.
 
 **Ish tartibi:** hammasi avval lokalda yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda. **Navbat:** 33 reels (egasi fikri kutilmoqda).
 

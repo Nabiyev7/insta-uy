@@ -21,9 +21,9 @@ const freePlot = async (type: string): Promise<string> =>
   (await sql('select id from plots p where type = $1 and district_id in (select id from districts where is_open) and not exists (select 1 from plot_state s where s.plot_id = p.id) and not exists (select 1 from plots_removed r where r.plot_id = p.id) order by id limit 1', [type]))[0]!.id as string;
 const pay = (order: string, stars: number): Promise<Row> => svc<Row>('svc_payment', { p_provider: 'stars', p_external: `d${++n}`, p_amount: stars, p_order: order });
 const DESIGNS = [
-  { id: 'p_villa', uz: 'Zamonaviy villa', ru: 'Современная вилла', stars: 150, enabled: true, limit: null, bonusCoins: 0, discountPct: 0, discountUntil: null },
-  { id: 'p_shale', uz: 'Tog‘ shaleti', ru: 'Горное шале', stars: 150, enabled: true, limit: null, bonusCoins: 0, discountPct: 0, discountUntil: null },
-  { id: 'p_saroy', uz: 'Ichki hovlili saroy', ru: 'Дворец с внутренним двором', stars: 100, enabled: true, limit: null, bonusCoins: 0, discountPct: 0, discountUntil: null },
+  { id: 'p_villa', uz: 'Zamonaviy kottej', ru: 'Современный коттедж', stars: 150, enabled: true, limit: null, bonusCoins: 0, discountPct: 0, discountUntil: null },
+  { id: 'p_shale', uz: 'Tog‘ kotteji', ru: 'Горный коттедж', stars: 150, enabled: true, limit: null, bonusCoins: 0, discountPct: 0, discountUntil: null },
+  { id: 'p_saroy', uz: 'Ichki hovlili kottej', ru: 'Коттедж с внутренним двором', stars: 100, enabled: true, limit: null, bonusCoins: 0, discountPct: 0, discountUntil: null },
 ];
 const setDesign = (id: string, patch: Row): Promise<Row[]> =>
   sql("update settings set value = jsonb_set(value, '{designs}', (select jsonb_agg(case when d ->> 'id' = $1 then d || $2::jsonb else d end) from jsonb_array_elements(value -> 'designs') d)) where key = 'premium'", [id, JSON.stringify(patch)]);
@@ -68,7 +68,7 @@ describe('xarid', () => {
     const plot = await freePlot('villa');
     expect(await as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot, design: 'p_shale' } })).toBe(150 * 200);
     const o = await svc<Row>('svc_stars_order', { p_telegram: tg, p_kind: 'plot', p_payload: { plot, design: 'p_shale' } });
-    expect(o).toMatchObject({ stars: 150, title: 'Tog‘ shaleti' });
+    expect(o).toMatchObject({ stars: 150, title: 'Tog‘ kotteji' });
     expect(await svc('svc_stars_check', { p_order: o.id, p_telegram: tg, p_stars: 150 })).toBe(true);
     expect(await pay(o.id as string, 150)).toMatchObject({ result: 'paid' });
     expect(await sql('select owner, status, tier, design from plot_state where plot_id = $1', [plot])).toEqual([{ owner: uid, status: 'owned', tier: 5, design: 'p_shale' }]);

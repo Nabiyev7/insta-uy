@@ -1,7 +1,7 @@
 /** 41-qadam: Palma villalari (baza) — 39 bezak tangaga (narxlar JSON bilan bir xil), villa olish faqat ochiq + egasi-admin,
  *  bezak faqat o'z joyiga va faqat villa egasiga, har joyga 1 ta, almashtirilsa eskisi omborda, tekin pristan sotilmaydi. */
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { openDb, rpc } from '../../server/dev/db.ts';
@@ -26,9 +26,11 @@ const makeOwner = async (tg: number, uid: string): Promise<void> => {
   await sql('delete from private.owner');
   await sql('insert into private.owner (telegram_id) values ($1)', [tg]);
 };
-const json = JSON.parse(readFileSync(new URL('../../docs/palma-orol/villa-v3/bezak-joylar.json', import.meta.url), 'utf8')) as {
-  readonly joylar: readonly { readonly id: string }[]; readonly bezaklar: readonly { readonly id: string; readonly joy: string; readonly narx_tanga: number }[];
-};
+/** Egasining Blender eksporti (gitda yo'q; qayta eksportda narx tushib qolishi mumkin) — bo'lsa, ID/joy (va narx, bo'lsa) solishtiriladi. */
+const JSON_URL = new URL('../../docs/palma-orol/villa-v3/bezak-joylar.json', import.meta.url);
+const json = existsSync(JSON_URL) ? JSON.parse(readFileSync(JSON_URL, 'utf8')) as {
+  readonly joylar: readonly { readonly id: string }[]; readonly bezaklar: readonly { readonly id: string; readonly joy: string; readonly narx_tanga?: number }[];
+} : null;
 const fail = async (p: Promise<unknown>, code: string): Promise<void> => { await expect(p).rejects.toThrow(code); };
 
 beforeAll(async () => {
@@ -40,14 +42,16 @@ describe('Palma villa bezaklari (katalog)', () => {
   test('39 ta, hammasi tangaga, narx va joy JSON bilan bir xil; sayt ro‘yxati ham', async () => {
     const rows = await sql("select id, spots, price_coins, price_uzs, is_premium, name_ru from decor_catalog where slot = 'palma' order by sort");
     expect(rows).toHaveLength(39);
-    expect(json.bezaklar).toHaveLength(39);
-    for (const b of json.bezaklar) {
-      const r = rows.find((x) => x.id === `vb_${b.id}`);
-      expect(r, b.id).toBeDefined();
-      expect([r?.price_coins, r?.spots, r?.is_premium, r?.price_uzs]).toEqual([b.narx_tanga, [b.joy], false, 0]);
+    expect(PALMA_DECOR).toHaveLength(39);
+    for (const d of PALMA_DECOR) {
+      const r = rows.find((x) => x.id === `vb_${d.id}`);
+      expect(r, d.id).toBeDefined();
+      expect([r?.price_coins, r?.spots, r?.is_premium, r?.price_uzs]).toEqual([d.coins, [d.spot], false, 0]);
       expect(String(r?.name_ru).length).toBeGreaterThan(1);
-      expect(PALMA_DECOR.find((d) => d.id === b.id)).toMatchObject({ spot: b.joy, coins: b.narx_tanga });
     }
+    if (!json) return;
+    expect(json.bezaklar.map((b) => [b.id, b.joy])).toEqual(PALMA_DECOR.map((d) => [d.id, d.spot]));
+    for (const b of json.bezaklar) if (b.narx_tanga !== undefined) expect(PALMA_DECOR.find((d) => d.id === b.id)?.coins, b.id).toBe(b.narx_tanga);
     expect(PALMA_SPOTS.map((s) => s.id)).toEqual(json.joylar.map((j) => j.id));
   });
 });
@@ -64,7 +68,7 @@ describe('Palma villa (olish, joylash)', () => {
     const other = await user();
     await fail(as(other.uid, 'my_palma_claim', { p_plot: plot, p_design: 'V03' }), 'palma_closed');
     await fail(as(admin.uid, 'my_palma_claim', { p_plot: plot, p_design: 'V11' }), 'bad_format');
-    await fail(as(admin.uid, 'my_palma_claim', { p_plot: 'P0001', p_design: 'V01' }), 'not_found');
+    await fail(as(admin.uid, 'my_palma_claim', { p_plot: 'PO-B99-99', p_design: 'V01' }), 'not_found');
     await as(admin.uid, 'my_palma_claim', { p_plot: plot, p_design: 'V03' });
     await fail(as(admin.uid, 'my_palma_claim', { p_plot: plot, p_design: 'V01' }), 'taken');
     const list = await svc<Row[]>('api_palma');

@@ -6,6 +6,10 @@ import { z } from 'zod';
 import { parseProduct, type Product } from '../../packages/shared/src/products.ts';
 
 interface StarsOrder { readonly id: string; readonly stars: number; readonly title: string }
+/** To'lov xabari: nom + kottej bo'lsa "📍 qayerga quriladi" (42-qadam). */
+export const invoiceText = (lang: Lang, title: string, p: Product): string =>
+  bt(lang, 'invoiceDesc', { title }) + (p.kind === 'plot' && typeof p.payload.design === 'string' ? `
+${bt(lang, 'whereCottage')}` : '');
 /** Tovar kodlari — umumiy (sayt lokal xaridi ham shu). */
 export { parseProduct } from '../../packages/shared/src/products.ts';
 
@@ -22,7 +26,7 @@ const errorKey = (error: unknown): TextKey => {
 export const sendInvoice = async (ctx: Ctx, tg: Telegram, chat: number, telegram: number, p: Product, lang: Lang = 'uz'): Promise<void> => {
   try {
     const o = await ctx.db.rpc<StarsOrder>('svc_stars_order', { p_telegram: telegram, p_kind: p.kind, p_payload: p.payload });
-    await tg.invoice(chat, o.title, bt(lang, 'invoiceDesc', { title: o.title }), o.id, o.stars);
+    await tg.invoice(chat, o.title, invoiceText(lang, o.title, p), o.id, o.stars);
   } catch (error: unknown) {
     await tg.send(chat, bt(lang, errorKey(error)));
   }
@@ -98,7 +102,7 @@ export const starsLink = async (req: Request, ctx: Ctx): Promise<Response> => {
   if (!ctx.tg?.invoiceLink) throw new HttpError(503, 'telegram_off');
   const telegram = await ctx.db.rpc<number>('svc_channel_target', { p_user: user.id });
   const o = await ctx.db.rpc<StarsOrder>('svc_stars_order', { p_telegram: telegram, p_kind: p.kind, p_payload: p.payload });
-  const url = await ctx.tg.invoiceLink(o.title, bt('uz', 'invoiceDesc', { title: o.title }), o.id, o.stars);
+  const url = await ctx.tg.invoiceLink(o.title, invoiceText('uz', o.title, p), o.id, o.stars);
   if (!url) throw new HttpError(502, 'telegram_failed');
   return json({ url });
 };

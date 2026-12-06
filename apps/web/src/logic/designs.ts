@@ -1,6 +1,6 @@
 /** 30-qadam: dizaynli premium uylar — sotuvdagilar va narxi (bazadagi qoida bilan bir xil). Sof hisob. */
 import { DESIGNS, DESIGN_PLOT_TYPE, type DesignInfo } from '../../../../packages/shared/src/premium.ts';
-import type { Plot } from '../../../../packages/shared/src/index.ts';
+import { PALMA_PLOTS, type PalmaPlot, type Plot } from '../../../../packages/shared/src/index.ts';
 
 /** settings.premium.designs elementi (adminda o'zgaradi). */
 export interface DesignSetting {
@@ -34,6 +34,18 @@ export const nearestFreeVilla = (plots: Iterable<Plot>, taken: ReadonlySet<strin
   let bestD = Infinity;
   for (const p of plots) {
     if (p.type !== DESIGN_PLOT_TYPE || taken.has(p.id) || !open.has(p.districtId)) continue;
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (d < bestD) { best = p; bestD = d; }
+  }
+  return best;
+};
+
+/** 42-qadam: do'kon "Palma villalari" → "Mos uchastkani ko'rsat": eng yaqin egasiz Palma uchastkasi. */
+export const nearestFreePalma = (villas: ReadonlyMap<string, unknown>, x: number, z: number): PalmaPlot | null => {
+  let best: PalmaPlot | null = null;
+  let bestD = Infinity;
+  for (const p of PALMA_PLOTS) {
+    if (villas.has(p.id)) continue;
     const d = Math.hypot(p.x - x, p.z - z);
     if (d < bestD) { best = p; bestD = d; }
   }

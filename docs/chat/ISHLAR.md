@@ -66,7 +66,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **39. Admin saytda o'z uyini "Buzib tashlash"** — `docs/chat/UY-BUZISH-39.md` (2026-12-04, egasi; 35 dan oldin)
 - [x] **40. Palma orol: yangi shisha suv osti tunneli (rampa + ayvon, ichida baliqlar, manta, marjonlar; teleport yo'q)** — `docs/chat/TUNNEL-40.md` (2026-12-04, egasi; 35 dan keyin)
 - [x] **41. Palma villalari (10 dizayn) va 39 bezak (tangaga) — lokalda; avval minora va Palma mashina tuzatishlarini tekshir/commit** — `docs/chat/PALMA-VILLA-41.md` (2026-12-06, egasi: "lokalga chiqar")
-- [ ] **42. Premium uylar: 3 tasi "kottej" (villa — faqat Palma), sotishda "qayerga quriladi"** — `docs/chat/NOMLAR-42.md` (2026-12-06, egasi; 41 dan keyin) ← **HOZIR SHU**
+- [x] **42. Premium uylar: 3 tasi "kottej" (villa — faqat Palma), sotishda "qayerga quriladi"** — `docs/chat/NOMLAR-42.md` (2026-12-06, egasi; 41 dan keyin)
 
 ## Har qadamdan keyin
 

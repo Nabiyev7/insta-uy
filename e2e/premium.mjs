@@ -87,7 +87,7 @@ try {
   const inv = r.sent.map((m) => m.text).find((t) => t.startsWith('invoice:'));
   check(Boolean(inv), `botda hisob-faktura: ${inv}`);
   const [, order, stars, title] = inv.split(':');
-  check(stars === '150' && title === 'Zamonaviy villa', 'hisob-faktura: 150 ⭐, "Zamonaviy villa"');
+  check(stars === '150' && title === 'Zamonaviy kottej', 'hisob-faktura: 150 ⭐, "Zamonaviy kottej"');
   await bot({ pre_checkout_query: { id: 'pc1', from, currency: 'XTR', total_amount: Number(stars), invoice_payload: order } });
   await bot({ message: { message_id: 3, from, chat: { id: TG, type: 'private' }, successful_payment: { currency: 'XTR', total_amount: Number(stars), invoice_payload: order, telegram_payment_charge_id: `e2e-${Date.now()}` } } });
 
@@ -103,7 +103,7 @@ try {
   await shot(page, 'tabrik');
   await page.evaluate((id) => window.__app.setState({ cheer: null, panel: { kind: 'plot', id } }), villa.id);
   await page.waitForTimeout(800);
-  check(await page.locator('.tag.gold', { hasText: 'Premium' }).count() > 0, 'uy oynasida "Premium · Zamonaviy villa"');
+  check(await page.locator('.tag.gold', { hasText: 'Premium' }).count() > 0, 'uy oynasida "Premium · Zamonaviy kottej"');
   check(await page.getByText('kuchaytirish', { exact: false }).count() === 0, 'kuchaytirish tugmasi yo‘q');
   await shot(page, 'uy-oynasi');
 

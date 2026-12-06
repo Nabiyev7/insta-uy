@@ -114,6 +114,8 @@ const T = {
   productMissing: ['Tovar topilmadi.', 'Товар не найден.'],
   saluteHow: ['🎆 Salyut matnini shunday yozing: /salyut Tug‘ilgan kuning bilan!', '🎆 Напишите текст салюта так: /salyut С днём рождения!'],
   invoiceDesc: ['CityLand UZ — {title}. To‘langach saytda darhol paydo bo‘ladi.', 'CityLand UZ — {title}. После оплаты сразу появится на сайте.'],
+  // 42-qadam: kottej to'lov xabarida — qayerga quriladi.
+  whereCottage: ['📍 Shahardagi katta hovli uchastkalariga (30×42 m) quriladi', '📍 Строится на больших участках в городе (30×42 м)'],
   paidOk: ['✅ Tayyor — saytda ko‘ring!', '✅ Готово — смотрите на сайте!'],
   product: ['{title}\n💰 {uzs} so‘m{stars}', '{title}\n💰 {uzs} сум{stars}'],
   productStars: [' · {n} ⭐', ' · {n} ⭐'],

@@ -4,10 +4,10 @@
  *  Serverdek rejimda va saytda — o'zgarishsiz "Tez kunda". */
 import { useState } from 'react';
 import {
-  PALMA_DECOR, PALMA_FREE_PIER, PALMA_SPOTS, PALMA_SPOT_IDS, PALMA_VILLA_DESIGNS, ROOF_SPOT, hasSpot, palmaDecorKey, villaOf, type PalmaVillaId,
+  PALMA_DECOR, PALMA_FREE_PIER, PALMA_PLOTS, PALMA_SPOTS, PALMA_SPOT_IDS, PALMA_VILLA_DESIGNS, ROOF_SPOT, hasSpot, palmaDecorKey, villaOf, type PalmaVillaId,
 } from '../../../../packages/shared/src/index.ts';
 import { rpc } from '../app/api.ts';
-import { useT } from '../app/i18n.ts';
+import { fmt, useT } from '../app/i18n.ts';
 import { useLocalInfo } from '../app/version.ts';
 import { openPanel, refreshPalma, refreshProfile, setting, useApp } from '../app/store.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
@@ -40,6 +40,7 @@ function ClaimVilla({ id }: { readonly id: string }): React.JSX.Element {
     <Sheet title={t('palmaVilla')} variant="full" extra={<span className="tag">{id}</span>}
       footer={<button type="button" className="btn gold block villa-take" disabled={isBusy} onClick={take}>{t('get')}</button>}>
       <p className="muted">{t('palmaFreeVilla')} · {t('palmaSize')}</p>
+      <p className="design-where with-icon"><Icon name="pin" />{t('wherePalma').replace('{n}', fmt(PALMA_PLOTS.length))}</p>
       <p><b>{t('palmaPickDesign')}</b></p>
       <DesignPicker value={design} onPick={setDesign} />
     </Sheet>

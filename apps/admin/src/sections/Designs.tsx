@@ -1,4 +1,4 @@
-/** 30-qadam: dizaynli premium uylar (villa, shale, saroy) — umumiy yoqish, har dizayn: sotuvda, narx ⭐, dona cheklovi, bonus tanga,
+/** 30-qadam: premium kottejlar (42-qadamdan nomi; kodlari villa, shale, saroy) — umumiy yoqish, har dizayn: sotuvda, narx ⭐, dona cheklovi, bonus tanga,
  *  chegirma (foiz va tugash vaqti), sotilganlar soni. Hammasi `premium.designs` sozlamasida; bayroq — `premium_designs_enabled`. */
 import { useEffect, useState } from 'react';
 import { rpc } from '../api.ts';
@@ -32,7 +32,7 @@ export function Designs(): React.JSX.Element {
   return (
     <>
       <div className="card row">
-        <span>Dizaynli uylar saytda: <b>{isOn ? 'yoqilgan' : 'o‘chiq'}</b></span>
+        <span>Kottejlar saytda: <b>{isOn ? 'yoqilgan' : 'o‘chiq'}</b></span>
         <Btn kind={isOn ? 'danger' : 'main'} disabled={isBusy} onClick={() => run(() => rpc('admin_setting', { p_key: 'premium_designs_enabled', p_value: !isOn }), 'Saqlandi').then(reload)}>{isOn ? 'O‘chirish' : 'Yoqish'}</Btn>
       </div>
       <p className="muted">O‘chiq bo‘lsa ham egasi-admin saytda va botda sinab ko‘ra oladi. Narx — Telegram Stars (so‘m ≈ ⭐ × {rate}, karta keyin).</p>
