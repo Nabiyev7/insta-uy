@@ -1,8 +1,10 @@
 /** 30-qadam: premium kottejlar (42-qadamdan nomi; kodlari villa, shale, saroy) — umumiy yoqish, har dizayn: sotuvda, narx ⭐, dona cheklovi, bonus tanga,
- *  chegirma (foiz va tugash vaqti), sotilganlar soni. Hammasi `premium.designs` sozlamasida; bayroq — `premium_designs_enabled`. */
+ *  chegirma (foiz va tugash vaqti), sotilganlar soni. Hammasi `premium.designs` sozlamasida; bayroq — `premium_designs_enabled`.
+ *  44-qadam: pastda — Palma villalari narxi (`premium.villas`). */
 import { useEffect, useState } from 'react';
 import { rpc } from '../api.ts';
 import { Btn, useAction, useLoad } from '../ui.tsx';
+import { VillaPrices } from './VillaPrices.tsx';
 
 interface Design {
   readonly id: string; readonly uz: string; readonly ru: string; readonly stars: number; readonly enabled: boolean; readonly limit: number | null;
@@ -53,6 +55,8 @@ export function Designs(): React.JSX.Element {
         })}
         <Btn kind="main" type="submit" disabled={isBusy}>Saqlash</Btn>
       </form>
+      <h3>Palma villalari</h3>
+      <VillaPrices premium={premium} isOpen={data?.palma_villas_open === true} onSaved={reload} />
     </>
   );
 }

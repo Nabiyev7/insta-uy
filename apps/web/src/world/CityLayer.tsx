@@ -249,9 +249,9 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     world.saleBoards.set(saleBoards ?? []);
     // Uyi bor odamga (admin ham) "+" umuman chizilmaydi.
     world.markers.set(showClaimMarks(getApp().authState, getApp().profile) ? free : []);
-    // 35-qadam: minora parkidagi 8 lot — hozircha yopiq ("Tez kunda"; lokal "Hammasi ochiq" da — "Minora loti").
+    // 35-qadam: minora parkidagi 8 lot — hozircha yopiq ("Tez kunda"; 44-qadam: lokal "Hammasi ochiq" da ham).
     const minoraTags: LabelInfo[] = v.label > 0 ? MINORA_LOTS.filter((l) => Math.hypot(v.x - l.x, v.z - l.z) < MINORA_LOT_RANGE)
-      .map((l) => ({ key: l.id, text: minoraLotText(lang, isAllOpenNow()), kind: 'plain', badge: null, icon: 'bank', x: l.x, y: 8, z: l.z, size: 1.2 })) : [];
+      .map((l) => ({ key: l.id, text: minoraLotText(lang), kind: 'plain', badge: null, icon: 'bank', x: l.x, y: 8, z: l.z, size: 1.2 })) : [];
     // Shahar loyihalari joyida taxta: "Stadion · 34%" (ko'prik uchun joy hali yo'q).
     const works: LabelInfo[] = (boot?.projects ?? []).flatMap((p) => {
       const at = PROJECT_SPOTS[p.kind];

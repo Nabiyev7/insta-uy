@@ -102,9 +102,9 @@ describe('Palma villa (olish, joylash)', () => {
     await as(admin, 'my_palma_place', { p_plot: plot2, p_places: { basseyn: 'vb_basseyn_oval' } });
     // Bitta quyosh paneli ikki villaga emas; V05 da tom yo'q.
     await fail(as(admin, 'my_palma_place', { p_plot: plot2, p_places: { basseyn: 'vb_basseyn_oval', tom: 'vb_tom_quyosh' } }), 'wrong_spot');
-    // Tomi yo'q dizaynga o'tsa — tomdagi bezak olib qo'yiladi.
-    await as(admin, 'my_palma_design', { p_plot: plot, p_design: 'V10' });
-    expect((await sql('select places from palma_villas where plot_id = $1', [plot]))[0]?.places).toEqual({ basseyn: 'vb_basseyn_koi' });
+    // 44-qadam: dizayn olishda tanlanadi va almashtirilmaydi.
+    await fail(as(admin, 'my_palma_design', { p_plot: plot, p_design: 'V10' }), 'not_for_sale');
+    expect((await sql('select design, places from palma_villas where plot_id = $1', [plot]))[0]).toEqual({ design: 'V03', places: { basseyn: 'vb_basseyn_koi', tom: 'vb_tom_quyosh' } });
     await fail(as(stranger.uid, 'my_palma_design', { p_plot: plot, p_design: 'V01' }), 'forbidden');
     // Oddiy uyga Palma bezagi qo'yilmaydi (oddiy nuqtalarda bunday joy yo'q).
     const spots = (await sql("select array_agg(distinct a.kind) k from decor_anchors a"))[0]?.k as string[];

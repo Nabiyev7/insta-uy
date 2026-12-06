@@ -68,7 +68,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **41. Palma villalari (10 dizayn) va 39 bezak (tangaga) — lokalda; avval minora va Palma mashina tuzatishlarini tekshir/commit** — `docs/chat/PALMA-VILLA-41.md` (2026-12-06, egasi: "lokalga chiqar")
 - [x] **42. Premium uylar: 3 tasi "kottej" (villa — faqat Palma), sotishda "qayerga quriladi"** — `docs/chat/NOMLAR-42.md` (2026-12-06, egasi; 41 dan keyin)
 - [x] **43. Palma: egasi yo'q uchastkalarning yarmida namuna villa (mos tasodifiy bezaklar), qolgani bo'sh — kod chatda yozildi, tekshir va commit** — `apps/web/src/logic/palmaVilla.ts` (`isShowcase`, `showcaseVilla`), test `apps/web/test/palma-villa.test.ts`. `npm run typecheck`, `npm test`, `e2e/palma-villa-41.mjs` (villa soni o'zgardi — moslashtir), orol rasmi kun/tun → `docs/palma-orol/41-villa/`. Faqat lokal. (2026-12-06, egasi)
-- [ ] **44. Lokalda hamma akkauntlarga hamma narsa ochiq + Palma villa sotuvi (⭐ dizaynga qarab, cheksiz, dizayn almashtirish yo'q; minora lotlari yopiq)** — `docs/chat/OCHIQ-44.md` (2026-12-06, egasi; 43 dan keyin) ← **HOZIR SHU**
+- [x] **44. Lokalda hamma akkauntlarga hamma narsa ochiq + Palma villa sotuvi (⭐ dizaynga qarab, cheksiz, dizayn almashtirish yo'q; minora lotlari yopiq)** — `docs/chat/OCHIQ-44.md` (2026-12-06, egasi; 43 dan keyin) — tayyor (lokal)
 
 ## Har qadamdan keyin
 

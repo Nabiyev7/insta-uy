@@ -45,8 +45,8 @@ export const MINORA_LOTS: readonly { readonly id: string; readonly x: number; re
   [166, -70], [166, 70], [70, 166], [-70, 166], [-166, 70], [-166, -70], [-70, -166], [70, -166],
 ].map(([x = 0, z = 0], i) => ({ id: `minora_lot_${i + 1}`, x, z }));
 export const LOT_HALF = 13;
-/** Lot yozuvi: hozircha sotilmaydi. Lokal "Hammasi ochiq" da "Tez kunda" yo'q (38b). */
-export const minoraLotText = (lang: 'uz' | 'ru', isOpen = false): string => (isOpen ? (lang === 'uz' ? 'Minora loti' : 'Лот у башни') : (lang === 'uz' ? 'Tez kunda' : 'Скоро'));
+/** Lot yozuvi: hozircha sotilmaydi — doim "Tez kunda" (44-qadam: lokal "Hammasi ochiq" da ham). */
+export const minoraLotText = (lang: 'uz' | 'ru'): string => (lang === 'uz' ? 'Tez kunda' : 'Скоро');
 export const minoraLotAt = (x: number, z: number): string | null => MINORA_LOTS.find((l) => Math.abs(x - l.x) < LOT_HALF && Math.abs(z - l.z) < LOT_HALF)?.id ?? null;
 
 /** NPC yo'laklari: 4 ko'prik va ulardan park chetigacha (bulvar o'qi). Ko'cha emas — faqat piyoda. */

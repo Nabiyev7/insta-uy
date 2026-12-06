@@ -12,7 +12,6 @@ import { lotSpots } from '../logic/lots.ts';
 import { palmaPlotAt } from '../logic/palmaLayout.ts';
 import { activeMarkers } from './markers.ts';
 import { LOT_HALF, MINORA_LOTS, minoraLotText } from '../logic/minora.ts';
-import { isAllOpenNow } from '../app/version.ts';
 
 const TAP_MOVE = 8;
 const TAP_MS = 400;
@@ -41,7 +40,7 @@ const CIVIC_VIEW_HEIGHT = 48;
 const openPicked = (id: string): void => {
   const s = getApp();
   const isCity = session.mode === 'city';
-  if (id.startsWith('minora_lot')) { toast(minoraLotText(s.lang, isAllOpenNow())); return; }
+  if (id.startsWith('minora_lot')) { toast(minoraLotText(s.lang)); return; }
   const civic = civicById(id);
   if (civic) {
     if (isCity) flyTo(viewOfPoint(civic.x, civic.z, (civic.rot * Math.PI) / 2, CIVIC_VIEW_HEIGHT));

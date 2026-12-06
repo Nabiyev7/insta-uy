@@ -9,7 +9,8 @@ interface StarsOrder { readonly id: string; readonly stars: number; readonly tit
 /** To'lov xabari: nom + kottej bo'lsa "📍 qayerga quriladi" (42-qadam). */
 export const invoiceText = (lang: Lang, title: string, p: Product): string =>
   bt(lang, 'invoiceDesc', { title }) + (p.kind === 'plot' && typeof p.payload.design === 'string' ? `
-${bt(lang, 'whereCottage')}` : '');
+${bt(lang, 'whereCottage')}` : '') + (p.kind === 'villa' ? `
+${bt(lang, 'wherePalma', { plot: String(p.payload.plot) })}` : '');
 /** Tovar kodlari — umumiy (sayt lokal xaridi ham shu). */
 export { parseProduct } from '../../packages/shared/src/products.ts';
 

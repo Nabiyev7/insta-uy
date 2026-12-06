@@ -82,6 +82,7 @@ export const applyCopy = async (db: PGlite, copy: Copy, isServer: boolean): Prom
     // Egasi imtiyozi: serverdek — o'chadi (mavjud bo'lmagan Telegram), ochiq — lokal admin yana egasi.
     // 38b: serverda bayroq kaliti umuman bo'lmasa — o'chiq (lokal "ochiq"dagi true qolib ketmasin).
     if (isServer) for (const key of OPEN_FLAGS.filter((k) => !copy.settings.some((r) => r.key === k))) await t.query("update public.settings set value = 'false' where key = $1", [key]);
+    if (isServer) await t.query("update public.settings set value = 'false' where key = $1", [LOCAL_ALL_OPEN]);
     if (isServer) await t.query('insert into private.owner (id, telegram_id) values (true, -1) on conflict (id) do update set telegram_id = -1');
     else if (copy.owner) await t.query('insert into private.owner (id, telegram_id) values (true, $1) on conflict (id) do update set telegram_id = excluded.telegram_id', [copy.owner]);
     else await t.query('delete from private.owner where telegram_id = -1');
@@ -90,6 +91,8 @@ export const applyCopy = async (db: PGlite, copy: Copy, isServer: boolean): Prom
 
 /** 38b: "Hammasi ochiq" da yoqiladigan premium bayroqlari ("Tez kunda" o'rniga tovar). */
 export const OPEN_FLAGS = ['premium_designs_enabled', 'premium_house_enabled', 'palma_villas_open'] as const;
+/** 44: faqat lokal bazada — har qanday akkaunt "Olish (lokal)" (admin xaridi). Serverda bu kalit yo'q (migratsiya qo'shmaydi). */
+export const LOCAL_ALL_OPEN = 'local_all_open';
 /** `private.in_season` — 0014 migratsiyasidagi asl ko'rinishi ("serverdek" ga qaytganda tiklanadi). */
 const IN_SEASON_ORIGINAL = `create or replace function private.in_season(p_from date, p_to date, p_now date default current_date) returns boolean language sql stable set search_path = '' as $$
   select case when p_from is null or p_to is null then true
@@ -102,6 +105,7 @@ $$`;
 /** Lokal "Hammasi ochiq": premium bayroqlari, hamma mahalla ochiq, mavsumiy bezaklar yil bo'yi. Takror chaqirsa bo'ladi. */
 export const applyOpen = async (db: PGlite): Promise<void> => {
   await db.transaction(async (tx) => {
+    await tx.query("insert into public.settings (key, value, is_public) values ($1, 'true', false) on conflict (key) do update set value = 'true'", [LOCAL_ALL_OPEN]);
     for (const key of OPEN_FLAGS) await tx.query("insert into public.settings (key, value, is_public) values ($1, 'true', true) on conflict (key) do update set value = 'true'", [key]);
     await tx.query('update public.districts set is_open = true, opened_at = coalesce(opened_at, now()) where not is_open');
     await tx.query(IN_SEASON_OPEN);

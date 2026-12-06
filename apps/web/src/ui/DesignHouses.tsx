@@ -11,7 +11,8 @@ import { goToPoint } from '../app/modes.ts';
 import { here } from '../app/runtime.ts';
 import { getApp, openRoot, setApp, setting, toast, useApp } from '../app/store.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
-import { designOffers, nearestFreePalma, nearestFreeVilla, type DesignOffer, type DesignSetting } from '../logic/designs.ts';
+import { designOffers, isVillaSale, nearestFreePalma, nearestFreeVilla, villaStars, type DesignOffer, type DesignSetting, type VillaSetting } from '../logic/designs.ts';
+import { useIsAllOpen } from '../app/version.ts';
 import { BotBuy } from './BotBuy.tsx';
 import { Icon } from './icons.tsx';
 
@@ -32,13 +33,13 @@ const showFitCottage = (design: string, toastText: string): void => {
   goToPlot(p.id);
 };
 
-/** Eng yaqin bo'sh Palma villasiga borib, uning oynasini ochadi. */
-const showFitPalma = (toastText: string): void => {
+/** Eng yaqin bo'sh Palma villasiga borib, uning oynasini ochadi (44: tanlangan dizayn bilan). */
+const showFitPalma = (toastText: string, design?: string): void => {
   const at = here();
   const p = nearestFreePalma(getApp().palmaVillas, at.x, at.z);
   if (!p) { toast(toastText, true); return; }
   goToPoint(p.x, p.z);
-  openRoot({ kind: 'palma', id: p.id });
+  openRoot({ kind: 'palma', id: p.id, design });
 };
 
 function DesignCard({ offer, children }: { readonly offer: DesignOffer; readonly children: React.ReactNode }): React.JSX.Element {
@@ -106,19 +107,30 @@ export function DesignPlot({ plot }: { readonly plot: { readonly id: string; rea
 function PalmaVillaGroup(): React.JSX.Element {
   const t = useT();
   const lang = useApp((s) => s.lang);
-  const isOpen = setting('palma_villas_open', false);
+  const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
+  const isOpen = isVillaSale(setting('palma_villas_open', false), useIsAllOpen(), isAdmin);
+  useApp((s) => s.boot); // sozlama yangilansa — qayta chizish
+  const prices = setting<{ readonly villas?: readonly VillaSetting[] }>('premium', {}).villas;
   const where = t('wherePalma').replace('{n}', fmt(PALMA_PLOTS.length));
   return (
     <div className="good-group palma-villas">
       <h3 className="group-title">{t('groupPalmaVillas')}</h3>
-      <ul className="design-cards">{PALMA_VILLA_DESIGNS.map((d) => (
-        <li key={d.id} className="design-card" data-id={d.id}>
-          <img src={`/assets/palma/villa_${d.id}.webp`} alt={d[lang]} width={480} height={320} loading="lazy" />
-          <div className="design-head"><b>{d.id.slice(1)}. {d[lang]}</b>{!isOpen && <span className="tag">{t('soon')}</span>}</div>
-          <small className="design-where with-icon"><Icon name="pin" />{where}</small>
-          <button type="button" className="btn soft block show-fit" onClick={() => showFitPalma(t('palmaNoPlot'))}><Icon name="pin" />{t('showFitPlot')}</button>
-        </li>
-      ))}</ul>
+      <ul className="design-cards">{PALMA_VILLA_DESIGNS.map((d) => {
+        const stars = villaStars(prices, d.id);
+        const isSale = isOpen && stars !== null;
+        return (
+          <li key={d.id} className="design-card" data-id={d.id}>
+            <img src={`/assets/palma/villa_${d.id}.webp`} alt={d[lang]} width={480} height={320} loading="lazy" />
+            <div className="design-head"><b>{d.id.slice(1)}. {d[lang]}</b>
+              {stars !== null && <span className="design-price"><Icon name="star" />{fmt(stars)}</span>}
+              {!isSale && <span className="tag">{t('soon')}</span>}</div>
+            <small className="design-where with-icon"><Icon name="pin" />{where}</small>
+            {isSale
+              ? <button type="button" className="btn gold block show-fit" onClick={() => showFitPalma(t('palmaNoPlot'), d.id)}><Icon name="pin" />{t('palmaBuyPlace')}</button>
+              : <button type="button" className="btn soft block show-fit" onClick={() => showFitPalma(t('palmaNoPlot'))}><Icon name="pin" />{t('showFitPlot')}</button>}
+          </li>
+        );
+      })}</ul>
     </div>
   );
 }

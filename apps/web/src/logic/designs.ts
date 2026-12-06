@@ -51,3 +51,13 @@ export const nearestFreePalma = (villas: ReadonlyMap<string, unknown>, x: number
   }
   return best;
 };
+
+/** 44-qadam: settings.premium.villas elementi — Palma villa narxi dizaynga qarab (adminda o'zgaradi). */
+export interface VillaSetting { readonly id: string; readonly stars: number; readonly enabled?: boolean }
+/** Villa narxi (Stars); sozlamada yo'q yoki o'chirilgan — null (sotilmaydi). */
+export const villaStars = (settings: readonly VillaSetting[] | undefined, id: string): number | null => {
+  const s = settings?.find((x) => x.id === id);
+  return s && s.enabled !== false && s.stars >= 1 ? Math.round(s.stars) : null;
+};
+/** Villa sotuvi saytda ko'rinadimi: bayroq (production — o'chiq), lokal "Hammasi ochiq" yoki egasi-admin (sinov). */
+export const isVillaSale = (isFlag: boolean, isAllOpen: boolean, isAdmin: boolean): boolean => isFlag || isAllOpen || isAdmin;

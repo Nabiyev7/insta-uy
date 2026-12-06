@@ -39,7 +39,7 @@ function PanelView({ panel }: { readonly panel: Panel }): React.JSX.Element {
     case 'commerce': return <CommercePanel key={panel.id} id={panel.id} />;
     case 'street': return <StreetPanel key={panel.id} id={panel.id} />;
     case 'lot': return <LotPanel key={panel.id} id={panel.id} />;
-    case 'palma': return <PalmaPanel key={panel.id} id={panel.id} />;
+    case 'palma': return <PalmaPanel key={panel.id} id={panel.id} design={panel.design} />;
     case 'auth': return <AuthPanel />;
     case 'me': return <MePanel />;
     case 'avatar': return <AvatarPanel />;

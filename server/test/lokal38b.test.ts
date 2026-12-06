@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { openDb } from '../dev/db.ts';
-import { OPEN_FLAGS, applyModeState, applyOpen, restoreSeason } from '../dev/rejim.ts';
+import { LOCAL_ALL_OPEN, OPEN_FLAGS, applyCopy, applyModeState, applyOpen, localCopy, restoreSeason } from '../dev/rejim.ts';
 import { parseProduct } from '../../packages/shared/src/products.ts';
 import { palmaLabels } from '../../apps/web/src/logic/palmaLayout.ts';
 
@@ -38,6 +38,17 @@ describe('"Hammasi ochiq" lokal bazasi', () => {
     expect(await fnDef()).toBe(original);
     await restoreSeason(db);
     expect(await fnDef()).toBe(original);
+  });
+
+  test('44: "Hammasi ochiq" — local_all_open (ommaviy emas); "Serverdek" nusxasidan keyin — o‘chiq', async () => {
+    const db = await openDb();
+    const flag = async (): Promise<{ v: unknown; p: boolean } | undefined> => (await db.query<{ v: unknown; p: boolean }>('select value v, is_public p from settings where key = $1', [LOCAL_ALL_OPEN])).rows[0];
+    expect(await flag()).toBeUndefined(); // migratsiya qo'shmaydi — serverda yo'q
+    await applyOpen(db);
+    expect(await flag()).toEqual({ v: true, p: false });
+    const copy = await localCopy(db);
+    await applyCopy(db, copy, true);
+    expect((await flag())?.v).toBe(false);
   });
 });
 

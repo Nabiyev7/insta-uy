@@ -1,45 +1,61 @@
 /** 37-qadam: Palma orol villa uchastkasi — hozircha yopiq ("Tez kunda"), sotib olish/bron yo'q.
  *  41-qadam: villa (10 dizayn) va bezaklar. Villa olish — faqat `palma_villas_open` (lokal "Hammasi ochiq") va egasi-admin;
  *  egasi dizaynni almashtiradi va 22 joyga o'z bezaklarini qo'yadi (har joyga 1 ta, olib qo'yilgani omborda qoladi).
- *  Serverdek rejimda va saytda — o'zgarishsiz "Tez kunda". */
+ *  44-qadam: villa sotuvda — narx dizaynga qarab (settings.premium.villas), to'lov botda Stars (`hv_<uchastka>_<V..>`);
+ *  lokal "Hammasi ochiq" — har qanday akkaunt "Olish (lokal)". Dizayn faqat olishda tanlanadi (keyin almashtirilmaydi).
+ *  Sotuv yopiq (production sukuti) — "Tez kunda". */
 import { useState } from 'react';
 import {
   PALMA_DECOR, PALMA_FREE_PIER, PALMA_PLOTS, PALMA_SPOTS, PALMA_SPOT_IDS, PALMA_VILLA_DESIGNS, ROOF_SPOT, hasSpot, palmaDecorKey, villaOf, type PalmaVillaId,
 } from '../../../../packages/shared/src/index.ts';
 import { rpc } from '../app/api.ts';
 import { fmt, useT } from '../app/i18n.ts';
-import { useLocalInfo } from '../app/version.ts';
+import { useIsAllOpen } from '../app/version.ts';
 import { openPanel, refreshPalma, refreshProfile, setting, useApp } from '../app/store.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
+import { isVillaSale, villaStars, type VillaSetting } from '../logic/designs.ts';
+import { BotBuy } from './BotBuy.tsx';
 import type { PalmaVilla } from '../logic/palmaVilla.ts';
 import { Icon } from './icons.tsx';
 import { DecorImage, Sheet, useAction } from './kit.tsx';
 
+/** Villa narxlari (adminda o'zgaradi); sozlama yangilansa — qayta chiziladi. */
+const useVillaPrices = (): readonly VillaSetting[] | undefined => {
+  useApp((s) => s.boot);
+  return setting<{ readonly villas?: readonly VillaSetting[] }>('premium', {}).villas;
+};
+const isVillaId = (v: string | undefined): v is PalmaVillaId => PALMA_VILLA_DESIGNS.some((d) => d.id === v);
+
 interface PickerProps { readonly value: PalmaVillaId; readonly onPick: (id: PalmaVillaId) => void }
 function DesignPicker({ value, onPick }: PickerProps): React.JSX.Element {
+  const t = useT();
   const lang = useApp((s) => s.lang);
+  const prices = useVillaPrices();
   return (
     <div className="goods villa-designs" role="listbox">
       {PALMA_VILLA_DESIGNS.map((d) => (
         <button type="button" key={d.id} role="option" className="good" aria-selected={d.id === value} aria-pressed={d.id === value} data-id={d.id} onClick={() => onPick(d.id)}>
           <span className="frame"><img className="villa-pic" src={`/assets/palma/villa_${d.id}.webp`} alt="" loading="lazy" /></span>
           <b>{d.id.slice(1)}. {d[lang]}</b>
+          {(() => { const stars = villaStars(prices, d.id); return stars ? <small className="design-price"><Icon name="star" />{fmt(stars)}</small> : <small className="muted">{t('soon')}</small>; })()}
         </button>
       ))}
     </div>
   );
 }
 
-/** Bo'sh villa: egasi-admin dizayn tanlab oladi (to'lovsiz, faqat ochiq bo'lsa). */
-function ClaimVilla({ id }: { readonly id: string }): React.JSX.Element {
+/** Bo'sh villa: dizayn tanlab sotib olinadi (botda Stars; lokal "Hammasi ochiq" — "Olish (lokal)"). */
+function ClaimVilla({ id, initial }: { readonly id: string; readonly initial?: string }): React.JSX.Element {
   const t = useT();
-  const [design, setDesign] = useState<PalmaVillaId>(villaOf(id));
-  const { isBusy, run } = useAction();
-  const take = (): void => { void run(async () => { await rpc('my_palma_claim', { p_plot: id, p_design: design }); await refreshPalma(); }, t('bought')); };
+  const [design, setDesign] = useState<PalmaVillaId>(isVillaId(initial) ? initial : villaOf(id));
+  const stars = villaStars(useVillaPrices(), design);
+  const footer = stars
+    ? <BotBuy code={`hv_${id}_${design}`} label={`${fmt(stars)} Stars`} />
+    : <button type="button" className="btn soft block pay-soon" disabled>{t('soon')}</button>;
   return (
-    <Sheet title={t('palmaVilla')} variant="full" extra={<span className="tag">{id}</span>}
-      footer={<button type="button" className="btn gold block villa-take" disabled={isBusy} onClick={take}>{t('get')}</button>}>
+    <Sheet title={t('palmaVilla')} variant="full" extra={<span className="tag">{id}</span>} footer={<div className="villa-take">{footer}</div>}>
       <p className="muted">{t('palmaFreeVilla')} · {t('palmaSize')}</p>
+      <p className="muted small">{t('palmaDesignFixed')}</p>
       <p className="design-where with-icon"><Icon name="pin" />{t('wherePalma').replace('{n}', fmt(PALMA_PLOTS.length))}</p>
       <p><b>{t('palmaPickDesign')}</b></p>
       <DesignPicker value={design} onPick={setDesign} />
@@ -81,23 +97,19 @@ function OwnedVilla({ villa }: { readonly villa: PalmaVilla }): React.JSX.Elemen
   const t = useT();
   const lang = useApp((s) => s.lang);
   const { isBusy, run } = useAction();
-  const [isDesign, setDesign] = useState(false);
   const design = villaOf(villa.plot, villa.design);
   const meta = PALMA_VILLA_DESIGNS.find((d) => d.id === design)!;
   const setSpot = (spot: string, key: string | null): void => {
     const rest = Object.fromEntries(Object.entries(villa.places).filter(([k]) => k !== spot));
     void run(async () => { await rpc('my_palma_place', { p_plot: villa.plot, p_places: key ? { ...rest, [spot]: key } : rest }); await Promise.all([refreshPalma(), refreshProfile()]); }, t('saved'));
   };
-  const pick = (id: PalmaVillaId): void => { void run(async () => { await rpc('my_palma_design', { p_plot: villa.plot, p_design: id }); await refreshPalma(); setDesign(false); }, t('saved')); };
   return (
     <Sheet title={t('palmaVilla')} variant="full" extra={<span className="tag">{villa.plot}</span>}
       footer={<button type="button" className="btn soft block" onClick={() => openPanel({ kind: 'shop' })}><Icon name="coin" />{t('palmaBuyMore')}</button>}>
       <div className="villa-head">
         <img className="villa-pic" src={`/assets/palma/villa_${design}.webp`} alt="" />
-        <div><b>{design.slice(1)}. {meta[lang]}</b><small className="muted">{t('palmaOwner')}: @{villa.nick ?? '—'}</small>
-          <button type="button" className="btn soft" onClick={() => setDesign(!isDesign)}>{t('palmaPickDesign')}</button></div>
+        <div><b>{design.slice(1)}. {meta[lang]}</b><small className="muted">{t('palmaOwner')}: @{villa.nick ?? '—'}</small></div>
       </div>
-      {isDesign && <DesignPicker value={design} onPick={pick} />}
       <p><b>{t('palmaDecorate')}</b></p>
       <p className="muted">{t('palmaShopHint')}</p>
       <div className="villa-spots">
@@ -126,22 +138,14 @@ function OthersVilla({ villa }: { readonly villa: PalmaVilla }): React.JSX.Eleme
   );
 }
 
-export function PalmaPanel({ id }: { readonly id: string }): React.JSX.Element {
+export function PalmaPanel({ id, design }: { readonly id: string; readonly design?: string }): React.JSX.Element {
   const t = useT();
-  const local = useLocalInfo();
   const villa = useApp((s) => s.palmaVillas.get(id));
   const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
+  const isAllOpen = useIsAllOpen();
+  useApp((s) => s.boot); // bayroq yangilansa — qayta chizish
   if (villa) return villa.isMine ? <OwnedVilla villa={villa} /> : <OthersVilla villa={villa} />;
-  if (setting('palma_villas_open', false) && isAdmin) return <ClaimVilla id={id} />;
-  if (import.meta.env.DEV && local?.mode === 'ochiq') {
-    return (
-      <Sheet title={t('palma')} variant="half" extra={<span className="tag">Lokal: ochiq</span>}>
-        <p className="palma-soon"><Icon name="star" /> <b>{t('palmaFreeVilla')}</b></p>
-        <p className="muted">{t('palmaPlot')} {id} · {t('palmaSize')}</p>
-        <p className="muted">Faqat lokalda ("Hammasi ochiq" rejimi), egasi-admin hisobi bilan kiring — villani olish mumkin. Haqiqiy saytda bu villa hali yopiq.</p>
-      </Sheet>
-    );
-  }
+  if (isVillaSale(setting('palma_villas_open', false), isAllOpen, isAdmin)) return <ClaimVilla id={id} initial={design} />;
   return (
     <Sheet title={t('palma')} variant="half" extra={<span className="tag">{t('soon')}</span>}>
       <p className="palma-soon"><Icon name="star" /> <b>{t('palmaSoon')}</b></p>

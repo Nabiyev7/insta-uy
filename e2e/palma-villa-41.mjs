@@ -47,7 +47,7 @@ try {
   check(await page.locator('.villa-designs .good').count() === 10, 'bo‘sh villa: 10 dizayn tanlovi');
   await page.locator('.villa-designs .good[data-id="V08"]').click();
   await shot(page, '5-villa-olish-k.jpg');
-  await page.locator('.villa-take').click();
+  await page.locator('.villa-take .local-buy').click();
   await page.waitForFunction((id) => window.__app.getState().palmaVillas.get(id)?.isMine === true, MAIN.id, { timeout: 20_000 });
   check(true, `villa olindi: ${MAIN.id} (V08)`);
 

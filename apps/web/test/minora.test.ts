@@ -128,7 +128,7 @@ describe('markaz', () => {
     expect(minoraLotAt(166, -70)).toBe('minora_lot_1');
     expect(minoraLotAt(0, 0)).toBeNull();
     expect(minoraLotText('uz')).toBe('Tez kunda');
-    expect(minoraLotText('uz', true)).not.toMatch(/Tez kunda/);
+    expect(minoraLotText('ru')).toBe('Скоро'); // 44: lokal "Hammasi ochiq" da ham
   });
 });
 
