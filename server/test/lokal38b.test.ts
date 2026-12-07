@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, test } from 'vitest';
 import { openDb } from '../dev/db.ts';
-import { LOCAL_ALL_OPEN, OPEN_FLAGS, applyCopy, applyModeState, applyOpen, localCopy, restoreSeason } from '../dev/rejim.ts';
+import { DEFAULT_VILLAS, LOCAL_ALL_OPEN, OPEN_FLAGS, applyCopy, applyModeState, applyOpen, localCopy, restoreSeason } from '../dev/rejim.ts';
 import { parseProduct } from '../../packages/shared/src/products.ts';
 import { palmaLabels } from '../../apps/web/src/logic/palmaLayout.ts';
 
@@ -49,6 +49,24 @@ describe('"Hammasi ochiq" lokal bazasi', () => {
     const copy = await localCopy(db);
     await applyCopy(db, copy, true);
     expect((await flag())?.v).toBe(false);
+  });
+
+  test('44: eski lokal nusxa (0057 dan oldin) tiklansa ham villa narxlari o‘chmaydi; yo‘qolgan bo‘lsa "Hammasi ochiq" qaytaradi', async () => {
+    const db = await openDb();
+    const villas = async (): Promise<unknown> => (await db.query<{ v: unknown }>("select value -> 'villas' v from settings where key = 'premium'")).rows[0]?.v;
+    expect(await villas()).toEqual(DEFAULT_VILLAS); // sukut migratsiya bilan bir xil
+    // Eski nusxa: premium da villas yo'q.
+    const copy = await localCopy(db);
+    const old = { ...copy, settings: copy.settings.map((r) => (r.key === 'premium' ? { ...r, value: Object.fromEntries(Object.entries(r.value as Record<string, unknown>).filter(([k]) => k !== 'villas')) } : r)) };
+    await applyCopy(db, old, false);
+    expect(await villas()).toEqual(DEFAULT_VILLAS);
+    // Allaqachon yo'qolgan bazada — applyOpen tiklaydi (o'zgartirilgan narxga tegmaydi).
+    await db.query("update settings set value = value - 'villas' where key = 'premium'");
+    await applyOpen(db);
+    expect(await villas()).toEqual(DEFAULT_VILLAS);
+    await db.query("update settings set value = jsonb_set(value, '{villas,0,stars}', '120') where key = 'premium'");
+    await applyOpen(db);
+    expect((await villas() as { stars: number }[])[0]?.stars).toBe(120);
   });
 });
 

@@ -57,21 +57,25 @@ export const localCopy = async (db: PGlite): Promise<Copy> => {
   };
 };
 
-/** Mavjud ustunlar bo'yicha upsert (serverda yangi ustun bo'lsa — tashlab ketiladi). */
-const upsert = async (db: PGlite, table: string, key: string, rows: readonly Row[]): Promise<void> => {
+/** Mavjud ustunlar bo'yicha upsert (serverda yangi ustun bo'lsa — tashlab ketiladi).
+ *  `mergeObject` — shu ustundagi JSON obyektlar qo'shib birlashtiriladi (nusxada yo'q kalitlar o'chmaydi). */
+const upsert = async (db: PGlite, table: string, key: string, rows: readonly Row[], mergeObject?: string): Promise<void> => {
   if (rows.length === 0) return;
   const { rows: colRows } = await db.query<{ column_name: string }>("select column_name from information_schema.columns where table_schema = 'public' and table_name = $1 and is_generated = 'NEVER' and is_identity = 'NO'", [table]);
   const have = new Set(colRows.map((c) => c.column_name));
   const cols = Object.keys(rows[0] ?? {}).filter((c) => have.has(c));
   const list = cols.map((c) => `"${c}"`).join(', ');
-  const set = cols.filter((c) => c !== key).map((c) => `"${c}" = excluded."${c}"`).join(', ');
+  const merged = (c: string): string => `case when jsonb_typeof(${table}."${c}") = 'object' and jsonb_typeof(excluded."${c}") = 'object' then ${table}."${c}" || excluded."${c}" else excluded."${c}" end`;
+  const set = cols.filter((c) => c !== key).map((c) => `"${c}" = ${c === mergeObject ? merged(c) : `excluded."${c}"`}`).join(', ');
   await db.query(`insert into public.${table} (${list}) select ${list} from jsonb_populate_recordset(null::public.${table}, $1::jsonb) on conflict ("${key}") do update set ${set}`, [JSON.stringify(rows)]);
 };
 
 export const applyCopy = async (db: PGlite, copy: Copy, isServer: boolean): Promise<void> => {
   await db.transaction(async (tx) => {
     const t = tx as unknown as PGlite;
-    await upsert(t, 'settings', 'key', copy.settings);
+    // 44: lokal nusxa eski bo'lishi mumkin (yangi migratsiyadan oldin saqlangan) — sozlama obyektlariga keyin qo'shilgan
+    // kalitlar (masalan `premium.villas`) o'chmasin. Server nusxasi — 1ga 1 (ustidan yoziladi).
+    await upsert(t, 'settings', 'key', copy.settings, isServer ? undefined : 'value');
     await upsert(t, 'decor_sets', 'id', copy.decor_sets);
     await upsert(t, 'decor_catalog', 'id', copy.decor_catalog);
     // Serverda yo'q bezaklar (lokal sinovda qo'shilgan) — serverdek rejimda ko'rinmaydi.
@@ -93,6 +97,10 @@ export const applyCopy = async (db: PGlite, copy: Copy, isServer: boolean): Prom
 export const OPEN_FLAGS = ['premium_designs_enabled', 'premium_house_enabled', 'palma_villas_open'] as const;
 /** 44: faqat lokal bazada — har qanday akkaunt "Olish (lokal)" (admin xaridi). Serverda bu kalit yo'q (migratsiya qo'shmaydi). */
 export const LOCAL_ALL_OPEN = 'local_all_open';
+/** 44: Palma villa narxlari sukuti (0057 migratsiyasi bilan bir xil — `server/test/lokal38b.test.ts` solishtiradi).
+ *  Lokal bazada yo'qolgan bo'lsa (eski nusxa tiklangan) — "Hammasi ochiq" qayta qo'yadi. */
+export const DEFAULT_VILLAS = ['V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09', 'V10']
+  .map((id) => ({ id, stars: ['V01', 'V04', 'V05', 'V08'].includes(id) ? 150 : 100, enabled: true }));
 /** `private.in_season` — 0014 migratsiyasidagi asl ko'rinishi ("serverdek" ga qaytganda tiklanadi). */
 const IN_SEASON_ORIGINAL = `create or replace function private.in_season(p_from date, p_to date, p_now date default current_date) returns boolean language sql stable set search_path = '' as $$
   select case when p_from is null or p_to is null then true
@@ -106,6 +114,7 @@ $$`;
 export const applyOpen = async (db: PGlite): Promise<void> => {
   await db.transaction(async (tx) => {
     await tx.query("insert into public.settings (key, value, is_public) values ($1, 'true', false) on conflict (key) do update set value = 'true'", [LOCAL_ALL_OPEN]);
+    await tx.query("update public.settings set value = value || jsonb_build_object('villas', $1::jsonb) where key = 'premium' and not (value ? 'villas')", [JSON.stringify(DEFAULT_VILLAS)]);
     for (const key of OPEN_FLAGS) await tx.query("insert into public.settings (key, value, is_public) values ($1, 'true', true) on conflict (key) do update set value = 'true'", [key]);
     await tx.query('update public.districts set is_open = true, opened_at = coalesce(opened_at, now()) where not is_open');
     await tx.query(IN_SEASON_OPEN);
