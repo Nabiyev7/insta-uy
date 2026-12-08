@@ -1,9 +1,10 @@
 /** Pastdagi karta: bittadan, ustuvorlik bo'yicha (tabrik → kunlik bonus → xazina → yangi bezak; uysizga — "Bepul uy oling"). */
 import { useState, type ReactNode } from 'react';
-import { BUZZ, buzz, goToPlot, nearestFree } from '../app/actions.ts';
+import { BUZZ, buzz, goToPlot, nearestFree, startConstruction } from '../app/actions.ts';
 import { rpc } from '../app/api.ts';
 import { fmt, useT } from '../app/i18n.ts';
-import { markNewSeen, openPanel, openRoot, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
+import { getApp, markGiftsSeen, markNewSeen, openPanel, openRoot, refreshHouses, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
+import { giftOpen, newGift, unseenCount } from '../logic/gifts.ts';
 import { DAILY, nextCard, type CardKind } from '../logic/cards.ts';
 import { Icon, type IconName } from './icons.tsx';
 import { DecorImage, useAction } from './kit.tsx';
@@ -84,7 +85,36 @@ function TreasureCard(): React.JSX.Element | null {
   return <Card icon={pic('diamond')} title={t('treasureGot')} button={t('done')} onClick={done}><small>{t('treasureText')} · <em>+{gain}</em></small></Card>;
 }
 
-const VIEWS: Readonly<Record<CardKind, () => React.JSX.Element | null>> = { cheer: CheerCard, daily: DailyCard, treasure: TreasureCard, fresh: NewDecorCard, free: FreeCard };
+/** 51-qadam: admin sovg'asi — tabrik kartasi; "Ko'rish": uy bo'lsa qurilish effekti, aks holda o'z oynasi yoki "Sovg'alar" qutisi. */
+function GiftCard(): React.JSX.Element | null {
+  const t = useT();
+  const lang = useApp((s) => s.lang);
+  const gifts = useApp((s) => s.gifts);
+  const gift = newGift(gifts);
+  if (!gift) return null;
+  const more = unseenCount(gifts) - 1;
+  const open = (): void => {
+    markGiftsSeen();
+    buzz(BUZZ.big);
+    const to = giftOpen(gift, (plot) => getApp().profile?.plots.find((p) => p.plot === plot)?.tier);
+    if (to.to === 'build') {
+      void Promise.all([refreshHouses(), refreshProfile()]).then(() => {
+        const plot = getApp().plotById.get(to.plot);
+        if (plot) startConstruction(plot, to.tier);
+      });
+    } else if (to.to === 'palma') openPanel({ kind: 'palma', id: to.id });
+    else if (to.to === 'lot') openPanel({ kind: 'lot', id: to.id });
+    else { void refreshProfile(); openPanel({ kind: 'gifts' }); }
+  };
+  return (
+    <Card icon={pic('gift')} title={t('giftGot')} button={t('see')} isGold onClick={open} onClose={markGiftsSeen}>
+      <small><em>{gift[lang]}</em>{more > 0 ? ` ${t('more')} ${more}` : ''}</small>
+      {gift.message && <small className="gift-msg">«{gift.message}»</small>}
+    </Card>
+  );
+}
+
+const VIEWS: Readonly<Record<CardKind, () => React.JSX.Element | null>> = { gift: GiftCard, cheer: CheerCard, daily: DailyCard, treasure: TreasureCard, fresh: NewDecorCard, free: FreeCard };
 
 function InstallCard(): React.JSX.Element | null {
   const t = useT();
@@ -99,11 +129,11 @@ function InstallCard(): React.JSX.Element | null {
 }
 
 export function BottomCard(): React.JSX.Element | null {
-  const { profile, authState, panel, preview, building, mode, cheer, treasure, catalog, seenNew } = useApp();
+  const { profile, authState, panel, preview, building, mode, cheer, treasure, catalog, seenNew, gifts } = useApp();
   if (panel || preview || building) return null;
   const kind = nextCard({
     isCity: mode === 'city', isGuest: !profile, hasHouse: (profile?.plots.length ?? 0) > 0 || !showClaimMarks(authState, profile), isDailyReady: profile !== null && !profile.daily_done && setting('coins_enabled', true),
-    hasCheer: cheer !== null, hasTreasure: treasure !== null && setting('treasure_enabled', false), hasFresh: catalog.some((c) => c.onSale && c.isNew && !seenNew.includes(c.id)),
+    hasCheer: cheer !== null, hasGift: newGift(gifts) !== null, hasTreasure: treasure !== null && setting('treasure_enabled', false), hasFresh: catalog.some((c) => c.onSale && c.isNew && !seenNew.includes(c.id)),
   });
   const View = kind ? VIEWS[kind] : null;
   if (!View) return mode === 'city' ? <InstallCard /> : null;

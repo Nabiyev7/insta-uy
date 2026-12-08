@@ -16,7 +16,7 @@ import { demolishHouse } from '../app/demolish.ts';
 import { listOf } from '../logic/safe.ts';
 import { canClaimFree } from '../logic/lively.ts';
 import { sinceDay } from '../logic/sinceDay.ts';
-import { isOwnerAdmin } from '../logic/admin.ts';
+import { adminUrl, giftLink, isOwnerAdmin } from '../logic/admin.ts';
 
 interface InfoProps { readonly plot: PlotInfo }
 
@@ -230,6 +230,15 @@ function VisitorActions({ info }: { readonly info: PlotInfo }): React.JSX.Elemen
   );
 }
 
+/** 51-qadam: egasi-admin boshqa odamning uyini (nikini) bosganda — admin paneldagi sovg'a oynasi shu nik bilan ochiladi. */
+function AdminGiftButton({ nick }: { readonly nick: string }): React.JSX.Element | null {
+  const t = useT();
+  const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
+  const base = adminUrl(new URL(location.href), import.meta.env.VITE_ADMIN_URL);
+  if (!isAdmin || !base) return null;
+  return <a className="btn block gold admin-gift" href={giftLink(base, nick)} target="_blank" rel="noopener noreferrer"><Icon name="gift" />{t('adminGift')}</a>;
+}
+
 interface PlotPanelProps { readonly id: string }
 export function PlotPanel({ id }: PlotPanelProps): React.JSX.Element | null {
   const t = useT();
@@ -248,6 +257,7 @@ export function PlotPanel({ id }: PlotPanelProps): React.JSX.Element | null {
       {info?.status === 'owned' && <Heart id={id} count={info.hearts} isDone={info.hearted} isMine={mine !== undefined} onDone={loaded.reload} />}
       {info && mine && <MineActions mine={mine} full={full} />}
       {info && !isFree && !mine && <VisitorActions info={info} />}
+      {info?.status === 'owned' && info.instagram && <AdminGiftButton nick={info.instagram} />}
       {/* 23-qadam: egasi bor uyda "O'sha yerga borish" yo'q — "Yaqindan ko'rish" o'sha ishni qiladi. */}
       {(!info || isFree) && <div className="row links">
         <button type="button" className="link" onClick={() => goToPlot(id)}>{t('goThere')}</button>

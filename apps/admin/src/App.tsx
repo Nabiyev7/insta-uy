@@ -6,6 +6,7 @@ import { Houses } from './sections/Houses.tsx';
 import { Moderation } from './sections/Moderation.tsx';
 import { Orders } from './sections/Orders.tsx';
 import { Users } from './sections/Users.tsx';
+import { Gifts } from './sections/Gifts.tsx';
 import { Catalog } from './sections/Catalog.tsx';
 import { Audit, Projects, Settings } from './sections/Settings.tsx';
 import { Videos } from './sections/Videos.tsx';
@@ -22,7 +23,7 @@ import { Versiya } from './Versiya.tsx';
 type SectionDef = readonly [id: string, title: string, perm: string | null, view: () => React.JSX.Element];
 const SECTIONS: readonly SectionDef[] = [
   ['stats', 'Statistika', null, Stats], ['houses', 'Uylar', 'plots', Houses], ['palma', 'Palma villalari', 'plots', PalmaVillas], ['mod', 'Moderatsiya', null, Moderation], ['districts', 'Tumanlar', 'settings', Districts],
-  ['orders', "Buyurtma va to‘lov", 'orders', Orders], ['video', 'Video', 'video', Videos], ['users', 'Foydalanuvchilar', 'users', Users], ['catalog', 'Bezaklar', 'settings', Catalog], ['economy', 'Iqtisod', 'admin', Economy], ['designs', 'Premium', 'admin', Designs], ['auction', 'Auksion', 'admin', Auction], ['minora', 'Minora ekrani', 'settings', MinoraLed], ['messages', 'Xabarlar', 'admin', Messages], ['tickets', 'Murojaatlar', 'admin', Tickets], ['disputes', 'Nik nizolari', 'admin', Disputes],
+  ['orders', "Buyurtma va to‘lov", 'orders', Orders], ['video', 'Video', 'video', Videos], ['users', 'Foydalanuvchilar', 'users', Users], ['gifts', 'Sovg‘alar tarixi', 'admin', Gifts], ['catalog', 'Bezaklar', 'settings', Catalog], ['economy', 'Iqtisod', 'admin', Economy], ['designs', 'Premium', 'admin', Designs], ['auction', 'Auksion', 'admin', Auction], ['minora', 'Minora ekrani', 'settings', MinoraLed], ['messages', 'Xabarlar', 'admin', Messages], ['tickets', 'Murojaatlar', 'admin', Tickets], ['disputes', 'Nik nizolari', 'admin', Disputes],
   ['projects', 'Loyihalar', 'settings', Projects], ['settings', 'Sozlamalar', 'settings', Settings], ['errors', 'Xatolar', 'admin', Errors], ['audit', 'Jurnal', 'admin', Audit],
 ];
 

@@ -512,11 +512,26 @@ export const devTelegram = async (req: Request, ctx: Ctx): Promise<Response> => 
   return json({ sent });
 };
 
+/** Faqat lokal (DEV=1): navbatdagi bildirishnomalarni (bot xabarlari) Telegram'siz "yuboradi" — matn, chat va tugmalar qaytadi. */
+export const devOutbox = async (_req: Request, ctx: Ctx): Promise<Response> => {
+  if (ctx.env.DEV !== '1') throw new HttpError(404, 'not_found');
+  const sent: { readonly chat: number | string; readonly text: string; readonly buttons: readonly TgButton[] }[] = [];
+  const tg: Telegram = { ...DEV_TG, send: async (chat, text, buttons) => { sent.push({ chat, text, buttons: buttons ?? [] }); } };
+  await flushOutbox({ ...ctx, tg });
+  return json({ sent });
+};
+
 // ---------- Bildirishnomalar (foydalanuvchi tilida) ----------
 interface OutboxRow { readonly kind: string; readonly chat: number; readonly lang: string; readonly data?: Readonly<Record<string, unknown>> }
 /** Olib tashlangan funksiyalar (uy sovg'asi, reklama) xabari yo'q — kalit topilmasa yuborilmaydi. */
 const NOTE_KINDS: ReadonlySet<string> = new Set(['released', 'referral', 'order_paid', 'order_problem', 'street_named', 'street_rejected', 'decor_gift', 'yard_winner', 'new_decor', 'elected', 'new_neighbour', 'inactive_warning', 'ref_step',
-  'lot_ready', 'auction_open', 'outbid', 'bid_late', 'auction_soon', 'auction_won', 'auction_result', 'auction_unsold', 'auction_cancelled']);
+  'lot_ready', 'auction_open', 'outbid', 'bid_late', 'auction_soon', 'auction_won', 'auction_result', 'auction_unsold', 'auction_cancelled', 'admin_gift']);
+/** 51: admin sovg'asi — "🎁 Sizga <nima> sovg'a qilindi! <manzil>" + tabrik matni (bo'lsa). */
+const giftText = (base: string, d: Readonly<Record<string, unknown>>): string => {
+  const address = typeof d.address === 'string' && d.address ? ` ${d.address}` : '';
+  const message = typeof d.message === 'string' && d.message ? `\n\n«${d.message}»` : '';
+  return `${base}${address}${message}`;
+};
 export const noteText = (r: OutboxRow): string | undefined => {
   if (!NOTE_KINDS.has(r.kind)) return undefined;
   const lang = langOf(r.lang);
@@ -525,6 +540,7 @@ export const noteText = (r: OutboxRow): string | undefined => {
     name: String(d[lang] ?? ''), nick: String(d.nick ?? ''), friends: String(d.friends ?? ''), coins: coinsText(Number(d.coins ?? 0)),
     stars: Number(d.stars ?? 0), min: Number(d.min ?? 0), top: Number(d.top ?? 0), n: Number(d.n ?? 0), lot: String(d.lot ?? ''),
   });
+  if (r.kind === 'admin_gift') return giftText(base, d);
   return r.kind === 'referral' && typeof r.data?.invited === 'number' ? `${base}\n${bt(lang, 'n_referralScale', { n: r.data.invited })}` : base;
 };
 export const flushOutbox = async (ctx: Ctx): Promise<number> => {
@@ -539,7 +555,7 @@ export const flushOutbox = async (ctx: Ctx): Promise<number> => {
     // 36-qadam: bino xabarlarida — bot ichida bino kartasi (stavka tugmalari) va saytda bino.
     const lot = typeof r.data?.lot === 'string' && /^[A-Za-z0-9_]{1,16}$/.test(r.data.lot) ? r.data.lot : null;
     const buttons: readonly TgButton[] = lot ? [{ text: bt(lang, 'btnLotOpen'), data: `lot:${lot}` }, { text: bt(lang, 'btnOpenCity'), webApp: siteUrl(ctx, lang, { bino: lot }) }]
-      : [{ text: bt(lang, 'btnOpenCity'), webApp: siteUrl(ctx, lang, plot ? { uy: plot } : {}) }];
+      : [{ text: bt(lang, r.kind === 'admin_gift' ? 'btnGiftSee' : 'btnOpenCity'), webApp: siteUrl(ctx, lang, plot ? { uy: plot } : {}) }];
     return text ? tg.send(r.chat, text, buttons) : Promise.resolve();
   }));
   return results.filter((r) => r.status === 'fulfilled').length;

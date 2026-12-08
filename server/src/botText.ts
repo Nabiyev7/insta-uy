@@ -20,6 +20,7 @@ const T = {
   btnSettings: ['⚙️ Sozlamalar', '⚙️ Настройки'],
   btnBrowser: ['🌐 Brauzerda ochish', '🌐 Открыть в браузере'],
   btnOpenCity: ['🏙 Shaharni ochish', '🏙 Открыть город'],
+  btnGiftSee: ['🎁 Ko‘rish', '🎁 Смотреть'],
   pickMenu: ['Menyudan tanlang 👇', 'Выберите в меню 👇'],
   // ---------- Kirish va nik ----------
   welcome: [
@@ -169,6 +170,7 @@ const T = {
   n_street_named: ['🪧 Ko‘cha nomi tasdiqlandi!', '🪧 Название улицы одобрено!'],
   n_street_rejected: ['Ko‘cha nomi rad etildi.', 'Название улицы отклонено.'],
   n_ref_step: ['🎉 {friends} ta do‘st! Bosqich bonusi: +{coins} tanga.', '🎉 {friends} друзей! Бонус этапа: +{coins} монет.'],
+  n_admin_gift: ['🎁 Sizga {name} sovg‘a qilindi!', '🎁 Вам подарили: {name}!'],
   n_decor_gift: ['🎁 Sizga bezak sovg‘a qilindi! Hovlingizga qo‘ying.', '🎁 Вам подарили украшение! Поставьте во двор.'],
   n_yard_winner: ['🌷 Tabriklaymiz! Hovlingiz haftaning eng chiroyli hovlisi bo‘ldi.', '🌷 Поздравляем! Ваш двор — лучший двор недели.'],
   n_new_decor: ['✨ Do‘konda yangi bezak: {name}', '✨ Новое украшение в магазине: {name}'],

@@ -4,7 +4,7 @@ import { PROVIDERS } from './payments/provider.ts';
 import { register, resetFinish, resetStart } from './password.ts';
 import { refund, starsLink } from './shop.ts';
 import { disputeProof, panelReply } from './support.ts';
-import { channelCheck, devAdmin, devTelegram, handleTelegram } from './telegram.ts';
+import { channelCheck, devAdmin, devTelegram, devOutbox, handleTelegram } from './telegram.ts';
 import { HttpError, type Ctx } from './types.ts';
 import { webappLogin } from './webapp.ts';
 import { snapshot } from './snapshot.ts';
@@ -31,6 +31,7 @@ const POST: Readonly<Record<string, Handler>> = {
   '/bot/backup': backupRoute,
   '/photo/send': photoSend,
   '/dev/telegram': devTelegram,
+  '/dev/outbox': devOutbox,
   '/dev/admin': devAdmin,
   '/coins/channel': channelCheck,
   '/pay/refund': refund,

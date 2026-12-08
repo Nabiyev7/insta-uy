@@ -9,6 +9,7 @@ import { openPanel, refreshHouses, refreshProfile, setting, startFireworks, toas
 import { sendFireworks } from '../app/multiplayer.ts';
 import { GiftDecor, YardEditor } from './YardEditor.tsx';
 import { BotBuy } from './BotBuy.tsx';
+import { GiftBox } from './GiftBox.tsx';
 import { Icon } from './icons.tsx';
 import { Field, Section, Sheet, askConfirm, useAction } from './kit.tsx';
 
@@ -123,6 +124,7 @@ export function GiftsPanel({ to = '' }: GiftsProps): React.JSX.Element {
   const t = useT();
   return (
     <Sheet title={to ? `${t('giftTitle')}: @${to}` : t('giftsTitle')}>
+      {!to && <GiftBox />}
       <p className="muted">{t('giftsHint')}</p>
       <Section title={t('giftDecor')} icon="gift"><GiftDecor to={to} /></Section>
     </Sheet>

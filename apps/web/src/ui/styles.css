@@ -584,3 +584,11 @@ summary.with-icon { min-height: 44px; cursor: pointer; }
 /* "Premium uylar" yorlig'i uzunroq — birinchi ustun kengroq, sig'masa ikki qatorga. */
 .premium-tabs { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); }
 .premium-tabs button { white-space: normal; line-height: 1.1; }
+/* 51-qadam: admin sovg'asi — tabrik kartasi, "Sovg'alar" qutisi, admin tugmasi */
+.card .gift-msg { display: block; font-style: italic; opacity: 0.85; }
+.gift-box, .gift-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.gift-box li { gap: 8px; }
+.gift-list { margin-top: 8px; font-size: 13px; }
+.gift-list li { padding: 6px 0; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+.admin-gift { margin-top: 8px; text-decoration: none; display: flex; justify-content: center; gap: 6px; }
+.gift-box .thumb { width: 52px; height: 52px; flex: none; object-fit: contain; }

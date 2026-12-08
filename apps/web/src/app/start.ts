@@ -161,7 +161,7 @@ const runBackground = async (): Promise<void> => {
     // Supabase qulfi ichida so'rov yubormaslik uchun navbatga qo'yiladi.
     setTimeout(() => {
       // Kirgan odamga uylar bir marta bazadan to'g'ridan-to'g'ri (o'z uyi darhol ko'rinsin); mehmon — snapshotdan.
-      void (s ? refreshProfile().then(sendSource).then(() => Promise.all([refreshHouses('live'), refreshLots()])) : Promise.resolve(setApp({ profile: null, authState: miniSignIn ? 'unknown' : 'guest', lotRequests: new Set() })));
+      void (s ? refreshProfile().then(sendSource).then(() => Promise.all([refreshHouses('live'), refreshLots()])) : Promise.resolve(setApp({ profile: null, authState: miniSignIn ? 'unknown' : 'guest', lotRequests: new Set(), gifts: null })));
       void connectMultiplayer().catch(() => undefined);
     }, 0);
   });

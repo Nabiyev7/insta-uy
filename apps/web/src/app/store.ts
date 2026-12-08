@@ -7,6 +7,7 @@ import { setCatalog, type CatalogRow, type SetRow } from '../logic/decorCatalog.
 import type { Construction, Demolition } from '../logic/construction.ts';
 import type { HouseState } from '../logic/placement.ts';
 import type { LotRow } from '../logic/lots.ts';
+import type { MyGift } from '../logic/gifts.ts';
 import type { Mode } from './runtime.ts';
 import { initialQuality, type QualityLevel } from '../logic/quality.ts';
 import type { Kit } from '../world/kit.ts';
@@ -116,6 +117,8 @@ export interface AppState {
   readonly lotRequests: ReadonlySet<string>;
   /** 41-qadam: Palma orol villalari (egasi, dizayn, bezaklar) — uchastka → villa. */
   readonly palmaVillas: ReadonlyMap<string, PalmaVilla>;
+  /** 51-qadam: admin sovg'alari (kirishda bir marta yuklanadi; null — hali yuklanmagan). */
+  readonly gifts: readonly MyGift[] | null;
   /** Hozir qurilayotgan uy (effekt). */
   readonly building: Construction | null;
   /** 39-qadam: buzilayotgan uy (effekt, ~1,5 s). */
@@ -131,7 +134,7 @@ export interface AppState {
 export type AuthState = 'unknown' | 'guest' | 'user';
 export const useApp = create<AppState>(() => ({
   stage: 'loading', progress: 0, error: '', kit: null, plan: null, plotById: new Map(), boot: null, houses: new Map(), profile: null, authState: 'unknown', panel: null, trail: [], toasts: [],
-  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), palmaVillas: new Map(), building: null, demolish: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
+  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), palmaVillas: new Map(), gifts: null, building: null, demolish: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
 }));
 export const setApp = useApp.setState;
 export const getApp = useApp.getState;
@@ -219,11 +222,25 @@ export const refreshHouses = async (source: 'snap' | 'live' = 'live'): Promise<v
 };
 export const refreshProfile = async (): Promise<void> => {
   try {
-    setApp({ profile: await rpc<Profile>('my_profile'), authState: 'user' });
+    const profile = await rpc<Profile>('my_profile');
+    setApp({ profile, authState: 'user' });
+    if (getApp().gifts === null) void refreshGifts();
   } catch (error: unknown) {
     // Internet uzilishi foydalanuvchini "chiqarib" yubormasin.
-    if (error instanceof Error && /not_signed_in|banned|permission denied|JWT/.test(error.message)) setApp({ profile: null, authState: 'guest' });
+    if (error instanceof Error && /not_signed_in|banned|permission denied|JWT/.test(error.message)) setApp({ profile: null, authState: 'guest', gifts: null });
   }
+};
+/** 51-qadam: admin sovg'alari — tabrik kartasi va quti uchun. */
+export const refreshGifts = async (): Promise<void> => {
+  const gifts = await rpc<readonly MyGift[]>('my_gifts').catch(() => null);
+  if (gifts) setApp({ gifts });
+};
+/** Tabrik kartasi ko'rildi (hammasi). */
+export const markGiftsSeen = (): void => {
+  const gifts = getApp().gifts;
+  if (!gifts?.some((g) => !g.seen)) return;
+  setApp({ gifts: gifts.map((g) => ({ ...g, seen: true })) });
+  void rpc('my_gifts_seen').catch(() => undefined);
 };
 export const setting = <T,>(key: string, fallback: T): T => (getApp().boot?.settings[key] as T | undefined) ?? fallback;
 

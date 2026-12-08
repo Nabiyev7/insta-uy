@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { GiftModal, type GiftTarget } from './GiftModal.tsx';
 import { BADGES } from '../../../../packages/shared/src/index.ts';
 import { rpc } from '../api.ts';
 import { Btn, Table, useAction, useLoad, when } from '../ui.tsx';
@@ -9,10 +10,25 @@ interface UserRow {
 const PERMS = 'plots, reports, streets, ads, orders, users, video, settings';
 
 const SHOW_ROLES = false;
+/** 51-qadam: saytdan "🎁 Sovg'a qilish (admin)" — `?sovga=<nik>`: shu odam topilsa oyna darhol ochiladi (parametr manzildan olib tashlanadi). */
+const takeGiftParam = (): string => {
+  const url = new URL(location.href);
+  const nick = url.searchParams.get('sovga') ?? '';
+  if (nick) { url.searchParams.delete('sovga'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
+  return nick.trim().replace(/^@/, '').toLowerCase();
+};
 export function Users(): React.JSX.Element {
-  const [q, setQ] = useState('');
+  const [giftNick, setGiftNick] = useState(takeGiftParam);
+  const [q, setQ] = useState(giftNick);
+  const [giftTo, setGiftTo] = useState<GiftTarget | null>(null);
   const { isBusy, run } = useAction();
   const { data, error, reload } = useLoad(() => rpc<readonly UserRow[]>('admin_users', { p_q: q.trim() }), q);
+  useEffect(() => {
+    const u = giftNick ? data?.find((r) => r.instagram?.toLowerCase() === giftNick || r.login === giftNick) : undefined;
+    if (!u) return;
+    setGiftTo({ id: u.id, nick: u.instagram ?? u.login });
+    setGiftNick('');
+  }, [data, giftNick]);
   const act = (id: string, action: string, payload: Record<string, unknown> = {}): void => { void run(() => rpc('admin_user', { p_id: id, p_action: action, p_data: payload })).then(reload); };
   const setRole = (u: UserRow): void => {
     const role = prompt('Rol: user / moderator / admin', u.role);
@@ -34,6 +50,8 @@ export function Users(): React.JSX.Element {
         <option value="">+ nishon</option>
         {Object.entries(BADGES).map(([id, b]) => <option key={id} value={id}>{b.uz}</option>)}
       </select>
+      {/* 51-qadam: universal sovg'a (faqat egasi-admin; server ham tekshiradi). */}
+      <Btn kind="main" disabled={isBusy} onClick={() => setGiftTo({ id: u.id, nick: u.instagram ?? u.login })}>🎁 Sovg‘a qilish</Btn>
       <Btn disabled={isBusy} onClick={() => addCoins(u)}>Tanga</Btn>
       {/* Moderator roli hozircha ishlatilmaydi — rol berish tugmasi yashirin (kod qoladi). */}
       {SHOW_ROLES && <Btn disabled={isBusy} onClick={() => setRole(u)}>Rol</Btn>}
@@ -50,6 +68,7 @@ export function Users(): React.JSX.Element {
         { head: 'Login', cell: (u) => <b>{u.login}</b> }, { head: 'Nik', cell: (u) => u.instagram ?? '—' }, { head: 'Rol', cell: (u) => `${u.role} ${u.perms.join(', ')}` }, { head: 'Uy', cell: (u) => u.plots }, { head: 'Tanga', cell: (u) => u.coins },
         { head: 'Nishon', cell: (u) => u.badges.map((b) => <Btn key={b} disabled={isBusy} onClick={() => act(u.id, 'unbadge', { badge: b })}>{b} ✕</Btn>) }, { head: 'Kirgan', cell: (u) => when(u.last_seen) }, { head: '', cell: actions },
       ]} />
+      {giftTo && <GiftModal target={giftTo} onClose={() => { setGiftTo(null); reload(); }} />}
     </>
   );
 }
