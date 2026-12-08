@@ -3,11 +3,17 @@ import { frameAt } from '../logic/cameraPath.ts';
 import { addressOf } from './actions.ts';
 import { director, snapshotters } from './runtime.ts';
 import { getApp, setApp } from './store.ts';
+import { drawBubble, sceneAt, startScene } from './videoScenes.ts';
+import { loadLocalInfo } from './version.ts';
+import { isSceneId } from '../logic/videoScenes.ts';
 
 export interface VideoStyle { readonly title?: string; readonly text?: string; readonly seconds?: number; readonly time?: number }
 export interface VideoApi {
   setup(plots: readonly string[], style: VideoStyle): Promise<{ total: number }>;
   frame(seconds: number): Promise<string>;
+  /** 46: reklama klipi (s1…s7) — `sceneFrame` bilan kadrma-kadr. */
+  scene(id: string): Promise<{ total: number }>;
+  sceneFrame(seconds: number): Promise<string>;
 }
 declare global {
   interface Window { __video?: VideoApi }
@@ -104,6 +110,26 @@ export const exposeVideoApi = (): void => {
       const k = Math.max(W / shot.width, H / shot.height);
       g.drawImage(shot, (W - shot.width * k) / 2, (H - shot.height * k) / 2, shot.width * k, shot.height * k);
       drawText(g, seconds, total, style, getApp().houses.get(plot.id)?.nick ?? '', addressOf(plot), f.labelAlpha);
+      return canvas.toDataURL('image/jpeg', 0.93).slice(23);
+    },
+    scene: async (id) => {
+      if (!isSceneId(id)) throw new Error(`sahna yo‘q: ${id}`);
+      await loadLocalInfo(); // "Hammasi ochiq" namuna villalari (Palma) videoda ham ko'rinsin
+      const { total } = startScene(id);
+      await document.fonts.load('600 44px "Golos Text Variable"');
+      // Bo'laklar, teksturalar va modellar tayyor bo'lsin: birinchi kadrda ~1,5 s (video vaqti) "turib" turadi.
+      for (let i = 0; i < 60; i++) { sceneAt(0); await raf(); }
+      return { total };
+    },
+    sceneFrame: async (seconds) => {
+      const bubble = sceneAt(seconds);
+      await raf();
+      await raf();
+      const shot = snapshotters.capture?.();
+      if (!shot || !g) throw new Error('kadr olinmadi');
+      const k = Math.max(W / shot.width, H / shot.height);
+      g.drawImage(shot, (W - shot.width * k) / 2, (H - shot.height * k) / 2, shot.width * k, shot.height * k);
+      if (bubble) drawBubble(g, bubble, W, H);
       return canvas.toDataURL('image/jpeg', 0.93).slice(23);
     },
   };

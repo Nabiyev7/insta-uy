@@ -361,8 +361,11 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     world.labels.setOpacity(dim);
     // Tungi Foto kadrida yorliqlar yashirin (bloom ularni oq dog'ga aylantiradi); nik kadr belgisida yoziladi.
     const isNightPhoto = app.isPhoto && director.pose === null && app.photo.light === 'night';
-    world.labels.group.visible = !isNightPhoto;
-    world.nicks.mesh.visible = !isNightPhoto && world.nicks.mesh.geometry.instanceCount > 0;
+    // 46: reklama videosida (`director.isBare`) niklar, yozuvlar va nik lavhalari yo'q.
+    world.labels.group.visible = !isNightPhoto && !director.isBare;
+    world.nicks.mesh.visible = !isNightPhoto && !director.isBare && world.nicks.mesh.geometry.instanceCount > 0;
+    world.signs.group.visible = !director.isBare;
+    if (director.isBare) { world.boards.mesh.visible = false; world.saleBoards.mesh.visible = false; } // "Bo'sh joy" / "Sotuvda" taxtalari ham
     const canClaim = showClaimMarks(app.authState, app.profile);
     world.markers.setVisible(canClaim && s.mode === 'city' && !isHigh && (!app.isPhoto || app.photo.showMarks === true) && !app.isClean);
     world.beacons.update(canClaim && !app.isPhoto && !app.isClean && setting('lively_start', true), clock.elapsedTime);

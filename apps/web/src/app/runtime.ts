@@ -35,7 +35,8 @@ export const car: { state: CarState; id: string } = { state: { x: 0, z: 140, yaw
 export const houseShot: { orbit: HouseOrbit | null } = { orbit: null };
 /** Video yoki foto rejimida kamera tashqaridan boshqariladi. */
 /** Video va reklama kadrlari: kamera, kun vaqti, fasl va ob-havo qotiriladi (null — haqiqiy). */
-export const director: { pose: Pose | null; dayFraction: number | null; season: Season | null; weather: Weather | null } = { pose: null, dayFraction: null, season: null, weather: null };
+/** `isBare` — 46: reklama videosi (niklar, yozuvlar, nik lavhalari yashirin). */
+export const director: { pose: Pose | null; dayFraction: number | null; season: Season | null; weather: Weather | null; isBare: boolean } = { pose: null, dayFraction: null, season: null, weather: null, isBare: false };
 /** Rejim almashganda kamera eski joyidan yangisiga silliq o'tadi. */
 export const transition: { from: Pose | null; at: number; last: Pose | null } = { from: null, at: 0, last: null };
 
