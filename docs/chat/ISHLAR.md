@@ -10,7 +10,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - Promtlarda milliy uslub talab qilingan joy qolgan bo'lsa — bu bo'lim ustun turadi.
 
 ## Joriy vazifa
-**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b, 39 (2026-12-04) 35 va 40 (2026-12-05) bajarildi. **Hozir: 41-qadam (`PALMA-VILLA-41.md`, faqat lokal).** 33 reels — egasi fikri kutilmoqda. `npm run chiqar` ni ishga tushirma.
+**Ish tartibi (egasi, 2026-12-04): hamma narsa avval LOKALDA yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda.** 37b va 38 lokalda qoladi (chiqarilmaydi). 38b, 39 (2026-12-04) 35 va 40 (2026-12-05) bajarildi. **45-qadam saytga chiqdi (v-eea10ef, 2026-12-08). Keyingi chiqarish — yana faqat egasi aytganda.** 33 reels — egasi fikri kutilmoqda. `npm run chiqar` ni ishga tushirma.
 
 **33-qadam: avval ochilish videosi** (egasining fikri kutilmoqda — kutish paytida 34 va 36-qadamlarni bajar; 35 — dizayn tasdig'idan keyin) (`VIDEO-OCHILISH.md` — 1 ta video, egasi tasdiqlasin), keyin `VIDEO-33.md` dagi 4 ta (18-qadam ham shu yerda yopiladi). 6–10-level uylar — keyin. (2026-12-01)
 
@@ -69,6 +69,10 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **42. Premium uylar: 3 tasi "kottej" (villa — faqat Palma), sotishda "qayerga quriladi"** — `docs/chat/NOMLAR-42.md` (2026-12-06, egasi; 41 dan keyin)
 - [x] **43. Palma: egasi yo'q uchastkalarning yarmida namuna villa (mos tasodifiy bezaklar), qolgani bo'sh — kod chatda yozildi, tekshir va commit** — `apps/web/src/logic/palmaVilla.ts` (`isShowcase`, `showcaseVilla`), test `apps/web/test/palma-villa.test.ts`. `npm run typecheck`, `npm test`, `e2e/palma-villa-41.mjs` (villa soni o'zgardi — moslashtir), orol rasmi kun/tun → `docs/palma-orol/41-villa/`. Faqat lokal. (2026-12-06, egasi)
 - [x] **44. Lokalda hamma akkauntlarga hamma narsa ochiq + Palma villa sotuvi (⭐ dizaynga qarab, cheksiz, dizayn almashtirish yo'q; minora lotlari yopiq)** — `docs/chat/OCHIQ-44.md` (2026-12-06, egasi; 43 dan keyin) — tayyor (lokal)
+- [x] **45. HAMMASINI SAYTGA chiqarish (egasi ruxsati 2026-12-08): villa sotuvi ochiq, namuna villa saytda yo'q, admin hammasini tekin, versiya faqat adminga, kirish faqat Telegram** — `docs/chat/CHIQARISH-45.md` — saytda (v-eea10ef, 2026-12-08)
+- [ ] **46. Video (lokal sayt + Blender, 45–60 s, diktor) — chatda tayyorlanadi** — `docs/chat/VIDEO-46.md`
+- [ ] **47. Haqiqiy otashin salyut (keyin)** — `docs/chat/SALYUT-47.md`
+- [ ] **48. Admin panel: Palma villalari bo'limi, Palma bezaklari katalogda, sozlama matnlari, statistika, minora LED niklari** — `docs/chat/ADMIN-48.md` (2026-12-08, egasi: "barchasini qo'sh")
 
 ## Har qadamdan keyin
 
