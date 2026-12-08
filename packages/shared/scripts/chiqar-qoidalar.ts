@@ -44,3 +44,7 @@ export const failText = (version: string, step: string, back: string | null, isR
   ...(isPushed ? ['GitHub main va jonli server (Render) yangi commitda qoldi — tuzatish keyingi chiqarishda.'] : []),
   'Baza migratsiyalari qoladi (faqat qo‘shuvchi — eski kod ishlay oladi).',
 ].join('\n');
+
+/** 45: Windows'da buyruq qobiq (shell) orqali bitta satr bo'lib ketadi — bo'sh joyli argument (masalan "instagram uy" papkasidagi
+ *  rasm yo'li) qo'shtirnoqqa olinadi, aks holda ikkiga bo'linadi. */
+export const shellArg = (arg: string): string => (/[\s"&|<>^()]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg);

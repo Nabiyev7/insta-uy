@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CODE_PATHS, commitVersion } from '../packages/shared/scripts/versiya.ts';
-import { destructiveSql, failText, hasDemoData, plainTitle, successText } from '../packages/shared/scripts/chiqar-qoidalar.ts';
+import { destructiveSql, failText, hasDemoData, plainTitle, shellArg, successText } from '../packages/shared/scripts/chiqar-qoidalar.ts';
 
 export { failText, plainTitle, successText };
 
@@ -35,7 +35,8 @@ export const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding:
 /** Buyruq (npx va h.k.) — natija matni; `quiet` bo'lsa ekranga chiqmaydi. */
 export const run = (cmd, args, { cwd = ROOT, env = {}, quiet = false } = {}) => {
   // Windows: npx — .cmd, shell kerak; argumentlar faqat shu skriptlardagi doimiy qiymatlar (foydalanuvchi matni emas).
-  const r = spawnSync(isWin ? [cmd, ...args].join(' ') : cmd, isWin ? [] : args, { cwd, env: { ...process.env, ...env }, encoding: 'utf8', shell: isWin, stdio: quiet ? ['ignore', 'pipe', 'pipe'] : ['ignore', 'inherit', 'inherit'], maxBuffer: 64 * 1024 * 1024 });
+  // 45: bo'sh joyli argument (loyiha papkasi "instagram uy") qo'shtirnoqqa olinadi.
+  const r = spawnSync(isWin ? [cmd, ...args.map(shellArg)].join(' ') : cmd, isWin ? [] : args, { cwd, env: { ...process.env, ...env }, encoding: 'utf8', shell: isWin, stdio: quiet ? ['ignore', 'pipe', 'pipe'] : ['ignore', 'inherit', 'inherit'], maxBuffer: 64 * 1024 * 1024 });
   return { ok: r.status === 0, out: r.stdout ?? '', err: r.stderr ?? '' };
 };
 

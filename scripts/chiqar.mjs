@@ -117,7 +117,7 @@ const main = async () => {
     let isRolledBack = false;
     if (isDeployed) {
       // Natija tekshiriladi: qaytmagan qism bo'lsa — botga aniq yoziladi.
-      const worker = run('npx', ['wrangler', 'rollback', prevWorker, '--message', '"chiqar-xato-orqaga"', '--yes'], { cwd: path.join(ROOT, 'server'), quiet: true }).ok;
+      const worker = run('npx', ['wrangler', 'rollback', prevWorker, '--message', 'chiqar-xato-orqaga', '--yes'], { cwd: path.join(ROOT, 'server'), quiet: true }).ok;
       const pages = await Promise.all(PAGES.map((p, i) => pagesRollback(p, prevPages[i].id).then(() => true).catch((e) => { console.log(`  ! ${p}: ${e.message}`); return false; })));
       isRolledBack = worker && pages.every(Boolean);
       console.log(`  • Worker orqaga: ${worker ? 'ha' : 'YO‘Q'}; sayt/admin orqaga: ${pages.map((x) => (x ? 'ha' : 'YO‘Q')).join('/')}`);
