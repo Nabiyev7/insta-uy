@@ -60,7 +60,7 @@ describe('Palma orol (baza)', () => {
     expect(Number((await sql('select count(*) n from plot_state s join plots_removed r on r.plot_id = s.plot_id'))[0]?.n)).toBe(0);
   });
 
-  test('palma_villas_open sukutda o‘chiq va hammaga ko‘rinadi', async () => {
-    expect((await sql("select value, is_public from settings where key = 'palma_villas_open'"))[0]).toEqual({ value: false, is_public: true });
+  test('palma_villas_open: 45-qadamdan saytda yoqiq (0058) va hammaga ko‘rinadi', async () => {
+    expect((await sql("select value, is_public from settings where key = 'palma_villas_open'"))[0]).toEqual({ value: true, is_public: true });
   });
 });

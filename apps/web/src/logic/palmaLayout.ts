@@ -140,8 +140,9 @@ const VILLAS: Readonly<Record<Lang, string>> = { uz: 'Villalar', ru: 'Виллы
 const BUILD: Readonly<Record<Lang, string>> = { uz: 'Qurilish', ru: 'Стройка' };
 /** Har barg boshida "Tez kunda", qurilish maydonlarida "Tez orada: Mehmonxona".
  *  38b: `isOpen` — lokal "Hammasi ochiq": "Villalar" va "Qurilish: Mehmonxona" ("Tez kunda" yo'q). */
-export const palmaLabels = (lang: Lang, isOpen = false): readonly PalmaLabel[] => [
-  ...FROND_SIGNS.map((s) => ({ key: `palma-b${s.frond}`, text: isOpen ? VILLAS[lang] : `${SOON[lang]} · ${lang === 'ru' ? 'виллы' : 'villalar'}`, x: s.x, z: s.z, y: 3.2, isSite: false })),
+/** `isOpen` — lokal "Hammasi ochiq" (qurilish joylari ham ochiq); `isVillaOpen` — villa sotuvi (45: saytda `palma_villas_open`). */
+export const palmaLabels = (lang: Lang, isOpen = false, isVillaOpen = isOpen): readonly PalmaLabel[] => [
+  ...FROND_SIGNS.map((s) => ({ key: `palma-b${s.frond}`, text: isVillaOpen ? VILLAS[lang] : `${SOON[lang]} · ${lang === 'ru' ? 'виллы' : 'villalar'}`, x: s.x, z: s.z, y: 3.2, isSite: false })),
   ...PALMA_SITES.map((s) => ({ key: `palma-${s.id}`, text: `${isOpen ? BUILD[lang] : SOON_SITE[lang]}: ${SITE_NAMES[s.kind][lang]}`, x: s.x, z: s.z, y: 9, isSite: true })),
 ];
 

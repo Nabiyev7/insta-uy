@@ -58,9 +58,10 @@ const emptyItems = (p: PalmaPlot): Item[] => {
   return pose ? [item(BOARD, pose.x, pose.z, { y: pose.y, yaw: pose.yaw, sx: BOARD_SIZE, sy: BOARD_SIZE, sz: BOARD_SIZE })] : [];
 };
 
-/** 124 uchastka: egasi borida — o'z villasi; egasi yo'qlarining yarmida namuna villa, qolgani bo'sh. */
-export const palmaVillaItems = (villas: ReadonlyMap<string, PalmaVilla>): Item[] => PALMA_PLOTS.flatMap((p) => {
+/** 124 uchastka: egasi borida — o'z villasi; egasi yo'qlarining yarmida namuna villa (`hasShowcase` — 45: faqat lokal
+ *  "Hammasi ochiq"; saytda yo'q), qolgani bo'sh ("Sotuvda" taxtasi). */
+export const palmaVillaItems = (villas: ReadonlyMap<string, PalmaVilla>, hasShowcase = false): Item[] => PALMA_PLOTS.flatMap((p) => {
   const own = villas.get(p.id);
   if (own) return villaItems(p, own);
-  return isShowcase(p.id) ? villaItems(p, showcaseVilla(p)) : emptyItems(p);
+  return hasShowcase && isShowcase(p.id) ? villaItems(p, showcaseVilla(p)) : emptyItems(p);
 });

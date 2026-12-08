@@ -134,7 +134,11 @@ describe('Palma villa: 124 uchastkada', () => {
 
   test('chizish: har villada uy va tekin pristan; joyiga mos kelmagan bezak tashlanadi; chiroqli pristan oddiysining o‘rnida', () => {
     // 2026-12-06: egasi yo'qlarining yarmi namuna villa (mos bezaklar bilan), qolgani bo'sh.
-    const items = palmaVillaItems(new Map());
+    // 45: saytda namuna villa yo'q — 124 tasining hammasi bo'sh ("Sotuvda" taxtasi).
+    const site = palmaVillaItems(new Map());
+    expect(site.filter((i) => i.model.startsWith('villa_V'))).toHaveLength(0);
+    expect(site.filter((i) => i.model === 'forsale')).toHaveLength(124);
+    const items = palmaVillaItems(new Map(), true); // lokal "Hammasi ochiq"
     const shown = PALMA_PLOTS.filter((p) => isShowcase(p.id)).length;
     expect(shown).toBeGreaterThan(124 * 0.35); expect(shown).toBeLessThan(124 * 0.65);
     expect(items.filter((i) => i.model.startsWith('villa_V'))).toHaveLength(shown);

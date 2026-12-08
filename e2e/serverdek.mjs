@@ -39,7 +39,10 @@ try {
   check(local.designs === (server.premium_designs_enabled ?? null) && local.payments === (server.payments_enabled ?? null), `sozlamalar serverdagidek (premium ${local.designs}, to‘lov ${local.payments})`);
   await page.evaluate(() => window.__app.setState({ panel: { kind: 'palma', id: 'PO-B04-01' } }));
   await page.locator('.sheet').waitFor();
-  check((await page.locator('.sheet').innerText()).includes('Tez kunda'), 'Palma villasi yopiq ("Tez kunda") — serverdagidek');
+  // 45: serverda villa sotuvi yoqilgan (va narxlar bor) bo'lsa — "Olish" botga; bo'lmasa — "Tez kunda".
+  const isSale = server.palma_villas_open === true && Array.isArray(server.premium?.villas);
+  const villaSheet = await page.locator('.sheet').innerText();
+  check(isSale ? (await page.locator('.sheet .bot-buy').count()) > 0 : villaSheet.includes('Tez kunda'), `Palma villasi serverdagidek (${isSale ? 'sotuvda' : '"Tez kunda"'})`);
   if (out) await page.screenshot({ path: path.join(out, 'serverdek-sayt.png') });
 
   const admin = await browser.newPage({ viewport: { width: 1280, height: 800 } });

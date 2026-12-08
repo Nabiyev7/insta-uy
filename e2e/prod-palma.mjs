@@ -1,4 +1,5 @@
-/** 37-qadam: haqiqiy saytda PALMA OROL — piyoda: xarita → "PALMA OROL" → ko'prik → ark; shahar: xaritadan uchastka → "Tez kunda" oynasi.
+/** 37-qadam: haqiqiy saytda PALMA OROL — piyoda: xarita → "PALMA OROL" → ko'prik → ark; shahar: xaritadan uchastka → villa oynasi.
+ *  45-qadam: villa sotuvi ochiq — bo'sh uchastkada narx (Stars) va bot havolasi `buy_hv_<uchastka>_<V..>`; mehmonga versiya yozuvi yo'q.
  *  Hech narsa o'zgartirilmaydi (mehmon sifatida). Ishga tushirish: node e2e/prod-palma.mjs [rasm papkasi] */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -25,6 +26,7 @@ try {
   await page.goto(SITE, { timeout: 60_000 });
   await page.locator('.nav5').waitFor({ timeout: 90_000 });
   await page.waitForTimeout(3000);
+  check(await page.locator('.version-tag').count() === 0, 'mehmonga versiya yozuvi ko‘rinmaydi');
   const shot = (name) => page.screenshot({ path: path.join(out, `prod-${name}.jpg`), type: 'jpeg', quality: 80 });
   const place = () => page.locator('.pill.place b').innerText().catch(() => '');
   const openMap = () => page.locator('.nav5').getByRole('button', { name: 'Xarita' }).click();
@@ -57,7 +59,7 @@ try {
   check((await place()) === 'PALMA OROL', 'ark ostidan o‘tib, orolda');
   await shot('3-orol');
 
-  // 3) Shahar rejimi → xaritadan uchastka → markazni bosish → "Tez kunda".
+  // 3) Shahar rejimi → xaritadan uchastka → markazni bosish → villa oynasi (45: narx va "Botda sotib olish").
   await page.getByRole('button', { name: 'Shahar' }).click();
   await page.waitForTimeout(1500);
   const plot = PALMA_PLOTS.find((p) => p.frond === 4 && p.n === 9);
@@ -78,9 +80,11 @@ try {
     sheet = await page.locator('.sheet').innerText({ timeout: 2000 }).catch(() => '');
     if (sheet) { console.log(`  bosildi: (${dx}, ${dy})`); break; }
   }
-  check(sheet.includes('PALMA OROL villalari tez kunda ochiladi'), `uchastka oynasi: ${sheet.split('\n').slice(0, 3).join(' | ')}`);
-  check(!/Sotib olish|Bepul uy/.test(sheet), 'sotib olish/bron tugmasi yo‘q');
-  await shot('4-tez-kunda');
+  check(sheet.includes('Palma villa') && /\d+ Stars/.test(sheet), `villa oynasi, narx bilan: ${sheet.split('\n').slice(0, 3).join(' | ')}`);
+  const href = await page.locator('.villa-take a.bot-buy').getAttribute('href', { timeout: 5000 }).catch(() => '');
+  check(/start=buy_hv_PO-B\d{2}-\d{2}_V(0[1-9]|10)$/.test(href ?? ''), `"Olish" botga olib boradi: ${href}`);
+  check(!/Olish \(lokal\)|Bepul uy/.test(sheet), 'lokal/bepul tugma yo‘q');
+  await shot('4-villa-sotuvda');
   check(errors.length === 0, `brauzer xatolari yo‘q ${errors.slice(0, 3).join(' | ')}`);
 } finally {
   await browser.close();

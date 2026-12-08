@@ -47,6 +47,10 @@ describe('Palma orol (sayt)', () => {
     expect(uz.filter((l) => !l.isSite)).toHaveLength(13);
     expect(uz.filter((l) => l.isSite).map((l) => l.text)).toContain('Tez orada: Mehmonxona');
     expect(palmaLabels('ru').some((l) => l.text.startsWith('Скоро'))).toBe(true);
+    // 45: saytda villa sotuvi ochiq — barg yozuvlarida "Tez kunda" yo'q, qurilish joylarida "Tez orada" qoladi.
+    const sale = palmaLabels('uz', false, true);
+    expect(sale.filter((l) => !l.isSite).some((l) => l.text.includes('Tez kunda'))).toBe(false);
+    expect(sale.filter((l) => l.isSite).every((l) => l.text.startsWith('Tez orada'))).toBe(true);
   });
 
   test('teleport "PALMA OROL" — ko‘prik boshida, quruqlikda; eski narsalar lagunada chizilmaydi', () => {

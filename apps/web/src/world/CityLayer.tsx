@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, DirectionalLight, Fog, HemisphereLight, PerspectiveCamera } from 'three';
 import { PALMA_O, SpatialIndex, dayFraction, holidayOf, inLagoon, seasonOf, weatherOf, type MasterPlan } from '../../../../packages/shared/src/index.ts';
-import { isAllOpenNow } from '../app/version.ts';
+import { isAllOpenNow, useIsAllOpen } from '../app/version.ts';
 import { BRIDGE_REFLECTIONS, PALMA_CRANES, WATER_Y, palmaItems, palmaLabels } from '../logic/palmaLayout.ts';
 import { PalmaGround } from './palmaGround.ts';
 import { daylightAt, leafTint, snowAmount } from '../logic/atmosphere.ts';
@@ -152,6 +152,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
   const placedCam = useRef('');
   const caches = useRef({ full: new Map<string, readonly Item[]>(), simple: new Map<string, Item>() });
 
+  // 45: namuna villalar faqat lokal "Hammasi ochiq" da (saytda — faqat sotib olinganlari, qolgani "Sotuvda" taxtasi).
+  const isAllOpen = useIsAllOpen();
   const open = useMemo(() => new Set(boot?.districts.filter((d) => d.open).map((d) => d.id) ?? [1]), [boot]);
   /** Dinamik narsalar: yopiq tumanlar, loyihalar, Blender manzarasi (scenery.json), kengaytirish, bayram. */
   const extras = useMemo(() => {
@@ -160,8 +162,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     const expanded = plan.expansions.filter((e) => houses.get(e.plotId)?.expanded).flatMap(expansionItems);
     // 37-qadam: laguna o'rnidagi eski narsalar chizilmaydi; Palma orol narsalari qo'shiladi.
     const old = [...closed, ...custom, ...expanded, ...projectItems(boot?.projects ?? []), ...holidayItems(holidayOf(Date.now()))].filter((i) => !inLagoon(i.x, i.z));
-    return new SpatialIndex([...old, ...palmaItems(), ...palmaVillaItems(palmaVillas)]);
-  }, [plan, open, boot, houses, palmaVillas]);
+    return new SpatialIndex([...old, ...palmaItems(), ...palmaVillaItems(palmaVillas, isAllOpen)]);
+  }, [plan, open, boot, houses, palmaVillas, isAllOpen]);
   const commerce = useMemo(() => new SpatialIndex(plan.commerce.map(commerceItem)), [plan]);
 
   useEffect(() => {
@@ -262,7 +264,7 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     // Ekranga joylash kameraga bog'liq — `placeNow` (kadrlarda, tez-tez emas) yangi kamera bilan qiladi.
     // 36-qadam: egali binolar — oltin nik va "Egasi" lavhasi; auksiondagi bino — "Auksion".
     const lotTags = lotLabels(getApp().lots, lotSpots(plan), v.x, v.z, lang);
-    const palmaTags: LabelInfo[] = palmaLabels(lang, isAllOpenNow()).filter((l) => v.label > 0 && Math.hypot(l.x - v.x, l.z - v.z) < PALMA_LABEL_RANGE)
+    const palmaTags: LabelInfo[] = palmaLabels(lang, isAllOpenNow(), isAllOpenNow() || setting('palma_villas_open', false)).filter((l) => v.label > 0 && Math.hypot(l.x - v.x, l.z - v.z) < PALMA_LABEL_RANGE)
       .map((l) => ({ key: l.key, text: l.text, kind: l.isSite ? 'plain' : 'gold', badge: null, icon: l.isSite ? 'bank' : 'star', x: l.x, y: l.y, z: l.z, size: l.isSite ? 1.3 : 1.1 }));
     pending.current = { fixed: [...minoraTags, ...works, ...lotTags, ...palmaTags], detail: labels, nicks };
     placedAt.current = 0;
