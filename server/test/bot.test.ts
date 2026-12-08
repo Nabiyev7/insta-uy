@@ -344,6 +344,23 @@ describe('6f: premium xaridi botda (buy_<kod>)', () => {
   });
 });
 
+describe('45: Palma villa — saytdagi "Botda sotib olish" havolasi (buy_hv_<uchastka>_<V..>, uchastkada chiziqcha)', () => {
+  test('oddiy odam — darhol Stars hisob-fakturasi (buyurtma 100 ⭐); egasi-admin — "Olish (admin)" → villa uniki', async () => {
+    await db.query("update settings set value = 'true' where key in ('payments_enabled', 'payments_stars', 'palma_villas_open')");
+    await newUser(4960, 'villa_xaridor');
+    await say(4960, '/start buy_hv_PO-B04-08_V02');
+    const order = (await db.query<{ kind: string; pay_amount: number }>("select o.kind, o.pay_amount from orders o join profiles p on p.user_id = o.user_id where p.telegram_id = 4960")).rows;
+    expect(order).toEqual([{ kind: 'villa', pay_amount: 100 }]);
+    await say(5000, '/start buy_hv_PO-B04-07_V08');
+    expect(last().buttons?.map((b) => b.data)).toEqual(['abuy:hv_PO-B04-07_V08']);
+    await tap(5000, 'abuy:hv_PO-B04-07_V08');
+    expect(last().text).toBe('✅ Tayyor — saytda ko‘ring!');
+    const v = (await db.query<{ design: string; admin: boolean }>("select v.design, o.is_admin admin from palma_villas v join profiles p on p.user_id = v.owner join orders o on o.user_id = p.user_id and o.kind = 'villa' where v.plot_id = 'PO-B04-07'")).rows;
+    expect(v).toEqual([{ design: 'V08', admin: true }]);
+    await db.query("update settings set value = 'false' where key = 'payments_enabled'");
+  });
+});
+
 describe('13-qadam: Telegram to‘lov talablari', () => {
   test('/paysupport — "to‘lov" belgili murojaat adminga; /terms — qoidalar havolasi; buyruqlar ro‘yxatida bor', async () => {
     await newUser(4950, 'tolov_savol');

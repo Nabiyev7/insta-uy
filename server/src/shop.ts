@@ -65,7 +65,11 @@ const productView = async (ctx: Ctx, code: string, lang: Lang): Promise<ProductV
 export const buyCode = async (ctx: Ctx, tg: Telegram, chat: number, telegram: number, code: string, lang: Lang = 'uz'): Promise<void> => {
   if (code === 'salute') return tg.send(chat, bt(lang, 'saluteHow'));
   const view = await productView(ctx, code, lang);
-  if (!view) return payCode(ctx, tg, chat, telegram, code, lang);
+  // Kottej (hd_) va Palma villa (hv_) — kartasiz, darhol Stars hisob-fakturasi; egasi-admin — "Olish (admin)" (to'lovsiz).
+  if (!view) {
+    if (parseProduct(code) && (await ctx.db.rpc<boolean>('svc_is_owner_admin_tg', { p_telegram: telegram }))) return tg.send(chat, bt(lang, 'btnAdminGet'), [{ text: bt(lang, 'btnAdminGet'), data: `abuy:${code}` }]);
+    return payCode(ctx, tg, chat, telegram, code, lang);
+  }
   const [isAdmin, isOn] = await Promise.all([ctx.db.rpc<boolean>('svc_is_owner_admin_tg', { p_telegram: telegram }), ctx.db.rpc<unknown>('svc_setting', { p_key: 'payments_enabled' })]);
   const caption = bt(lang, 'product', { title: view.title, uzs: fmt(view.uzs), stars: view.stars ? bt(lang, 'productStars', { n: view.stars }) : '' });
   const buttons: readonly TgButton[] = isAdmin ? [{ text: bt(lang, 'btnAdminGet'), data: `abuy:${code}` }]

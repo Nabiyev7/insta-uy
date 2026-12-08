@@ -309,7 +309,8 @@ const onStart = async (ctx: Ctx, tg: Telegram, m: Message, param: string, lang: 
     const n = await ctx.db.rpc<number>('svc_tg_waitlist', { p_telegram: from.id });
     return tg.send(m.chat.id, bt(lang, 'waitlist', { n }));
   }
-  const buy = /^buy_([A-Za-z0-9_]{1,60})$/.exec(param)?.[1];
+  // 45: villa kodi uchastkada chiziqcha bilan (hv_PO-B04-08_V02) — Telegram start parametri [A-Za-z0-9_-] ga ruxsat beradi.
+  const buy = /^buy_([A-Za-z0-9_-]{1,60})$/.exec(param)?.[1];
   if (buy) return buyCode(ctx, tg, m.chat.id, from.id, buy, lang);
   // 36-qadam: bino (auksion) kartasi — saytdagi "Botda stavka" havolasi.
   const lot = /^lot_([A-Za-z0-9_]{1,16})$/.exec(param)?.[1];
@@ -456,11 +457,11 @@ const onCallback = async (ctx: Ctx, tg: Telegram, q: NonNullable<Update['callbac
   }
   if (data === 'chan') return channelButton(ctx, tg, q.id, q.from.id, lang);
   if (await auctionCallback(ctx, tg, q.id, q.from.id, data, lang)) return;
-  const buy = /^buy:([A-Za-z0-9_]{1,60})$/.exec(data)?.[1];
+  const buy = /^buy:([A-Za-z0-9_-]{1,60})$/.exec(data)?.[1];
   if (buy) { await tg.answer(q.id, '🛍'); return buyCode(ctx, tg, q.from.id, q.from.id, buy, lang); }
-  const pay = /^pay:([A-Za-z0-9_]{1,60})$/.exec(data)?.[1];
+  const pay = /^pay:([A-Za-z0-9_-]{1,60})$/.exec(data)?.[1];
   if (pay) { await tg.answer(q.id, '⭐'); return payCode(ctx, tg, q.from.id, q.from.id, pay, lang); }
-  const abuy = /^abuy:([A-Za-z0-9_]{1,58})$/.exec(data)?.[1];
+  const abuy = /^abuy:([A-Za-z0-9_-]{1,58})$/.exec(data)?.[1];
   if (abuy) { await tg.answer(q.id, '✅'); return adminBuy(ctx, tg, q.from.id, q.from.id, abuy, lang); }
   if (data === 'open') {
     // Eski xabarlardagi tugma: menyu va brauzer havolasi.
