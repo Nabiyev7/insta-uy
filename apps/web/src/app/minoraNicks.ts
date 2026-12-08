@@ -1,6 +1,6 @@
 /** 35-qadam: minora LED ekrani uchun hodisalar — yangi aholi (uy olgan), auksion g'olibi. Har nik 30 s, navbat bilan.
  *  Birinchi yuklash hodisa emas (faqat keyingi o'zgarishlar). Palma orol egalari — orol ochilgach (hozir sotuv yo'q). */
-import { NickQueue, type NickEvent } from '../logic/minora.ts';
+import { NickQueue, parseLed, type NickEvent } from '../logic/minora.ts';
 import { useApp } from './store.ts';
 
 export const minoraNicks = new NickQueue();
@@ -13,6 +13,8 @@ let seenHouses: ReadonlyMap<string, string | null> | null = null;
 let seenLots: ReadonlyMap<string, string | null> | null = null;
 
 useApp.subscribe((s, prev) => {
+  // 48-qadam: admin boshqaruvi — ekranni o'chirish, qo'lda qo'shilgan niklar.
+  if (s.boot !== prev.boot) minoraNicks.setLed(parseLed(s.boot?.settings.minora_led));
   if (s.houses !== prev.houses) {
     const now = owners(s.houses);
     if (seenHouses && seenHouses.size > 0) for (const [id, nick] of now) if (nick && !seenHouses.has(id)) showOnMinora(nick, 'resident');

@@ -141,17 +141,35 @@ export const nickWindow = (nick: string, elapsed: number): string => {
   const k = Math.min(steps, Math.floor((Math.max(0, elapsed - 3) / (NICK_SHOW_S - 6)) * (steps + 1)));
   return text.slice(k, k + n);
 };
-export type NickEvent = 'auction' | 'resident' | 'palma';
+export type NickEvent = 'auction' | 'resident' | 'palma' | 'admin';
 export interface NickItem { readonly nick: string; readonly kind: NickEvent }
-/** Navbat: har nik 30 s, ketma-ket; bo'sh bo'lsa — rangli chiziqlar. */
+/** 48-qadam: admin boshqaruvi (`settings.minora_led`): ekran o'chiq bo'lsa — faqat rangli chiziqlar; qo'lda qo'shilgan niklar navbat bo'sh paytda aylanadi. */
+export interface LedSetting { readonly isOn: boolean; readonly nicks: readonly string[] }
+export const DEFAULT_LED: LedSetting = { isOn: true, nicks: [] };
+/** Sozlamani tekshirib o'qish (serverdan kelgan qiymat — ishonilmaydi). */
+export const parseLed = (v: unknown): LedSetting => {
+  if (typeof v !== 'object' || v === null) return DEFAULT_LED;
+  const o = v as { readonly isOn?: unknown; readonly nicks?: unknown };
+  const nicks = Array.isArray(o.nicks) ? o.nicks.filter((n): n is string => typeof n === 'string' && /^[a-z0-9_.]{1,30}$/.test(n)).slice(0, 20) : [];
+  return { isOn: o.isOn !== false, nicks };
+};
+/** Navbat: har nik 30 s, ketma-ket; bo'sh bo'lsa — admin niklari (aylanib), ular ham bo'lmasa — rangli chiziqlar. */
 export class NickQueue {
   private items: NickItem[] = [];
   private current: { readonly item: NickItem; readonly at: number } | null = null;
+  private led: LedSetting = DEFAULT_LED;
+  private pinnedAt = 0;
   push(item: NickItem): void { if (item.nick && !this.items.some((i) => i.nick === item.nick)) this.items = [...this.items, item]; }
+  setLed(led: LedSetting): void { this.led = led; }
   /** Hozir ko'rsatilayotgan nik va boshlanganidan beri soniyalar. */
   at(seconds: number): { readonly item: NickItem; readonly elapsed: number } | null {
+    if (!this.led.isOn) { this.current = null; return null; }
     if (this.current && seconds - this.current.at >= NICK_SHOW_S) this.current = null;
     if (!this.current && this.items.length) { const [next, ...rest] = this.items; this.items = rest; this.current = { item: next!, at: seconds }; }
+    if (!this.current && this.led.nicks.length) {
+      const nick = this.led.nicks[this.pinnedAt++ % this.led.nicks.length]!;
+      this.current = { item: { nick, kind: 'admin' }, at: seconds };
+    }
     return this.current ? { item: this.current.item, elapsed: seconds - this.current.at } : null;
   }
 }

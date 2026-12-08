@@ -5,7 +5,7 @@ import { landscapeItems, holidayItems, PUBLIC_SOLIDS } from '../src/logic/landsc
 import { PAVE_RINGS } from '../src/logic/paving.ts';
 import { movePlayer } from '../src/logic/motion.ts';
 import {
-  MINORA, MINORA_LOTS, NICK_SHOW_S, NickQueue, fountainShow, inMinoraWater, jetLevel, minoraLotAt, minoraLotText, nickWindow, towerColor, towerFramed,
+  MINORA, MINORA_LOTS, NICK_SHOW_S, NickQueue, parseLed, fountainShow, inMinoraWater, jetLevel, minoraLotAt, minoraLotText, nickWindow, towerColor, towerFramed,
 } from '../src/logic/minora.ts';
 import { CENTER_HOLE_R, addBaseGrass, emptyLayers } from '../src/world/groundParts.ts';
 import { Color } from 'three';
@@ -152,5 +152,23 @@ describe('minora to‘siqlari (2026-12-06): ayvon ustunlari, kafe, kiosk, daraxt
     let b = { x: 0, z: 140 };
     for (let i = 0; i < 100; i++) b = movePlayer(b, 0, -1, PUBLIC_SOLIDS);
     expect(b.z).toBeCloseTo(40);
+  });
+});
+
+describe('48-qadam: LED ekrani admin boshqaruvida', () => {
+  test('parseLed: yomon qiymat — sukut (yoqiq, niklarsiz); noto‘g‘ri niklar tashlanadi', () => {
+    expect(parseLed(undefined)).toEqual({ isOn: true, nicks: [] });
+    expect(parseLed({ isOn: false, nicks: ['ali', 'Yomon Nik', 5] })).toEqual({ isOn: false, nicks: ['ali'] });
+  });
+  test('o‘chiq — nik ko‘rsatilmaydi (navbat saqlanadi); yoqilgach navbat, keyin admin niklari aylanadi', () => {
+    const q = new NickQueue();
+    q.setLed({ isOn: false, nicks: ['reklama'] });
+    q.push({ nick: 'yangi', kind: 'resident' });
+    expect(q.at(0)).toBeNull();
+    q.setLed({ isOn: true, nicks: ['reklama', 'ikki'] });
+    expect(q.at(1)?.item).toEqual({ nick: 'yangi', kind: 'resident' });
+    expect(q.at(1 + NICK_SHOW_S)?.item).toEqual({ nick: 'reklama', kind: 'admin' });
+    expect(q.at(1 + 2 * NICK_SHOW_S)?.item.nick).toBe('ikki');
+    expect(q.at(1 + 3 * NICK_SHOW_S)?.item.nick).toBe('reklama');
   });
 });

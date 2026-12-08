@@ -72,7 +72,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **45. HAMMASINI SAYTGA chiqarish (egasi ruxsati 2026-12-08): villa sotuvi ochiq, namuna villa saytda yo'q, admin hammasini tekin, versiya faqat adminga, kirish faqat Telegram** — `docs/chat/CHIQARISH-45.md` — saytda (v-eea10ef, 2026-12-08)
 - [ ] **46. Video (lokal sayt + Blender, 45–60 s, diktor) — chatda tayyorlanadi** — `docs/chat/VIDEO-46.md`
 - [ ] **47. Haqiqiy otashin salyut (keyin)** — `docs/chat/SALYUT-47.md`
-- [ ] **48. Admin panel: Palma villalari bo'limi, Palma bezaklari katalogda, sozlama matnlari, statistika, minora LED niklari** — `docs/chat/ADMIN-48.md` (2026-12-08, egasi: "barchasini qo'sh")
+- [x] **48. Admin panel: Palma villalari bo'limi, Palma bezaklari katalogda, sozlama matnlari, statistika, minora LED niklari** — `docs/chat/ADMIN-48.md` (2026-12-08, egasi: "barchasini qo'sh")
 
 ## Har qadamdan keyin
 

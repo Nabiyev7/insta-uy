@@ -1,18 +1,22 @@
 /** Bezaklar bo'limining sof hisoblari (testlanadi): ro'yxat filtri, level taklifi, Toshkent vaqti. */
 import { ANCHORS, SLOT_SPOTS, levelForPrice, type DecorSlot } from '../../../packages/shared/src/index.ts';
 
+/** 48-qadam: `palma` — Palma villa bezaklari (joyi `spots[0]`, 22 joydan biri; level yo'q). */
+export type AdminSlot = DecorSlot | 'palma';
 export interface DecorRow {
-  readonly id: string; readonly slot: DecorSlot; readonly model_id: string; readonly name_uz: string; readonly name_ru: string; readonly price_uzs: number; readonly price_coins: number;
+  readonly id: string; readonly slot: AdminSlot; readonly spots: readonly string[]; readonly model_id: string; readonly name_uz: string; readonly name_ru: string; readonly price_uzs: number; readonly price_coins: number;
   readonly stock: number | null; readonly sold: number; readonly min_level: number; readonly level_auto: boolean; readonly season_from: string | null; readonly season_to: string | null;
   readonly set_id: string | null; readonly is_new: boolean; readonly is_active: boolean; readonly is_archived: boolean; readonly is_premium: boolean; readonly tint: string | null; readonly sort: number;
   readonly discount: { readonly id: number; readonly pct: number; readonly starts: string; readonly ends: string; readonly live: boolean } | null;
 }
-export const SLOT_NAMES: Readonly<Record<DecorSlot, string>> = {
+export const SLOT_NAMES: Readonly<Record<AdminSlot, string>> = {
   fence: 'Panjara', gate: 'Darvoza', path: "Yo‘lak", tree: 'Daraxt', yard: 'Hovli', water: 'Suv', car: 'Mashina', light: 'Chiroq', pet: 'Hayvon', special: 'Maxsus', sign: 'Lavha', roof: 'Tom',
+  palma: 'Palma villa',
 };
 
 /** Level taklifi (server ham shu qoidada hisoblaydi): narx bo'yicha va nuqtalari ochiladigan leveldan past emas. */
-export const levelHint = (coins: number, id: string, slot: DecorSlot): number => {
+export const levelHint = (coins: number, id: string, slot: AdminSlot): number => {
+  if (slot === 'palma') return 1;
   const spots = SLOT_SPOTS[slot];
   const spot = id === 'sign_nick' ? 1 : Math.min(5, ...ANCHORS.filter((a) => spots.includes(a.kind)).map((a) => a.minLevel));
   return Math.max(levelForPrice(coins, id), spot);

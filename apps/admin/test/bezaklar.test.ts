@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { NO_FILTER, levelHint, tashkentIso, tashkentLocal, visibleRows, type DecorRow } from '../src/decor.ts';
 
 const row = (id: string, over: Partial<DecorRow> = {}): DecorRow => ({
-  id, slot: 'yard', model_id: id, name_uz: id, name_ru: id, price_uzs: 0, price_coins: 100, stock: null, sold: 0, min_level: 2, level_auto: true, season_from: null, season_to: null,
+  id, slot: 'yard', spots: [], model_id: id, name_uz: id, name_ru: id, price_uzs: 0, price_coins: 100, stock: null, sold: 0, min_level: 2, level_auto: true, season_from: null, season_to: null,
   set_id: null, is_new: false, is_active: true, is_archived: false, is_premium: false, tint: null, sort: 0, discount: null, ...over,
 });
 const ROWS = [row('a', { price_coins: 300, sold: 5, min_level: 3 }), row('b', { slot: 'car', price_coins: 50, min_level: 4 }), row('eski', { is_archived: true, is_active: false }),

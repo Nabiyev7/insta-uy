@@ -5,7 +5,7 @@ export const NotifyContext = createContext<Notify>(() => undefined);
 
 const CODES: Readonly<Record<string, string>> = {
   forbidden: "Huquq yo‘q", not_found: 'Topilmadi', not_free: 'Joy band', bad_format: "Noto‘g‘ri qiymat", open_inner_first: 'Avval ichki (oldingi) tumanlarni oching', district_not_empty: "Tumanda uylar bor, yopib bo‘lmaydi",
-  spot_not_free: "Obyekt uchastka yoki yo‘l ustida", not_draft: 'Nashr qilingan versiya tahrirlanmaydi — nusxa oling', user_not_found: 'Foydalanuvchi topilmadi', not_enough_coins: 'Tanga yetmaydi',
+  spot_not_free: "Obyekt uchastka yoki yo‘l ustida", not_draft: 'Nashr qilingan versiya tahrirlanmaydi — nusxa oling', user_not_found: 'Foydalanuvchi topilmadi', not_enough_coins: 'Tanga yetmaydi', empty: 'Bo‘sh qiymat', banned_word: 'Taqiqlangan so‘z',
 };
 export const errorText = (e: unknown): string => (e instanceof Error ? CODES[e.message] ?? e.message : 'Xatolik');
 

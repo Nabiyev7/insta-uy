@@ -40,6 +40,25 @@ function Sources(): React.JSX.Element {
   );
 }
 
+interface PalmaStats { readonly villas: number; readonly sold: number; readonly stars: number; readonly decorCount: number; readonly decorCoins: number; readonly isOpen: boolean; readonly minoraLots: number; readonly minoraOpen: boolean }
+/** 48-qadam: Palma orol (villalar, Stars, bezaklar) va minora lotlari. Faqat admin (daromad). */
+function Palma(): React.JSX.Element | null {
+  const { data: p, error } = useLoad(() => rpc<PalmaStats>('admin_palma_stats'));
+  if (error) return null;
+  if (!p) return <p className="muted">Yuklanmoqda…</p>;
+  const kpis: readonly (readonly [string, string | number])[] = [
+    ['Palma villalari (jami)', p.villas], ['Stars bilan sotilgan', p.sold], ['Stars daromadi', `${p.stars.toLocaleString('ru-RU')} ⭐`],
+    ['Palma bezaklari sotilgan', p.decorCount], ['Bezaklardan tanga', p.decorCoins.toLocaleString('ru-RU')],
+  ];
+  return (
+    <>
+      <h3>Palma orol</h3>
+      <div className="kpis">{kpis.map(([k, v]) => <div key={k}><b>{v}</b>{k}</div>)}</div>
+      <p className="muted">Villa sotuvi: {p.isOpen ? 'ochiq (bot orqali Stars)' : 'yopiq'} · Minora lotlari: {p.minoraLots} ta — {p.minoraOpen ? 'sotuvda' : 'yopiq («Tez kunda»)'}</p>
+    </>
+  );
+}
+
 export function Stats(): React.JSX.Element {
   const { data: s, error } = useLoad(() => rpc<StatsData>('admin_stats'));
   if (error) return <p className="error">{error}</p>;
@@ -58,6 +77,7 @@ export function Stats(): React.JSX.Element {
         <Spark title="Ro‘yxatdan o‘tgan" days={days} values={s.days.map((d) => d.signups)} />
         <Spark title="Olingan uylar" days={days} values={s.days.map((d) => d.claims)} />
       </div>
+      <Palma />
       <Sources />
     </>
   );

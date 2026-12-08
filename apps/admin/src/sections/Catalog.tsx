@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { rpc } from '../api.ts';
 import { Btn, Table, useAction, useLoad } from '../ui.tsx';
+import { PALMA_SPOT_NAMES } from '../palma.ts';
 import { NO_FILTER, SLOT_NAMES, TABS, visibleRows, type DecorRow, type Filter, type Sort, type Tab } from '../decor.ts';
 import { DecorForm, DecorImage } from './DecorForm.tsx';
 import { DiscountForm, DiscountList } from './Discounts.tsx';
@@ -32,7 +33,7 @@ export function Catalog(): React.JSX.Element {
   const all = data ?? [];
   const rows = useMemo(() => visibleRows(all, tab, filter), [all, tab, filter]);
   const names = useMemo(() => new Map(all.map((r) => [r.id, r.name_uz])), [all]);
-  const models = useMemo(() => [...new Set(all.map((r) => r.model_id))].sort((a, b) => a.localeCompare(b)), [all]);
+  const models = useMemo(() => [...new Set(all.filter((r) => r.slot !== 'palma').map((r) => r.model_id))].sort((a, b) => a.localeCompare(b)), [all]);
   const done = (): void => { setPicked(new Set()); setVersion((v) => v + 1); reload(); };
   const save = (p: Record<string, unknown>): void => { void run(() => rpc('admin_decor_save', { p }), 'Saqlandi').then(done); };
   const bulk = (action: string, value = 0): void => { void run(() => rpc('admin_decor_bulk', { p_ids: [...picked], p_action: action, p_value: value })).then(done); };
@@ -74,11 +75,11 @@ export function Catalog(): React.JSX.Element {
         { head: '✓', cell: (r) => <input type="checkbox" aria-label={`${r.name_uz}: belgilash`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} /> },
         { head: 'Rasm', cell: (r) => <DecorImage className="thumb" model={r.model_id} size={40} /> },
         { head: 'Nom', cell: (r) => <><b>{r.name_uz}</b>{r.is_new && <span className="tag">Yangi</span>}<br /><span className="muted small">{r.id}</span></> },
-        { head: 'Kategoriya', cell: (r) => SLOT_NAMES[r.slot] ?? r.slot },
+        { head: 'Kategoriya', cell: (r) => (r.slot === 'palma' ? `Palma villa · ${PALMA_SPOT_NAMES[r.spots[0] ?? ''] ?? r.spots[0] ?? ''}` : SLOT_NAMES[r.slot] ?? r.slot) },
         tab === 'premium'
           ? { head: 'Narx (so‘m; Stars shundan)', cell: (r) => `${r.price_uzs.toLocaleString('ru-RU')} so‘m` }
           : { head: 'Tanga', cell: (r) => <CoinsCell row={r} onSave={save} /> },
-        { head: 'Level', cell: (r) => <LevelCell row={r} onSave={save} /> },
+        { head: 'Level', cell: (r) => (r.slot === 'palma' ? <span className="muted">— (villa egasiga)</span> : <LevelCell row={r} onSave={save} />) },
         { head: 'Chegirma', cell: (r) => (r.discount ? <span className={`tag ${r.discount.live ? 'live' : 'pending'}`}>−{r.discount.pct}%</span> : <Btn disabled={isBusy || r.is_premium} onClick={() => setDiscountFor([r.id])}>+</Btn>) },
         { head: 'Sotilgan', cell: (r) => (r.stock === null ? r.sold : `${r.sold} / ${r.stock}`) },
         { head: 'Holat', cell: (r) => <button type="button" className={`tag ${r.is_active ? 'live' : ''}`} disabled={isBusy} onClick={() => save({ id: r.id, is_active: !r.is_active, ...(r.is_archived ? { is_archived: false } : {}) })}>{r.is_active ? 'Sotuvda' : r.is_archived ? 'Arxiv' : 'Yashirin'}</button> },
