@@ -19,7 +19,7 @@ import { Icon } from './icons.tsx';
 const useOffers = (): readonly DesignOffer[] => {
   const isAdmin = useApp((s) => isOwnerAdmin(s.profile));
   useApp((s) => s.boot); // sozlama yangilansa — qayta chizish
-  return designOffers(setting<{ readonly designs?: readonly DesignSetting[] }>('premium', {}).designs, setting('premium_designs_enabled', false), isAdmin);
+  return designOffers(setting<{ readonly designs?: readonly DesignSetting[] }>('premium', {}).designs, setting('premium_designs_enabled', false), isAdmin, Date.now(), (key) => setting(key, false));
 };
 
 /** Eng yaqin bo'sh katta hovli uchastkasiga borib, kottejni shu joyda ko'rsatadi. */

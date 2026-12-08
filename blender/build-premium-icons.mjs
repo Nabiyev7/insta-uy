@@ -16,7 +16,7 @@ process.stdout.write(`${log.split('\n').filter((l) => /^KIT|Error|Traceback|File
 mkdirSync(out, { recursive: true });
 // 31-qadam: premium bezaklar — kunduzi va tunda.
 const PDECOR = ['vertolyot', 'kino', 'raqs', 'shar', 'neon', 'mushak', 'prozhektor'].flatMap((c) => [`pb_${c}`, `pb_${c}-tun`]);
-for (const id of ['p_villa', 'p_shale', 'p_saroy', ...PDECOR]) {
+for (const id of ['p_villa', 'p_shale', 'p_saroy', 'p_uy5', ...PDECOR]) {
   const info = await sharp(path.join(dir, `${id}.png`)).trim({ threshold: 1 }).resize(WIDTH).webp({ quality: 84, alphaQuality: 80 }).toFile(path.join(out, `${id}.webp`));
   process.stdout.write(`${id}.webp: ${info.width}×${info.height}, ${(info.size / 1024).toFixed(0)} KB\n`);
 }

@@ -47,11 +47,11 @@ beforeEach(async () => {
 });
 
 describe('sozlamalar', () => {
-  test('sukut: 3 dizayn, narxlar (49: yarmi) 75/75/50 ⭐, umumiy bayroq o‘chiq', async () => {
+  test('sukut: 3 dizayn (+50: 5 qavatli uy, o‘chiq), narxlar (49: yarmi) 75/75/50 ⭐, umumiy bayroq o‘chiq', async () => {
     const fresh = await openDb();
     const premium = (await fresh.query<Row>("select value from settings where key = 'premium'")).rows[0]!.value as { designs: Row[] };
     expect(premium.designs.map((d) => [d.id, d.stars, d.enabled, d.limit, d.bonusCoins, d.discountPct])).toEqual([
-      ['p_villa', 75, true, null, 0, 0], ['p_shale', 75, true, null, 0, 0], ['p_saroy', 50, true, null, 0, 0]]);
+      ['p_villa', 75, true, null, 0, 0], ['p_shale', 75, true, null, 0, 0], ['p_saroy', 50, true, null, 0, 0], ['p_uy5', 150, false, null, 0, 0]]);
     expect((await fresh.query<Row>("select value from settings where key = 'premium_designs_enabled'")).rows[0]!.value).toBe(false);
   });
 

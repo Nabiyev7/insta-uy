@@ -17,10 +17,12 @@ const discountOf = (d: DesignSetting, now: number): number => {
 };
 export const designStars = (d: DesignSetting, now = Date.now()): number => Math.max(1, Math.round((d.stars * (100 - discountOf(d, now))) / 100));
 
-/** Sotuvdagi dizaynlar: umumiy bayroq yoqilgan bo'lsa (egasi-adminga — sinov uchun doim). O'chirilgani ko'rinmaydi. */
-export const designOffers = (settings: readonly DesignSetting[] | undefined, isOn: boolean, isAdmin: boolean, now = Date.now()): readonly DesignOffer[] => {
+/** Sotuvdagi dizaynlar: umumiy bayroq yoqilgan bo'lsa (egasi-adminga — sinov uchun doim). O'chirilgani ko'rinmaydi.
+ *  50-qadam: o'z sotuv bayrog'i bor dizayn (5 qavatli uy) — bayroq yoqilmaguncha hech kimga ko'rinmaydi (faqat admin sovg'asi; bazada ham). */
+export const designOffers = (settings: readonly DesignSetting[] | undefined, isOn: boolean, isAdmin: boolean, now = Date.now(), isFlagOn: (key: string) => boolean = () => false): readonly DesignOffer[] => {
   if (!isOn && !isAdmin) return [];
   return DESIGNS.flatMap((info) => {
+    if (info.saleFlag && !isFlagOn(info.saleFlag)) return [];
     const s = settings?.find((x) => x.id === info.id) ?? { id: info.id, stars: info.stars };
     if (s.enabled === false) return [];
     const stars = designStars(s, now);

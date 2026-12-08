@@ -1,4 +1,5 @@
 /** Umumiy foydalanuvchi amallari: borish, ulashish, stories rasmi. */
+import { designById } from '../../../../packages/shared/src/premium.ts';
 import { ANCHORS, anchorById, isFreeType, plotAddress, type Plot } from '../../../../packages/shared/src/index.ts';
 import { PDECOR_SPOT, pdecorById } from '../../../../packages/shared/src/premiumDecor.ts';
 import { pdecorFits } from '../logic/placement.ts';
@@ -47,7 +48,8 @@ export const tryDecor = (row: CatalogRow): boolean => {
     const plot = s.plotById.get(id);
     const house = s.houses.get(id);
     if (!pd || !plot) return true;
-    if (house?.design && pd.code !== 'neon') return false;
+    // 50-qadam: tomida hovuz bor uyga (5 qavatli) neon ham yo'q.
+    if (house?.design && (pd.code !== 'neon' || designById(house.design)?.roofNeon === false)) return false;
     const big = anchorById(PDECOR_SPOT);
     return pd.code === 'neon' || !big || pdecorFits(plot, big, pd);
   };

@@ -11,7 +11,8 @@ let db: PGlite;
 type Row = Record<string, unknown>;
 const sql = async (q: string, p: unknown[] = []): Promise<Row[]> => (await db.query<Row>(q, p)).rows;
 const as = (uid: string, fn: string, args: Row = {}): Promise<unknown> => rpc(db, 'authenticated', uid, fn, args);
-const NAMES = [['p_villa', 'Zamonaviy kottej', 'Современный коттедж', 75], ['p_shale', 'Tog‘ kotteji', 'Горный коттедж', 75], ['p_saroy', 'Ichki hovlili kottej', 'Коттедж с внутренним двором', 50]]; // 49: narxlar yarmi
+const NAMES = [['p_villa', 'Zamonaviy kottej', 'Современный коттедж', 75], ['p_shale', 'Tog‘ kotteji', 'Горный коттедж', 75], ['p_saroy', 'Ichki hovlili kottej', 'Коттедж с внутренним двором', 50],
+  ['p_uy5', 'Pog‘onali villa — 5 qavat', 'Террасная вилла — 5 этажей', 150]]; // 49: narxlar yarmi; 50: 5 qavatli uy (sotilmaydi, faqat sovg'a)
 
 let admin = '';
 beforeAll(async () => {
@@ -26,12 +27,13 @@ beforeAll(async () => {
 });
 
 describe('kottej nomlari', () => {
-  test('sayt va baza: 3 ta kottej, narxlar va ID o‘zgarmagan', async () => {
+  test('sayt va baza: 3 ta kottej va 5 qavatli uy, narxlar va ID o‘zgarmagan', async () => {
     expect(DESIGNS.map((d) => [d.id, d.uz, d.ru, d.stars])).toEqual(NAMES);
     const raw = (await sql("select value from settings where key = 'premium'"))[0]?.value;
     const designs = (raw as { designs: Row[] }).designs;
     expect(designs.map((d) => [d.id, d.uz, d.ru, d.stars])).toEqual(NAMES);
-    for (const d of DESIGNS) expect(`${d.uz} ${d.ru}`).not.toMatch(/villa|вилл|shale|шале|saroy|дворец/i);
+    // 50-qadam: 5 qavatli uy nomi topshiriqda berilgan ("Pog‘onali villa").
+    for (const d of DESIGNS.filter((x) => x.id !== 'p_uy5')) expect(`${d.uz} ${d.ru}`).not.toMatch(/villa|вилл|shale|шале|saroy|дворец/i);
   });
 
   test('bot to‘lov xabari: kottejda "📍 qayerga quriladi", boshqa tovarda yo‘q', () => {

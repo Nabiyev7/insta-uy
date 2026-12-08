@@ -166,7 +166,7 @@ describe('katalog, xabar, audit, tarix, bekor qilish', () => {
     const active = Number((await sql('select count(*) n from decor_catalog where not is_archived'))[0]?.n);
     expect(cat.decor).toHaveLength(active);
     expect(new Set(cat.decor.map((d) => d.slot))).toEqual(new Set(['fence', 'gate', 'path', 'tree', 'yard', 'water', 'car', 'light', 'pet', 'special', 'sign', 'roof', 'palma']));
-    expect(cat.designs.map((d) => d.id)).toEqual(['p_villa', 'p_shale', 'p_saroy']);
+    expect(cat.designs.map((d) => d.id)).toEqual(['p_villa', 'p_shale', 'p_saroy', 'p_uy5']);
     expect(cat.villas).toHaveLength(10);
     expect(cat.sets.length).toBeGreaterThan(0);
     expect(cat.maxTier).toBe(5);

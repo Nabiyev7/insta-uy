@@ -48,6 +48,12 @@ begin
   insert into public.ownership_log (plot_id, to_user, reason) values (p_plot, uid, 'admin');
 end $$;
 
+/* Dizaynli hovlida qolishi mumkin bo'lgan bezaklar (panjara, darvoza, lavha, tomda neon). Qolganlari joyidan olinadi — egasida qoladi. */
+create function private.design_places(p jsonb, p_design text) returns jsonb language sql stable set search_path = '' as $$
+  select coalesce(jsonb_object_agg(e.key, e.value), '{}') from jsonb_each_text(coalesce(p, '{}')) e
+  where e.key in ('fence', 'gate', 'sign') or (e.key = 'roof' and e.value = 'pb_neon')
+$$;
+
 /* Bezak: n dona, "pulli" hisobida (level cheklovisiz qo'yiladi — xariddagidek). */
 create function private.gift_decor(uid uuid, p_id text, n int) returns void language plpgsql security definer set search_path = '' as $$
 begin
@@ -136,14 +142,14 @@ begin
     select * into st from public.plot_state where plot_id = pl.id and owner = u.user_id and status = 'owned' for update;
     -- O'z kotteji: dizayn almashadi, bezaklari (places) qoladi. Aks holda — bo'sh kottej uchastkasi beriladi.
     if st.plot_id is not null then
-      update public.plot_state set design = d ->> 'id', tier = 5 where plot_id = pl.id;
+      update public.plot_state set design = d ->> 'id', tier = 5, places = private.design_places(places, d ->> 'id') where plot_id = pl.id;
       p := jsonb_build_object('design', d ->> 'id', 'plot', pl.id, 'replaced', coalesce(st.design, 'plain'));
     else
       perform private.gift_plot(u.user_id, pl.id, 5, d ->> 'id');
       p := jsonb_build_object('design', d ->> 'id', 'plot', pl.id);
     end if;
     v_plot := pl.id;
-    t_uz := d ->> 'uz'; t_ru := d ->> 'ru';
+    t_uz := coalesce(d ->> 'giftUz', d ->> 'uz'); t_ru := coalesce(d ->> 'giftRu', d ->> 'ru');
   when 'villa' then
     if coalesce(p ->> 'design', '') !~ '^V(0[1-9]|10)$' then perform private.fail('bad_format'); end if;
     if not exists (select 1 from public.palma_plots where id = p ->> 'plot') then perform private.fail('not_found'); end if;
@@ -270,6 +276,6 @@ begin
   update public.admin_gifts set seen_at = now() where user_id = me.user_id and seen_at is null;
 end $$;
 
-revoke all on function private.gift_owner(), private.plot_free(text), private.gift_plot(uuid, text, int, text), private.gift_decor(uuid, text, int),
+revoke all on function private.gift_owner(), private.plot_free(text), private.design_places(jsonb, text), private.gift_plot(uuid, text, int, text), private.gift_decor(uuid, text, int),
   private.decor_placed(uuid, text), private.gift_items(public.admin_gifts) from public, anon, authenticated;
 select private.apply_grants();

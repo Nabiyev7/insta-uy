@@ -10,7 +10,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 
-from kit_premium import DESIGNS, PLOT_D, _load  # noqa: E402
+from kit_premium import DESIGNS, PLOT_D, UY5, UY5_BLEND, UY5_EXCLUDE, _load  # noqa: E402
 import kit_pdecor  # noqa: E402
 
 OUT = sys.argv[sys.argv.index('--') + 1]
@@ -48,6 +48,17 @@ def setup():
     return scene, cam
 
 
+def _shot(scene, cam, right, up, col, name):
+    """Kolleksiya kadrga to'liq sig'adigan qilib suratga olinadi."""
+    pts = [o.matrix_world @ Vector(c) for o in col.all_objects if o is not None and o.type == 'MESH' and not o.hide_render for c in o.bound_box]
+    xs, ys = [p.dot(right) for p in pts], [p.dot(up) for p in pts]
+    centre = right * ((min(xs) + max(xs)) / 2) + up * ((min(ys) + max(ys)) / 2)
+    cam.data.ortho_scale = max((max(xs) - min(xs)), (max(ys) - min(ys)) * W / H) * 1.04
+    cam.location = centre + EYE * 200
+    scene.render.filepath = os.path.join(OUT, f'{name}.png')
+    bpy.ops.render.render(write_still=True)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene, cam = setup()
@@ -63,16 +74,18 @@ def main():
     for design, col_name, cx in DESIGNS:
         for name, col in cols.items():
             col.hide_render = name != col_name
-        pts = [o.matrix_world @ Vector(c) for o in cols[col_name].all_objects if o.type == 'MESH' and not o.hide_render for c in o.bound_box]
-        xs, ys = [p.dot(right) for p in pts], [p.dot(up) for p in pts]
-        centre = right * ((min(xs) + max(xs)) / 2) + up * ((min(ys) + max(ys)) / 2)
-        cam.data.ortho_scale = max((max(xs) - min(xs)), (max(ys) - min(ys)) * W / H) * 1.04
-        cam.location = centre + EYE * 200
-        scene.render.filepath = os.path.join(OUT, f'p_{design}.png')
-        bpy.ops.render.render(write_still=True)
-    print(f'KIT premium rasmlar: {len(DESIGNS)} (uchastka {PLOT_D} m)')
+        _shot(scene, cam, right, up, cols[col_name], f'p_{design}')
+    # 50-qadam: 5 qavatli uy — o'z faylidan (hovli maysasi va devori kartaga tushmaydi).
     for col in cols.values():
         col.hide_render = True
+    design, col_name, _origin = UY5
+    uy5 = _load(UY5_BLEND, [col_name])[col_name]
+    for o in [x for x in uy5.all_objects if x is not None]:
+        if UY5_EXCLUDE.match(o.name) or o.type != 'MESH':
+            o.hide_render = True
+    _shot(scene, cam, right, up, uy5, f'p_{design}')
+    uy5.hide_render = True
+    print(f'KIT premium rasmlar: {len(DESIGNS) + 1} (uchastka {PLOT_D} m)')
     render_pdecor(scene, cam, right, up)
 
 

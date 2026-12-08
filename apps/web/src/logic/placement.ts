@@ -149,8 +149,9 @@ const emptyPlot = (p: Plot, y: number): Item[] => {
   return [...trees, item(BOARD, x, z, { y, yaw, sx: BOARD_SIZE, sy: BOARD_SIZE, sz: BOARD_SIZE })];
 };
 
-/** Dizaynli hovlida: panjara, darvoza, lavha va tomda neon (bazada ham shunday). */
-export const designAllows = (anchor: string, decor: string): boolean => DESIGN_ANCHORS.has(anchor) || (anchor === PDECOR_ROOF && decor === 'pb_neon');
+/** Dizaynli hovlida: dizayn nuqtalari (panjara, darvoza, lavha; 5 qavatli uyda yana old o'ng burchak) va tomda neon (bazada ham shunday). */
+export const designAllows = (anchor: string, decor: string, design?: DesignInfo): boolean =>
+  (design?.anchors ?? DESIGN_ANCHORS).has(anchor) || ((design?.roofNeon ?? true) && anchor === PDECOR_ROOF && decor === 'pb_neon');
 
 /** 31-qadam: premium bezak turgan joy — dunyo koordinatasi, burilish va masshtab (harakatli qismlar ham shundan). */
 export interface PdecorFrame { readonly d: PdecorInfo; readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly k: number }
@@ -181,7 +182,7 @@ export const pdecorFrames = (p: Plot, s: HouseState): PdecorFrame[] => {
   return parsePlaced(s.decor).flatMap(({ anchor, decor }) => {
     const a = anchorById(anchor);
     const d = pdecorById(decor);
-    return a && d && (!design || designAllows(anchor, decor)) ? [pdecorFrame(p, s, a, d)] : [];
+    return a && d && (!design || designAllows(anchor, decor, design)) ? [pdecorFrame(p, s, a, d)] : [];
   });
 };
 /** Vertolyot va kino uchun nuqta yetarlimi (kichik hovlida — yo'q; bazada `no_room`). */
@@ -198,7 +199,7 @@ export const plotItems = (p: Plot, s: HouseState | undefined, isOpen: boolean): 
   }
   const fx = p.w / REF_PLOT.w;
   const design = designOf(s);
-  const placed = parsePlaced(s.decor).filter(({ anchor, decor }) => !design || designAllows(anchor, decor)).flatMap(({ anchor, decor }) => { const a = anchorById(anchor); const d = decorOf(decor); return a && d ? [{ a, d }] : []; });
+  const placed = parsePlaced(s.decor).filter(({ anchor, decor }) => !design || designAllows(anchor, decor, design)).flatMap(({ anchor, decor }) => { const a = anchorById(anchor); const d = decorOf(decor); return a && d ? [{ a, d }] : []; });
   const own = (kind: SpotKind): DecorItem | undefined => placed.find((x) => x.a.kind === kind)?.d;
   const [gx, gz] = toWorld(p, 0, p.d / 2 - GATE_INSET);
   const wall = WALL_COLORS[s.wall] ?? WHITE;

@@ -1,6 +1,6 @@
 /** Blender → GLB → meshopt. */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, statSync } from 'node:fs';
+import { mkdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
@@ -25,12 +25,17 @@ const blender = (script, outs) => {
   const log = execFileSync(findBlender(), ['-b', '--factory-startup', '-P', path.join(root, 'blender/scripts', script), '--', ...outs], { encoding: 'utf8' });
   process.stdout.write(`${log.split('\n').filter((l) => /^KIT|Error|Traceback|File "/.test(l)).join('\n')}\n`);
 };
-if (!palmaOnly) blender('build_city_kit.py', kits.map((k) => k.raw));
-blender('build_palma_kit.py', [palma.raw]);
+// 50-qadam: `--premium` — faqat premium-kit.glb (kottejlar va premium bezaklar); shahar kiti vaqtinchalik faylga quriladi va tashlanadi.
+const premiumOnly = process.argv.includes('--premium');
+const scratchCity = path.join(root, 'assets/.city-kit.tmp.glb');
+if (premiumOnly) blender('build_city_kit.py', [scratchCity, kits[1].raw]);
+else if (!palmaOnly) blender('build_city_kit.py', kits.map((k) => k.raw));
+if (!premiumOnly) blender('build_palma_kit.py', [palma.raw]);
 
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
-for (const { raw, out } of palmaOnly ? [palma] : [...kits, palma]) {
+if (premiumOnly) rmSync(scratchCity, { force: true });
+for (const { raw, out } of palmaOnly ? [palma] : premiumOnly ? [kits[1]] : [...kits, palma]) {
   const doc = await io.read(raw);
   for (const mesh of doc.getRoot().listMeshes()) {
     const semantics = mesh.listPrimitives()[0]?.listSemantics() ?? [];

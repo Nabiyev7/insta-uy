@@ -1,5 +1,5 @@
 /** Hovlini bezash: reja ustidagi nuqtani bosing → bezak tanlang, ko'chiring yoki olib qo'ying. */
-import { DESIGN_ANCHORS } from '../../../../packages/shared/src/premium.ts';
+import { designById } from '../../../../packages/shared/src/premium.ts';
 import { PDECOR_ROOF, pdecorById } from '../../../../packages/shared/src/premiumDecor.ts';
 import { pdecorFits } from '../logic/placement.ts';
 import { isOwnerAdmin } from '../logic/admin.ts';
@@ -118,9 +118,9 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   const isAdmin = isOwnerAdmin(profile);
   const tier = isAdmin ? ADMIN_TIER : plot.tier;
   // 30-qadam: dizaynli hovli tayyor — faqat panjara, darvoza va nik lavhasi almashtiriladi (bazada ham shunday).
-  const isDesign = useApp((s) => Boolean(s.houses.get(plot.plot)?.design));
-  // Dizaynli uyda: panjara, darvoza, lavha va tom (faqat neon, 31-qadam).
-  const spots = isDesign ? ANCHORS.filter((a) => DESIGN_ANCHORS.has(a.id) || a.id === PDECOR_ROOF) : ANCHORS;
+  const design = designById(useApp((s) => s.houses.get(plot.plot)?.design));
+  // Dizaynli uyda: dizayn nuqtalari (panjara, darvoza, lavha; 5 qavatli uyda yana old o'ng burchak) va tom (faqat neon, 31-qadam; tomda hovuz bo'lsa — yo'q).
+  const spots = design ? ANCHORS.filter((a) => design.anchors.has(a.id) || (design.roofNeon && a.id === PDECOR_ROOF)) : ANCHORS;
   const full = useApp((s) => s.plotById.get(plot.plot));
   const max = isAdmin ? Number.POSITIVE_INFINITY : decorSlots(plot.tier, setting<readonly number[] | undefined>('decor_slots', undefined));
   const used = usedSlots(places);
@@ -143,7 +143,7 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   /** Level yetmagan joy: faqat pulga olingan bezak, faqat pulli bezak nuqtasida. */
   const isPaidPlace = (c: CatalogRow, a: Anchor): boolean => a.minLevel > tier || (c.min > tier && c.premium !== true);
   const fits = (c: CatalogRow, a: Anchor): boolean => c.spots.includes(a.kind) && (!isPaidPlace(c, a) || (a.paidLevel <= tier && (paid[c.id] ?? 0) > 0));
-  const choices = anchor ? catalog.filter((c) => fits(c, anchor) && freeQty(c.id) > 0 && (!isDesign || anchor.id !== PDECOR_ROOF || c.id === 'pb_neon')) : [];
+  const choices = anchor ? catalog.filter((c) => fits(c, anchor) && freeQty(c.id) > 0 && (!design || anchor.id !== PDECOR_ROOF || c.id === 'pb_neon')) : [];
   /** Vertolyot va kino kichik hovliga sig'maydi (bazada ham). */
   const hasRoom = (c: CatalogRow, a: Anchor): boolean => { const d = pdecorById(c.id); return !d || !full || pdecorFits(full, a, d); };
   const paidOpen = new Set(spots.filter((a) => a.minLevel > tier && a.paidLevel <= tier && catalog.some((c) => (paid[c.id] ?? 0) > 0 && c.spots.includes(a.kind) && freeQty(c.id) > 0)).map((a) => a.id));
@@ -158,7 +158,7 @@ export function YardEditor({ plot }: YardEditorProps): React.JSX.Element {
   return (
     <>
       <p className="row between"><b>{t('decor')}</b><span className="tag">{isAdmin ? used : `${used}/${max}`}</span></p>
-      {isDesign && <p className="muted small with-icon"><Icon name="star" />{t('designYard')}</p>}
+      {design && <p className="muted small with-icon"><Icon name="star" />{t(design.code === 'uy5' ? 'designYardUy5' : 'designYard')}</p>}
       <YardMap anchors={spots} level={tier} places={places} selected={selected} onPick={setSelected} paidOpen={paidOpen} modelOf={(id) => byId.get(id)?.model ?? id} />
       <p className="muted">{t('yardHint')}</p>
       <ul className="yard-legend">{[...new Set(ANCHORS.map((a) => GROUP_OF[a.kind]))].map((g) => <li key={g}><Icon name={GROUP_ICON[g]} />{t(GROUP_TEXT[g])}</li>)}</ul>
