@@ -4,6 +4,7 @@ import { HttpError, type Ctx, type Telegram, type TgButton } from './types.ts';
 import { json, readJson, requireUser } from './util.ts';
 import { z } from 'zod';
 import { parseProduct, type Product } from '../../packages/shared/src/products.ts';
+import { STARS_MIN } from '../../packages/shared/src/pricing.ts';
 
 interface StarsOrder { readonly id: string; readonly stars: number; readonly title: string }
 /** To'lov xabari: nom + kottej bo'lsa "📍 qayerga quriladi" (42-qadam). */
@@ -45,7 +46,7 @@ interface ProductView { readonly title: string; readonly uzs: number; readonly s
 /** Tovar ma'lumoti (sayt va bot bir xil narx): bezak — katalogdan, tanga paketi — `premium` sozlamasidan. */
 const productView = async (ctx: Ctx, code: string, lang: Lang): Promise<ProductView | null> => {
   const premium = (await ctx.db.rpc<Premium | null>('svc_premium', {})) ?? {};
-  const min = premium.starsMin ?? 50;
+  const min = premium.starsMin ?? STARS_MIN;
   const pack = /^pack([1-9])$/.exec(code)?.[1];
   if (pack) {
     const pk = premium.packs?.[Number(pack) - 1];
@@ -114,21 +115,23 @@ export const starsLink = async (req: Request, ctx: Ctx): Promise<Response> => {
 
 interface Pack { readonly coins: number; readonly bonus?: number; readonly uzs?: number; readonly stars?: number | null; readonly tag?: string }
 interface CatalogItem { readonly id: string; readonly uz: string; readonly ru: string; readonly uzs: number; readonly premium?: boolean; readonly onSale: boolean }
-interface Premium { readonly packs?: readonly Pack[]; readonly starsMin?: number; readonly starsRate?: number }
+interface Premium { readonly packs?: readonly Pack[]; readonly starsMin?: number; readonly starsRate?: number; readonly salute?: { readonly uzs?: number } }
+/** Salyut narxi, ⭐ (bazadagi `private.stars_of(premium.salute.uzs)` bilan bir xil). */
+export const saluteStars = (p: Premium): number => Math.max(1, Math.ceil((p.salute?.uzs ?? 5000) / Math.max(1, p.starsRate ?? 200)));
 const fmt = (n: number): string => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
 const TAGS: Readonly<Record<string, TextKey>> = { best: 'packBest', popular: 'packPopular' };
-/** Faqat Stars narxi bor (≥ 50 ⭐) paketlar; 1–2-paket — faqat saytda karta bilan. */
-export const packButtons = (p: Premium, lang: Lang = 'uz'): readonly TgButton[] => (p.packs ?? []).flatMap((pk, i) => (pk.stars && pk.stars >= (p.starsMin ?? 50)
+/** Faqat Stars narxi bor (≥ starsMin, 25 ⭐) paketlar; 1–2-paket — faqat saytda karta bilan. */
+export const packButtons = (p: Premium, lang: Lang = 'uz'): readonly TgButton[] => (p.packs ?? []).flatMap((pk, i) => (pk.stars && pk.stars >= (p.starsMin ?? STARS_MIN)
   ? [{ text: `🪙 ${fmt(pk.coins + (pk.bonus ?? 0))} — ${pk.stars}⭐${pk.tag && TAGS[pk.tag] ? bt(lang, TAGS[pk.tag] ?? 'packBest') : ''}`, data: `buy:pack${i + 1}` }] : []));
-/** Premium bezak va mashinalar (faqat pulga) — Stars narxi kurs bo'yicha, ≥ 50 ⭐ bo'lsa. */
+/** Premium bezak va mashinalar (faqat pulga) — Stars narxi kurs bo'yicha, ≥ starsMin (25 ⭐) bo'lsa. */
 export const premiumButtons = (items: readonly CatalogItem[], p: Premium, lang: Lang = 'uz'): readonly TgButton[] => items.flatMap((c) => {
   const stars = Math.max(1, Math.ceil(c.uzs / Math.max(1, p.starsRate ?? 200)));
-  return c.premium && c.onSale && c.uzs > 0 && stars >= (p.starsMin ?? 50) ? [{ text: `⭐ ${c[lang]} — ${stars}⭐`, data: `buy:d_${c.id}` }] : [];
+  return c.premium && c.onSale && c.uzs > 0 && stars >= (p.starsMin ?? STARS_MIN) ? [{ text: `⭐ ${c[lang]} — ${stars}⭐`, data: `buy:d_${c.id}` }] : [];
 });
 /** Do'kon: tanga paketlari, premium tovarlar va salyut; oddiy bezak va uy — saytda (Mini App). */
 export const shopMenu = async (ctx: Ctx, tg: Telegram, chat: number, lang: Lang = 'uz'): Promise<void> => {
   const [premium, catalog] = await Promise.all([ctx.db.rpc<Premium | null>('svc_premium', {}), ctx.db.rpc<readonly CatalogItem[]>('api_catalog', {}).catch(() => [])]);
-  return tg.send(chat, bt(lang, 'shop'), [...packButtons(premium ?? {}, lang), ...premiumButtons(catalog, premium ?? {}, lang), { text: bt(lang, 'btnSalute'), data: 'buy:salute' },
+  return tg.send(chat, bt(lang, 'shop'), [...packButtons(premium ?? {}, lang), ...premiumButtons(catalog, premium ?? {}, lang), { text: bt(lang, 'btnSalute', { n: saluteStars(premium ?? {}) }), data: 'buy:salute' },
     { text: bt(lang, 'btnShop'), webApp: `${ctx.env.SITE_URL}/?panel=dokon&til=${lang}` }]);
 };
 

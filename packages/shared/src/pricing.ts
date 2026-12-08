@@ -19,12 +19,15 @@ export const halfPrice = (n: number): number => roundPrice(n * 0.5);
 /** Chegirmali narx (server ham shu qoidada): foiz 5–90. */
 export const discountedPrice = (n: number, pct: number): number => roundPrice((n * (100 - pct)) / 100);
 
-/** Yangi tovar uchun level narxdan (yangi narxlarda): ≤ 75 → 1, ≤ 150 → 2, ≤ 325 → 3, ≤ 725 → 4, undan qimmat va hamma `lux_*` → 5. Nik lavhasi — doim 1. */
+/** Yangi tovar uchun level narxdan (49-qadam narxlarida): ≤ 40 → 1, ≤ 80 → 2, ≤ 160 → 3, ≤ 360 → 4, undan qimmat va hamma `lux_*` → 5. Nik lavhasi — doim 1. */
 export const levelForPrice = (coins: number, id = ''): number => {
   if (id === 'sign_nick') return 1;
   if (id.startsWith('lux_')) return 5;
-  return coins <= 75 ? 1 : coins <= 150 ? 2 : coins <= 325 ? 3 : coins <= 725 ? 4 : 5;
+  return coins <= 40 ? 1 : coins <= 80 ? 2 : coins <= 160 ? 3 : coins <= 360 ? 4 : 5;
 };
 
 /** To'plam narxi: tarkibidagi narxlar yig'indisidan 20% chegirma. */
 export const SET_DISCOUNT_PCT = 20;
+
+/** 49-qadam: Stars narxi shundan kam bo'lsa — Stars'da sotilmaydi (sayt, bot va baza `premium.starsMin` sukuti bir xil). */
+export const STARS_MIN = 25;

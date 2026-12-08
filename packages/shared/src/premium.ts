@@ -28,9 +28,9 @@ const RAW = data as Readonly<Record<DesignCode, DesignData>>;
 
 /** 42-qadam: bu uchtasi — "kottej" ("villa" nomi faqat Palma orol uylariga). ID/kodlar (`p_villa`, `hd_*`) o'zgarmaydi. */
 const NAMES: Readonly<Record<DesignCode, readonly [string, string, number]>> = {
-  villa: ['Zamonaviy kottej', 'Современный коттедж', 150],
-  shale: ['Tog‘ kotteji', 'Горный коттедж', 150],
-  saroy: ['Ichki hovlili kottej', 'Коттедж с внутренним двором', 100],
+  villa: ['Zamonaviy kottej', 'Современный коттедж', 75],
+  shale: ['Tog‘ kotteji', 'Горный коттедж', 75],
+  saroy: ['Ichki hovlili kottej', 'Коттедж с внутренним двором', 50],
 };
 export const DESIGNS: readonly DesignInfo[] = (['villa', 'shale', 'saroy'] as const).map((code) => ({
   id: `p_${code}`, code, model: `premium_${code}`, lod: `premium_${code}_lod`, height: RAW[code].height, solid: RAW[code].solid, fx: RAW[code].fx,

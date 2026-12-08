@@ -74,6 +74,7 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
  · sayt kliplari: `VIDEO-46-SAYT.md` (Claude Code) · diktor tayyor (`video/out/diktor/diktor.wav`) · **sayt kliplari tayyor** (`video/out/46/s1..s7.mp4` + `s1..s7.jpg`, `npx tsx video/src/sahnalar.ts`) — navbat: montaj (chatda)
 - [ ] **47. Haqiqiy otashin salyut (keyin)** — `docs/chat/SALYUT-47.md`
 - [x] **48. Admin panel: Palma villalari bo'limi, Palma bezaklari katalogda, sozlama matnlari, statistika, minora LED niklari** — `docs/chat/ADMIN-48.md` (2026-12-08, egasi: "barchasini qo'sh")
+- [x] **49. Barcha narxlar 2 baravar arzon (tanga, Stars, paketlar; starsMin 25)** — `docs/chat/NARX-49.md` (2026-12-08, egasi; **saytga chiqarish ruxsati berilgan**)
 
 ## Har qadamdan keyin
 

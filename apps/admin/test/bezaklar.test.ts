@@ -28,7 +28,7 @@ describe('ro‘yxat', () => {
 describe('yangi tovar', () => {
   test('level taklifi narxdan va nuqtalardan (server qoidasi bilan bir xil)', () => {
     expect(levelHint(40, 'x', 'tree')).toBe(1);
-    expect(levelHint(300, 'x', 'tree')).toBe(3);
+    expect(levelHint(150, 'x', 'tree')).toBe(3); // 49: chegaralar yarmi (≤160 → 3)
     expect(levelHint(40, 'x', 'roof')).toBe(4);
     expect(levelHint(40, 'lux_x', 'yard')).toBe(5);
     expect(levelHint(900, 'sign_nick', 'sign')).toBe(1);

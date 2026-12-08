@@ -13,7 +13,7 @@ const failures = [];
 const check = (ok, what) => { if (!ok) failures.push(what); console.log(`${ok ? '✓' : '✗'} ${what}`); };
 const shot = (page, name) => page.screenshot({ path: path.join(out, name), type: 'jpeg', quality: 82 }).then(() => console.log('  rasm:', name));
 const TG = 7_440_001;
-const PRICE = { V01: 150, V02: 100, V03: 100, V04: 150, V05: 150, V06: 100, V07: 100, V08: 150, V09: 100, V10: 100 };
+const PRICE = { V01: 75, V02: 50, V03: 50, V04: 75, V05: 75, V06: 50, V07: 50, V08: 75, V09: 50, V10: 50 }; // 49: yarmi
 
 const s = await startServers({ base: 8927, site: 5313, hasDemo: false, env: { LOKAL_REJIM: 'ochiq' } });
 const { open, register } = helpers(s);
@@ -55,7 +55,7 @@ try {
   await page.locator('.villa-take .local-buy').waitFor({ timeout: 20_000 });
   check(await page.locator('.villa-designs .good[data-id="V08"]').getAttribute('aria-selected') === 'true', 'oynada V08 belgilangan');
   const buyText = await page.locator('.villa-take .local-buy').innerText();
-  check(buyText.includes('150') && buyText.includes('Olish (lokal)'), `tugma: "${buyText}"`);
+  check(buyText.includes('75') && buyText.includes('Olish (lokal)'), `tugma: "${buyText}"`);
   await shot(page, '2-villa-olish-oynasi-k.jpg');
   await page.locator('.villa-take .local-buy').click();
   await page.waitForFunction((id) => window.__app.getState().palmaVillas.get(id)?.isMine === true, first.id, { timeout: 20_000 });
@@ -63,12 +63,12 @@ try {
   await page.locator('.villa-spot').first().waitFor({ timeout: 20_000 });
   check(await page.locator('.villa-designs').count() === 0 && await page.getByRole('button', { name: /dizaynini tanlang/ }).count() === 0, 'egasida dizayn almashtirish tugmasi yo‘q');
 
-  // ---------- Ikkinchi villa (cheksiz): boshqa bo'sh uchastka, V02 — 100 ⭐ ----------
+  // ---------- Ikkinchi villa (cheksiz): boshqa bo'sh uchastka, V02 — 50 ⭐ (49) ----------
   const taken = await page.evaluate(() => [...window.__app.getState().palmaVillas.keys()]);
   const second = PALMA_PLOTS.find((x) => !taken.includes(x.id)).id;
   await page.evaluate((id) => window.__app.setState({ panel: { kind: 'palma', id } }), second);
   await page.locator('.villa-designs .good[data-id="V02"]').click();
-  check((await page.locator('.villa-take .local-buy').innerText()).includes('100'), 'V02 — 100 Stars');
+  check((await page.locator('.villa-take .local-buy').innerText()).includes('50'), 'V02 — 50 Stars (49)');
   await page.locator('.villa-take .local-buy').click();
   await page.waitForFunction((id) => window.__app.getState().palmaVillas.get(id)?.isMine === true, second, { timeout: 20_000 });
   const mine = await page.evaluate(() => [...window.__app.getState().palmaVillas.values()].filter((v) => v.isMine).length);

@@ -40,15 +40,15 @@ beforeEach(async () => {
 });
 
 describe('narx va kod', () => {
-  test('sukut: 150 ⭐ — V01, V04, V05, V08; 100 ⭐ — qolganlari; sayt sozlamasida bor', async () => {
+  test('sukut (49: yarmi): 75 ⭐ — V01, V04, V05, V08; 50 ⭐ — qolganlari; sayt sozlamasida bor', async () => {
     const premium = (await sql("select value, is_public from settings where key = 'premium'"))[0]!;
     expect(premium.is_public).toBe(true);
     const villas = (premium.value as { villas: Row[] }).villas;
     expect(villas.map((v) => [v.id, v.stars, v.enabled])).toEqual(
-      ['V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09', 'V10'].map((id) => [id, ['V01', 'V04', 'V05', 'V08'].includes(id) ? 150 : 100, true]));
+      ['V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09', 'V10'].map((id) => [id, ['V01', 'V04', 'V05', 'V08'].includes(id) ? 75 : 50, true]));
     const { tg } = await user();
-    expect((await order(tg, plot(), 'V08')).stars).toBe(150);
-    expect((await order(tg, plot(), 'V02')).stars).toBe(100);
+    expect((await order(tg, plot(), 'V08')).stars).toBe(75);
+    expect((await order(tg, plot(), 'V02')).stars).toBe(50);
   });
 
   test('bot kodi hv_<uchastka>_<V..>', () => {

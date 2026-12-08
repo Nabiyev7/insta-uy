@@ -142,19 +142,19 @@ describe('uy bezash va sovg‘a', () => {
     await expect(as(uid, 'my_edit_house', { p_plot: plot, p_bio: '', p_wall: 3, p_roof: 2 })).rejects.toThrow(/my_edit_house/);
     await expect(as(uid, 'my_place_decor', { p_plot: plot, p_places: { sign: 'sign_nick' } })).rejects.toThrow('not_owned');
     await sql('update profiles set coins = 1000 where user_id = $1', [uid]);
-    expect(await as(uid, 'my_buy_decor_coins', { p_id: 'sign_nick' })).toBe(900); // 15-qadam: 100 tanga
+    expect(await as(uid, 'my_buy_decor_coins', { p_id: 'sign_nick' })).toBe(950); // 49-qadam: 50 tanga
     await as(uid, 'my_place_decor', { p_plot: plot, p_places: { sign: 'sign_nick' } });
     // 15-qadam: 1-level uyga 1-level bezaklar (yo'lak, anor) ochiq; qimmatroqlari — yo'q.
     for (const id of ['daraxt_olma', 'dam_stol', 'avto_sedan', 'lux_jip']) await expect(as(uid, 'my_buy_decor_coins', { p_id: id })).rejects.toThrow('level_low');
-    await sql('update profiles set coins = 350 where user_id = $1', [uid]);
+    await sql('update profiles set coins = 300 where user_id = $1', [uid]);
     await sql('update plot_state set tier = 5 where plot_id = $1', [plot]);
     await expect(as(uid, 'my_buy_decor_coins', { p_id: 'special_statue' })).rejects.toThrow('not_enough_coins');
     await sql('update plot_state set tier = 1 where plot_id = $1', [plot]);
-    // Kuchaytirish narxi (15-qadam): 2-level 150, 3-level 500, 4-level 1 000, 5-level 1 750 (docs/chat/TANGA-NARXLAR.md).
-    expect(await as(uid, 'my_tier_coins', { p_plot: plot })).toBe(200);
+    // Kuchaytirish narxi (49-qadam, 15-qadamdagining yarmi): 2-level 80, 3-level 250, 4-level 500, 5-level 880.
+    expect(await as(uid, 'my_tier_coins', { p_plot: plot })).toBe(220);
     expect(await as(uid, 'my_tier_coins', { p_plot: plot }).catch((e: Error) => e.message)).toBe('not_enough_coins');
-    await sql('update profiles set coins = 3250 where user_id = $1', [uid]);
-    for (const left of [2750, 1750, 0]) expect(await as(uid, 'my_tier_coins', { p_plot: plot })).toBe(left);
+    await sql('update profiles set coins = 1630 where user_id = $1', [uid]);
+    for (const left of [1380, 880, 0]) expect(await as(uid, 'my_tier_coins', { p_plot: plot })).toBe(left);
     await expect(as(uid, 'my_tier_coins', { p_plot: plot })).rejects.toThrow('max_tier');
     await expect(sql('update plot_state set tier = 6 where plot_id = $1', [plot])).rejects.toThrow(/tier_check/);
   });
@@ -166,7 +166,7 @@ describe('uy bezash va sovg‘a', () => {
     await sql('update plot_state set tier = 5 where owner = $1', [uid]);
     await as(uid, 'my_buy_decor_coins', { p_id: 'special_peacock' });
     await expect(as(uid, 'my_buy_decor_coins', { p_id: 'special_peacock' })).rejects.toThrow('sold_out');
-    expect(await as(uid, 'my_profile')).toMatchObject({ coins: 98000 }); // 15-qadam: 2 000 tanga
+    expect(await as(uid, 'my_profile')).toMatchObject({ coins: 99000 }); // 49-qadam: 1 000 tanga
   });
 
   test('uyni sovg‘a qilish yo‘q (faqat bezak sovg‘asi)', async () => {
@@ -217,15 +217,15 @@ describe('buyurtma va to‘lov', () => {
       const o = (await as(uid, 'my_order', { p_kind: kind, p_payload: payload })) as { id: string };
       return as(a, 'admin_order', { p_id: o.id, p_action: 'paid' });
     };
-    expect(await as(uid, 'my_quote', { p_kind: 'tier', p_payload: { plot, tier: 3 } })).toBe(40000);
+    expect(await as(uid, 'my_quote', { p_kind: 'tier', p_payload: { plot, tier: 3 } })).toBe(20000); // 49: so'mdagi narxlar ham yarmi
     await expect(as(uid, 'my_quote', { p_kind: 'tier', p_payload: { plot, tier: 11 } })).rejects.toThrow('bad_format');
     await expect(as(uid, 'my_quote', { p_kind: 'tier', p_payload: { plot, tier: 6 } })).rejects.toThrow('bad_format');
-    expect(await as(uid, 'my_quote', { p_kind: 'tier', p_payload: { plot, tier: 5 } })).toBe(110000);
+    expect(await as(uid, 'my_quote', { p_kind: 'tier', p_payload: { plot, tier: 5 } })).toBe(55000);
     expect(await pay('tier', { plot, tier: 3 })).toBe('paid');
     await expect(as(uid, 'my_order', { p_kind: 'tier', p_payload: { plot, tier: 2 } })).rejects.toThrow('bad_format');
     expect(await pay('label', { plot, label: 'gold' })).toBe('paid');
     // Pulga — level cheklovisiz (E qism).
-    expect(await as(uid, 'my_quote', { p_kind: 'decor', p_payload: { id: 'avto_sedan' } })).toBe(20000);
+    expect(await as(uid, 'my_quote', { p_kind: 'decor', p_payload: { id: 'avto_sedan' } })).toBe(10000);
     expect(await pay('tier', { plot, tier: 5 })).toBe('paid');
     expect(await pay('decor', { id: 'avto_sedan' })).toBe('paid');
     expect(await pay('street_name', { street: 1, name: "Bog'ishamol" })).toBe('paid');

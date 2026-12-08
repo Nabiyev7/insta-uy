@@ -136,7 +136,7 @@ Kottejlar (42-qadamdan nomi): zamonaviy kottej, tog' kotteji va ichki hovlili ko
 
 ## Premium bezaklar (31-qadam)
 
-7 ta bezak faqat Telegram Stars bilan (60–120 ⭐): vertolyot va maydoncha, ochiq havodagi kinoteatr, raqs maydonchasi va DJ, havo shari, neon nik yozuvi, mushakbozlik, prozhektorlar.
+7 ta bezak faqat Telegram Stars bilan (30–60 ⭐, 49-qadamdan): vertolyot va maydoncha, ochiq havodagi kinoteatr, raqs maydonchasi va DJ, havo shari, neon nik yozuvi, mushakbozlik, prozhektorlar.
 
 - **Manba:** `blender/uslub-v2.blend` → sahna "Premium bezaklar", kolleksiyalar `B1_vertolyot` … `B7_mushak` (12×12 m maydon markazida).
 - **Modellar:** `npm run models` → `blender/scripts/kit_pdecor.py` → `premium-kit.glb` ga qo'shiladi (sayt faqat shunday bezak bo'lsa yuklaydi) va `packages/shared/data/premium-decor.json` (o'lcham, harakatli qismlar). Chegara: doimiy qism + harakatlar ≤ 1350 uchburchak (lyuks × 1,5), salyut alohida.

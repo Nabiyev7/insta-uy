@@ -29,15 +29,15 @@ export interface PdecorInfo {
 interface PdecorData { readonly size: PdecorInfo['size']; readonly center: PdecorInfo['center']; readonly height: number; readonly tris: number; readonly fx: readonly PdecorFx[] }
 const RAW = data as Readonly<Record<PdecorCode, PdecorData>>;
 
-/** Egasi tasdiqlagan narxlar (60–120 ⭐), qimmatidan arzoniga. */
+/** Egasi tasdiqlagan narxlar (49-qadamdan: 30–60 ⭐), qimmatidan arzoniga. */
 const NAMES: readonly (readonly [PdecorCode, string, string, number, PdecorGroup])[] = [
-  ['vertolyot', 'Vertolyot va maydoncha', 'Вертолёт с площадкой', 120, 'obro'],
-  ['kino', 'Ochiq havodagi kinoteatr', 'Кинотеатр под открытым небом', 110, 'dost'],
-  ['raqs', 'Raqs maydonchasi va DJ', 'Танцпол с диджеем', 100, 'dost'],
-  ['shar', 'Havo shari', 'Воздушный шар', 90, 'obro'],
-  ['neon', 'Neon nik yozuvi', 'Неоновая вывеска с ником', 80, 'obro'],
-  ['mushak', 'Mushakbozlik', 'Фейерверк', 70, 'dost'],
-  ['prozhektor', 'Prozhektorlar', 'Прожекторы', 60, 'obro'],
+  ['vertolyot', 'Vertolyot va maydoncha', 'Вертолёт с площадкой', 60, 'obro'],
+  ['kino', 'Ochiq havodagi kinoteatr', 'Кинотеатр под открытым небом', 55, 'dost'],
+  ['raqs', 'Raqs maydonchasi va DJ', 'Танцпол с диджеем', 50, 'dost'],
+  ['shar', 'Havo shari', 'Воздушный шар', 45, 'obro'],
+  ['neon', 'Neon nik yozuvi', 'Неоновая вывеска с ником', 40, 'obro'],
+  ['mushak', 'Mushakbozlik', 'Фейерверк', 35, 'dost'],
+  ['prozhektor', 'Prozhektorlar', 'Прожекторы', 30, 'obro'],
 ];
 const BIG: ReadonlySet<PdecorCode> = new Set(['vertolyot', 'kino']);
 export const PDECOR: readonly PdecorInfo[] = NAMES.map(([code, uz, ru, stars, group]) => ({
@@ -45,8 +45,8 @@ export const PDECOR: readonly PdecorInfo[] = NAMES.map(([code, uz, ru, stars, gr
 }));
 export const pdecorById = (id: string | null | undefined): PdecorInfo | undefined => PDECOR.find((d) => d.id === id);
 export const isPdecor = (id: string): boolean => id.startsWith('pb_');
-export const PDECOR_MIN_STARS = 60;
-export const PDECOR_MAX_STARS = 120;
+export const PDECOR_MIN_STARS = 30;
+export const PDECOR_MAX_STARS = 60;
 /** Hovlidagi katta nuqta (old hovli, chapda) — premium bezaklar shu yerga; neon — tomga. */
 export const PDECOR_SPOT = 'old_hovli_chap';
 export const PDECOR_ROOF = 'roof';

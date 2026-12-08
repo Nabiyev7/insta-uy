@@ -267,7 +267,7 @@ const runFlows = async ({ browser, server, viewport, lang, step }) => {
     await raise(page, tgId, 1, -coins);
     await reload(1);
     await openMine();
-    await sheet.getByText(T.needMore.replace('{n}', '150')).waitFor();
+    await sheet.getByText(T.needMore.replace('{n}', '80')).waitFor();
     await sheet.getByRole('button', { name: T.addCoins }).click();
     await heading(T.coins);
     await raise(page, tgId, 1, 150);

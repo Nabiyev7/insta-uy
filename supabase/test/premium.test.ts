@@ -63,8 +63,8 @@ describe('premium (to‘lov yoqilgan)', () => {
 
   test('premium uy: darhol tanlangan level, bir nechta; villa qimmatroq', async () => {
     const { uid } = await user();
-    expect(await as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot: await freePlot(), tier: 3 } })).toBe(30000);
-    expect(await as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot: await freePlot(), tier: 5 } })).toBe(60000);
+    expect(await as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot: await freePlot(), tier: 3 } })).toBe(15000); // 49: yarmi
+    expect(await as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot: await freePlot(), tier: 5 } })).toBe(30000);
     await expect(as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot: await freePlot(), tier: 6 } })).rejects.toThrow('bad_format');
     for (const tier of [5, 3]) {
       const plot = await freePlot();
@@ -73,14 +73,14 @@ describe('premium (to‘lov yoqilgan)', () => {
       expect((await sql('select tier, status, is_free from plot_state where plot_id = $1', [plot]))[0]).toEqual({ tier, status: 'owned', is_free: false });
     }
     const villa = (await sql("select id from plots p where type = 'villa' and district_id in (select id from districts where is_open) and not exists (select 1 from plot_state s where s.plot_id = p.id) limit 1"))[0];
-    if (villa) await expect(as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot: villa.id, tier: 3 } })).resolves.toBeGreaterThanOrEqual(70000);
+    if (villa) await expect(as(uid, 'my_quote', { p_kind: 'plot', p_payload: { plot: villa.id, tier: 3 } })).resolves.toBeGreaterThanOrEqual(35000);
   });
 
   test('pulga olingan bezak 1-level uyda: pulli nuqtaga qo‘yiladi, tangaga olingani — yo‘q', async () => {
     const { uid } = await user();
     const plot = await freePlot();
     await as(uid, 'my_claim', { p_plot: plot });
-    expect(await as(uid, 'my_quote', { p_kind: 'decor', p_payload: { id: 'avto_sedan' } })).toBe(20000);
+    expect(await as(uid, 'my_quote', { p_kind: 'decor', p_payload: { id: 'avto_sedan' } })).toBe(10000); // 49: yarmi
     const o = await as<Row>(uid, 'my_order', { p_kind: 'decor', p_payload: { id: 'avto_sedan' } });
     await pay(o.id as string, o.amount as number);
     expect(await as(uid, 'my_paid_decor')).toEqual({ avto_sedan: 1 });
@@ -101,7 +101,7 @@ describe('premium (to‘lov yoqilgan)', () => {
     await sql('update profiles set coins = 5000 where user_id = $1', [uid]);
     await expect(as(uid, 'my_salute_coins', { p_text: 'https://reklama.uz' })).rejects.toThrow('no_links');
     const r = await as<Row>(uid, 'my_salute_coins', { p_text: 'Tug‘ilgan kuning bilan!' });
-    expect(r.coins).toBe(4000); // 15-qadam: salyut 1 000 tanga
+    expect(r.coins).toBe(4500); // 49-qadam: salyut 500 tanga
     expect(await svc('api_salute')).toMatchObject({ text: 'Tug‘ilgan kuning bilan!' });
     const o = await as<Row>(uid, 'my_order', { p_kind: 'salute', p_payload: { text: 'Ikkinchi salyut' } });
     await pay(o.id as string, o.amount as number);
@@ -126,12 +126,12 @@ describe('premium (to‘lov yoqilgan)', () => {
 });
 
 describe('Stars chegarasi va premium uy bayroqchasi', () => {
-  test('kurs bo‘yicha 50 ⭐ dan arzon tovar Stars’da sotilmaydi', async () => {
+  test('kurs bo‘yicha 25 ⭐ (starsMin, 49) dan arzon tovar Stars’da sotilmaydi', async () => {
     await flag('payments_enabled', true);
     const { tg } = await user();
-    // gul_zor: 5 000 so'm → 25 ⭐ < 50
+    // gul_zor: 2 500 so'm → 13 ⭐ < 25
     await expect(svc('svc_stars_order', { p_telegram: tg, p_kind: 'decor', p_payload: { id: 'gul_zor' } })).rejects.toThrow('stars_unavailable');
-    expect(await svc('svc_stars_order', { p_telegram: tg, p_kind: 'salute', p_payload: { text: 'Salom' } })).toMatchObject({ stars: 50 });
+    expect(await svc('svc_stars_order', { p_telegram: tg, p_kind: 'salute', p_payload: { text: 'Salom' } })).toMatchObject({ stars: 25 }); // salyut 5 000 so'm
   });
   test('premium_house_enabled=false: pulga uchastka sotilmaydi (sayt ham, bot ham)', async () => {
     await flag('premium_house_enabled', false);

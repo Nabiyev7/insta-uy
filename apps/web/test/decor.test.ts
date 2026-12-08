@@ -149,10 +149,10 @@ describe('yangi bezaklar', () => {
         expect(priceCoins >= lo && priceCoins <= hi, id).toBe(true);
       }
     };
-    // 15-qadam: hamma narx × 0,5.
-    range(['daraxt_olma', 'daraxt_orik', 'daraxt_gilos', 'daraxt_archa', 'daraxt_palma', 'gul_zor', 'gul_kamar'], 50, 150);
-    range(['dam_besedka', 'dam_mangal', 'dam_stol', 'suv_hovuz'], 200, 400);
-    range(['avto_sedan', 'avto_krossover', 'avto_sport', 'dam_basseyn'], 500, 1250);
+    // 15-qadam: hamma narx × 0,5; 49-qadam: yana × 0,5.
+    range(['daraxt_olma', 'daraxt_orik', 'daraxt_gilos', 'daraxt_archa', 'daraxt_palma', 'gul_zor', 'gul_kamar'], 25, 80);
+    range(['dam_besedka', 'dam_mangal', 'dam_stol', 'suv_hovuz'], 100, 200);
+    range(['avto_sedan', 'avto_krossover', 'avto_sport', 'dam_basseyn'], 250, 630);
   });
   test('mashina avtomobil yo‘li ustida turadi', () => {
     for (const tier of [5]) {
@@ -166,7 +166,7 @@ describe('yangi bezaklar', () => {
 
 describe('lyuks bezaklar', () => {
   const luxe = DECOR.filter((d) => LUXE_MODELS.has(d.model));
-  const PRICES = { lux_pavilyon: 4000, lux_gril: 2000, lux_basseyn: 5000, lux_favvora: 3000, lux_bog: 2500, lux_limuzin: 6000, lux_superkar: 7500, lux_jip: 5000, lux_daraxt: 1500 };
+  const PRICES = { lux_pavilyon: 2000, lux_gril: 1000, lux_basseyn: 2500, lux_favvora: 1500, lux_bog: 1250, lux_limuzin: 3000, lux_superkar: 3750, lux_jip: 2500, lux_daraxt: 750 }; // 49: yarmi
   test('9 tasi katalogda, tanga bilan 5-leveldan, promtdagi narxda', () => {
     expect(LUXE_LEVEL).toBe(5);
     expect(Object.fromEntries(luxe.map((d) => [d.id, d.priceCoins]))).toEqual(PRICES);

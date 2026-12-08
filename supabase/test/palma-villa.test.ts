@@ -1,5 +1,6 @@
 /** 41-qadam: Palma villalari (baza) — 39 bezak tangaga (narxlar JSON bilan bir xil), villa olish faqat ochiq + egasi-admin,
  *  bezak faqat o'z joyiga va faqat villa egasiga, har joyga 1 ta, almashtirilsa eskisi omborda, tekin pristan sotilmaydi. */
+import { halfPrice } from '../../packages/shared/src/pricing.ts';
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
@@ -51,7 +52,7 @@ describe('Palma villa bezaklari (katalog)', () => {
     }
     if (!json) return;
     expect(json.bezaklar.map((b) => [b.id, b.joy])).toEqual(PALMA_DECOR.map((d) => [d.id, d.spot]));
-    for (const b of json.bezaklar) if (b.narx_tanga !== undefined) expect(PALMA_DECOR.find((d) => d.id === b.id)?.coins, b.id).toBe(b.narx_tanga);
+    for (const b of json.bezaklar) if (b.narx_tanga !== undefined) expect(PALMA_DECOR.find((d) => d.id === b.id)?.coins, b.id).toBe(halfPrice(b.narx_tanga)); // 49: dizayn jadvalidagining yarmi
     expect(PALMA_SPOTS.map((s) => s.id)).toEqual(json.joylar.map((j) => j.id));
   });
 });

@@ -9,6 +9,7 @@ import { premiumTabs, type PremiumTab } from '../logic/shopTabs.ts';
 import { BotBuy } from './BotBuy.tsx';
 import { DesignShop } from './DesignHouses.tsx';
 import { starsFromUzs } from '../logic/stars.ts';
+import { STARS_MIN } from '../../../../packages/shared/src/pricing.ts';
 import { Icon } from './icons.tsx';
 import { DecorImage, Section, Sheet } from './kit.tsx';
 
@@ -16,9 +17,9 @@ const TAB_NAMES: Readonly<Record<PremiumTab, Key>> = { houses: 'ptHouses', decor
 const SOON: Readonly<Record<Exclude<PremiumTab, 'packs'>, Key>> = { houses: 'premiumSoonHouses', decor: 'premiumSoonDecor', cars: 'premiumSoonCars' };
 
 interface Pack { readonly coins: number; readonly bonus: number; readonly uzs: number; readonly stars?: number | null; readonly tag?: 'best' | 'popular' }
-/** Sozlama kelmaguncha: faqat Stars bilan sotiladigan 3 paket (15-qadam narxlari). */
+/** Sozlama kelmaguncha: faqat Stars bilan sotiladigan 3 paket (49-qadam narxlari: 15-qadamdagining yarmi). */
 const PACKS: readonly Pack[] = [
-  { coins: 5000, bonus: 0, uzs: 10000, stars: 50 }, { coins: 12000, bonus: 0, uzs: 20000, stars: 100, tag: 'popular' }, { coins: 28000, bonus: 0, uzs: 40000, stars: 200, tag: 'best' },
+  { coins: 5000, bonus: 0, uzs: 5000, stars: 25 }, { coins: 12000, bonus: 0, uzs: 10000, stars: 50, tag: 'popular' }, { coins: 28000, bonus: 0, uzs: 20000, stars: 100, tag: 'best' },
 ];
 
 function CoinPacks(): React.JSX.Element {
@@ -64,9 +65,9 @@ function PremiumGood({ row, isPicked, onPick }: { readonly row: CatalogRow; read
   const lang = useApp((s) => s.lang);
   // 31-qadam: premium bezakning tungi ko'rinishi — karta ustiga kelganda (telefonda — bosib turganda).
   const hasNight = isPdecor(row.id);
-  // Bot bilan bir xil: 50 yulduzdan (starsMin) kam bo'lsa Stars narxi ko'rsatilmaydi.
+  // Bot bilan bir xil: 25 yulduzdan (starsMin) kam bo'lsa Stars narxi ko'rsatilmaydi.
   const stars = starsFromUzs(row.uzs, setting<{ readonly starsRate?: number }>('premium', {}).starsRate);
-  const starsMin = setting<{ readonly starsMin?: number }>('premium', {}).starsMin ?? 50;
+  const starsMin = setting<{ readonly starsMin?: number }>('premium', {}).starsMin ?? STARS_MIN;
   return (
     <button type="button" className="good premium" aria-label={row[lang]} aria-pressed={isPicked} data-id={row.id} onClick={onPick}>
       <span className={`frame${hasNight ? ' has-night' : ''}`}><DecorImage model={row.model} />

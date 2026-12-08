@@ -242,7 +242,7 @@ try {
     await admin.getByRole('tab', { name: /Arxiv/ }).click();
     await table.getByText('car_sedan', { exact: true }).waitFor();
     await admin.getByRole('tab', { name: /^Bezaklar/ }).click();
-    // Narx joyida: 40 → 60, level avtomatik (1 → 1).
+    // Narx joyida: 20 → 60 (49-qadam narxlari).
     const price = admin.getByLabel("Tosh yo'lak: tanga narxi");
     await price.fill('60');
     await price.blur();
@@ -256,7 +256,7 @@ try {
     await admin.getByLabel("O‘zbekcha").fill('Yosh anor');
     await admin.getByLabel('Ruscha').fill('Молодой гранат');
     await admin.getByLabel('Kategoriya (joy nuqtalari shundan)').selectOption('tree');
-    await admin.getByLabel('Tanga narxi').fill('300');
+    await admin.getByLabel('Tanga narxi').fill('150'); // 49: ≤160 → 3-level
     await admin.getByRole('option', { name: 'Avto (3-level)' }).waitFor({ state: 'attached' });
     await admin.locator('.shop-card').getByText('3-leveldan').waitFor();
     await admin.screenshot({ path: path.join(docs, 'admin-yangi-tovar.png') });
@@ -269,7 +269,7 @@ try {
     await admin.getByLabel('Chegirma, %').fill('30');
     await admin.getByRole('button', { name: "Qo‘yish" }).click();
     await table.getByText('−30%').waitFor();
-    assert.equal((await call('api_catalog', {}, null)).find((c) => c.id === 'yosh_anor').coins, 210);
+    assert.equal((await call('api_catalog', {}, null)).find((c) => c.id === 'yosh_anor').coins, 100); // 150 × 0,7 = 105 → 100
     await shot(admin, 'admin-decor');
   });
 

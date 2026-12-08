@@ -60,7 +60,7 @@ try {
   });
   check(await cards.count() === 3, 'uchastka oynasida 3 ta dizayn kartasi');
   const prices = await cards.locator('.design-price').allTextContents();
-  check(prices.map((p) => p.replace(/\D/g, '')).join(',') === '150,150,100', `narxlar 150/150/100 ⭐ (${prices.join(' | ')})`);
+  check(prices.map((p) => p.replace(/\D/g, '')).join(',') === '75,75,50', `narxlar (49) 75/75/50 ⭐ (${prices.join(' | ')})`);
   await page.waitForFunction(() => [...document.querySelectorAll('.design-card img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 15_000 });
   await shot(page, 'uchastka-oynasi');
 
@@ -87,7 +87,7 @@ try {
   const inv = r.sent.map((m) => m.text).find((t) => t.startsWith('invoice:'));
   check(Boolean(inv), `botda hisob-faktura: ${inv}`);
   const [, order, stars, title] = inv.split(':');
-  check(stars === '150' && title === 'Zamonaviy kottej', 'hisob-faktura: 150 ⭐, "Zamonaviy kottej"');
+  check(stars === '75' && title === 'Zamonaviy kottej', 'hisob-faktura: 75 ⭐, "Zamonaviy kottej"');
   await bot({ pre_checkout_query: { id: 'pc1', from, currency: 'XTR', total_amount: Number(stars), invoice_payload: order } });
   await bot({ message: { message_id: 3, from, chat: { id: TG, type: 'private' }, successful_payment: { currency: 'XTR', total_amount: Number(stars), invoice_payload: order, telegram_payment_charge_id: `e2e-${Date.now()}` } } });
 
@@ -112,7 +112,7 @@ try {
   await page.getByRole('tab', { name: 'Premium' }).click();
   await page.getByRole('tab', { name: 'Uylar' }).click();
   await page.locator('.design-card').first().waitFor({ timeout: 10_000 });
-  check(await page.locator('.design-card').count() === 3, 'do‘konda 3 ta dizayn kartasi');
+  check(await page.locator('.design-card:not(.palma-villas .design-card)').count() === 3, 'do‘konda 3 ta kottej kartasi (Palma villalari alohida)');
   await shot(page, 'dokon');
 
   // Kunduzi va kechasi: uchala dizayn yonma-yon villa uchastkalarida (ko'rish holatida), kamera aniq joyda.

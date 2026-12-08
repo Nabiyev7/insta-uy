@@ -17,7 +17,8 @@ const SUPABASE_STUB = `
 
 export type DbRole = 'anon' | 'authenticated' | 'service_role';
 
-export const openDb = async (dataDir?: string): Promise<PGlite> => {
+/** `until` — shu nomdan boshlanadigan migratsiyadan oldin to'xtaydi (test: "oldin/keyin" solishtirish uchun). */
+export const openDb = async (dataDir?: string, { until }: { readonly until?: string } = {}): Promise<PGlite> => {
   const db = new PGlite(dataDir);
   await db.waitReady;
   const { rows } = await db.query<{ n: number }>("select count(*)::int as n from pg_namespace where nspname = 'auth'");
@@ -28,6 +29,7 @@ export const openDb = async (dataDir?: string): Promise<PGlite> => {
   // Hisob yuritilmasdan oldin yaratilgan baza: 0008 gacha hammasi qo'llangan.
   const isLegacy = !isNew && done.size === 0;
   for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
+    if (until && file >= until) break;
     if (done.has(file)) continue;
     const isApplied = isLegacy && file <= LEGACY_LAST;
     try {

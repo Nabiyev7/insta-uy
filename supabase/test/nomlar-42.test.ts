@@ -11,7 +11,7 @@ let db: PGlite;
 type Row = Record<string, unknown>;
 const sql = async (q: string, p: unknown[] = []): Promise<Row[]> => (await db.query<Row>(q, p)).rows;
 const as = (uid: string, fn: string, args: Row = {}): Promise<unknown> => rpc(db, 'authenticated', uid, fn, args);
-const NAMES = [['p_villa', 'Zamonaviy kottej', 'Современный коттедж', 150], ['p_shale', 'Tog‘ kotteji', 'Горный коттедж', 150], ['p_saroy', 'Ichki hovlili kottej', 'Коттедж с внутренним двором', 100]];
+const NAMES = [['p_villa', 'Zamonaviy kottej', 'Современный коттедж', 75], ['p_shale', 'Tog‘ kotteji', 'Горный коттедж', 75], ['p_saroy', 'Ichki hovlili kottej', 'Коттедж с внутренним двором', 50]]; // 49: narxlar yarmi
 
 let admin = '';
 beforeAll(async () => {

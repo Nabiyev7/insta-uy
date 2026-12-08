@@ -19,7 +19,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(out, `sayt-pb-${n
 const bot = (update) => fetch(`${API}/dev/telegram`, { method: 'POST', body: JSON.stringify(update) }).then((r) => r.json());
 const from = { id: TG, first_name: 'Sinov' };
 const ITEMS = ['vertolyot', 'kino', 'raqs', 'shar', 'neon', 'mushak', 'prozhektor'];
-const STARS = { vertolyot: 120, kino: 110, raqs: 100, shar: 90, neon: 80, mushak: 70, prozhektor: 60 };
+const STARS = { vertolyot: 60, kino: 55, raqs: 50, shar: 45, neon: 40, mushak: 35, prozhektor: 30 }; // 49: yarmi
 let msg = 10;
 /** Bot orqali to'liq xarid: /start buy_… → hisob-faktura → pre_checkout → to'lov. */
 const buyInBot = async (code) => {

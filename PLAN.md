@@ -133,7 +133,7 @@ Texnologiya: **Remotion** yoki headless brauzer (Playwright) bilan 3D sahnani yo
 - Variant B (rasmiy): Payme/Click biznes — YaTT yoki firma kerak, % komissiya.
 - Kod boshidanoq ikkala variantni qo'llashi kerak (payment provider interfeysi).
 - **Telegram Stars** (bot orqali): `/dokon` yoki saytdagi yulduzli tugma (`?start=buy_<kod>`) → hisob-faktura → `successful_payment` → darhol bajariladi. Narx yulduzda: so'm / `premium.starsRate` (200).
-- Pulga sotiladi: tanga paketlari (5 ta; 1–2-paket faqat karta, Stars kamida 50 ⭐), premium uy (**hozircha yopiq** — `premium_house_enabled=false`, keyin egasi bilan qayta loyihalanadi), bezaklar **level cheklovisiz** (1–4-level uylarda pulli bezak nuqtalari: garaj oldi, old hovli, darvoza yoni, burchaklar), salyut (24 soat), noyob nik joylari (keyin). Hamma to'lov avtomatik tasdiqlanadi, `payments` jadvalida; admin qaytaradi (Stars — Telegram orqali).
+- Pulga sotiladi: tanga paketlari (5 ta; 1–2-paket faqat karta, Stars kamida 25 ⭐ — 49-qadamdan), premium uy (**hozircha yopiq** — `premium_house_enabled=false`, keyin egasi bilan qayta loyihalanadi), bezaklar **level cheklovisiz** (1–4-level uylarda pulli bezak nuqtalari: garaj oldi, old hovli, darvoza yoni, burchaklar), salyut (24 soat), noyob nik joylari (keyin). Hamma to'lov avtomatik tasdiqlanadi, `payments` jadvalida; admin qaytaradi (Stars — Telegram orqali).
 - **`payments_enabled=false`** turganida saytdagi pul tugmalari "Tez kunda", bot "tez kunda" deydi.
 - Yosh chegarasi qo'yilmaydi.
 
@@ -260,6 +260,8 @@ cityland-uz/
 **48 (2026-12-08, SAYTDA v-595322a):** admin panel — yangi "Palma villalari" bo'limi (124 uchastka: egasi, dizayn, bezaklar, sana; qidiruv; villa berish tekin, bo'shatish, egasini almashtirish — bezaklar egasining omborida qoladi, jurnalga), "Bezaklar"da "Palma villa" kategoriyasi (joyi 22 dan, narx, yoqish, chegirma; level yo'q), sozlama matnlari (`palma_villas_open`, `password_login`), Statistikada Palma (villalar, Stars, bezaklar) va minora lotlari (yopiq), yangi "Minora ekrani" (`minora_led`: o'chirish, qo'lda niklar navbat bo'sh paytda aylanadi, so'nggi hodisalar); baza 0059; rasmlar `docs/chat/admin-48/`, e2e `admin-48.mjs`.
 
 **46 — sayt kliplari (2026-12-08, lokal, saytga chiqmaydi):** reklama videosi uchun 7 ta ovozsiz klip (1080×1920, 30 fps) lokal "Hammasi ochiq" saytdan kadrma-kadr: shahar, qurilish, bezash, do'stlar, minora + Palma, tunnel, yakun → `video/out/46/` (+ `s1..s7.jpg`). `?video=1` → `__video.scene/sceneFrame` (virtual soat, `director.isBare` — niksiz, yozuvsiz); `npx tsx video/src/sahnalar.ts`. Montaj — chatda.
+
+**49 (2026-12-08):** hamma narx 2 baravar arzon — bitta migratsiya 0060: tanga (bezaklar, to'plamlar, uy leveli 80/250/500/880, salyut 500, nik lavhasi, Palma bezaklari), Stars (kottejlar 75/75/50, Palma villalari 75/50, premium bezaklar 30–60, paketlar 5 000 → 25 ⭐ · 12 000 → 50 ⭐ · 28 000 → 100 ⭐), so'm narxlari ham yarmi; `starsMin` 25; mukofotlar, chegirma foizlari, levellar va eski buyurtmalar o'zgarmadi (level chegaralari 40/80/160/360); sayt, bot, admin bir xil narx (test `narx-49`), rasmlar `docs/chat/narx-49/`.
 
 **Ish tartibi:** hammasi avval lokalda yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda. **Navbat:** 33 reels (egasi fikri kutilmoqda).
 

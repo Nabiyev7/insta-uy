@@ -45,7 +45,7 @@ function CoinSettings(): React.JSX.Element {
 }
 
 interface Pack { coins: number; bonus: number; uzs: number; stars: number | null; tag?: string }
-/** Tanga paketlari: qo'shish, o'chirish, narx (so'm va Stars alohida; Stars bo'sh — faqat karta, 50 ⭐ dan kam bo'lmasin). */
+/** Tanga paketlari: qo'shish, o'chirish, narx (so'm va Stars alohida; Stars bo'sh — faqat karta, 25 ⭐ dan kam bo'lmasin (49-qadam)). */
 function Packs(): React.JSX.Element {
   const { isBusy, run } = useAction();
   const { data, error, reload } = useLoad(() => rpc<Record<string, unknown>>('admin_settings'));
@@ -64,7 +64,7 @@ function Packs(): React.JSX.Element {
           <label>Tanga<input className="input" type="number" min={1} value={p.coins} onChange={(e) => edit(i, { coins: num(e.target.value) })} /></label>
           <label>Bonus<input className="input" type="number" min={0} value={p.bonus} onChange={(e) => edit(i, { bonus: num(e.target.value) })} /></label>
           <label>So‘m<input className="input" type="number" min={1} value={p.uzs} onChange={(e) => edit(i, { uzs: num(e.target.value) })} /></label>
-          <label>Stars (bo‘sh — faqat karta)<input className="input" type="number" min={50} value={p.stars ?? ''} onChange={(e) => edit(i, { stars: e.target.value === '' ? null : num(e.target.value) })} /></label>
+          <label>Stars (bo‘sh — faqat karta)<input className="input" type="number" min={25} value={p.stars ?? ''} onChange={(e) => edit(i, { stars: e.target.value === '' ? null : num(e.target.value) })} /></label>
           <label>Belgi<select className="input" value={p.tag ?? ''} onChange={(e) => edit(i, { tag: e.target.value || undefined })}><option value="">—</option><option value="popular">Ommabop</option><option value="best">Eng foydali</option></select></label>
           <Btn kind="danger" onClick={() => setPacks(packs.filter((_, k) => k !== i))}>O‘chirish</Btn>
         </div>

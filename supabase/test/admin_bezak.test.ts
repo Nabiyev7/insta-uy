@@ -31,8 +31,8 @@ describe('admin: Bezaklar', () => {
   });
   test('ommaviy: narx +20% (yaxlitlanadi, avto level ham), avto levelga qaytarish, yashirish/ko‘rsatish, arxiv', async () => {
     expect(await as(admin, 'admin_decor_bulk', { p_ids: ['pet_dog', 'pet_sheep'], p_action: 'price_pct', p_value: 20 })).toBe(2);
-    expect(await one('pet_dog')).toMatchObject({ price_coins: 130 });
-    expect(await one('pet_sheep')).toMatchObject({ price_coins: 140 });
+    expect(await one('pet_dog')).toMatchObject({ price_coins: 70 }); // 49: 60 × 1,2 = 72 → 70
+    expect(await one('pet_sheep')).toMatchObject({ price_coins: 70 });
     await as(admin, 'admin_decor_bulk', { p_ids: ['yard_tandir'], p_action: 'level_auto' });
     expect(await one('yard_tandir')).toMatchObject({ level_auto: true, min_level: 2 });
     await as(admin, 'admin_decor_bulk', { p_ids: ['pet_hens'], p_action: 'hide' });
@@ -45,7 +45,7 @@ describe('admin: Bezaklar', () => {
     await expect(as(admin, 'admin_decor_bulk', { p_ids: ['pet_dog'], p_action: 'boshqa' })).rejects.toThrow('bad_format');
   });
   test('yangi tovar: model + nom + kategoriya (joy nuqtalari kategoriyadan) + narx → level avtomatik; jurnalda', async () => {
-    await as(admin, 'admin_decor_save', { p: { id: 'yangi_skameyka', model_id: 'yard_sori', name_uz: 'Skameyka', name_ru: 'Скамейка', price_coins: 300, price_uzs: 0, slot: 'tree', is_new: true } });
+    await as(admin, 'admin_decor_save', { p: { id: 'yangi_skameyka', model_id: 'yard_sori', name_uz: 'Skameyka', name_ru: 'Скамейка', price_coins: 150, price_uzs: 0, slot: 'tree', is_new: true } });
     expect(await one('yangi_skameyka')).toMatchObject({ slot: 'tree', spots: ['corner', 'right', 'left'], min_level: 3, level_auto: true, is_active: true, is_archived: false });
     await expect(as(admin, 'admin_decor_save', { p: { id: 'yangi_skameyka', slot: 'yoq' } })).rejects.toThrow('bad_format');
     const log = (await sql("select action from audit_log where action like 'decor:%' or action like 'discount:%'")).map((r) => r.action);

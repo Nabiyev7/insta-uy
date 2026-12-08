@@ -97,10 +97,10 @@ export const applyCopy = async (db: PGlite, copy: Copy, isServer: boolean): Prom
 export const OPEN_FLAGS = ['premium_designs_enabled', 'premium_house_enabled', 'palma_villas_open'] as const;
 /** 44: faqat lokal bazada — har qanday akkaunt "Olish (lokal)" (admin xaridi). Serverda bu kalit yo'q (migratsiya qo'shmaydi). */
 export const LOCAL_ALL_OPEN = 'local_all_open';
-/** 44: Palma villa narxlari sukuti (0057 migratsiyasi bilan bir xil — `server/test/lokal38b.test.ts` solishtiradi).
+/** 44: Palma villa narxlari sukuti (0057 + 0060 (49: yarmi) migratsiyalari bilan bir xil — `server/test/lokal38b.test.ts` solishtiradi).
  *  Lokal bazada yo'qolgan bo'lsa (eski nusxa tiklangan) — "Hammasi ochiq" qayta qo'yadi. */
 export const DEFAULT_VILLAS = ['V01', 'V02', 'V03', 'V04', 'V05', 'V06', 'V07', 'V08', 'V09', 'V10']
-  .map((id) => ({ id, stars: ['V01', 'V04', 'V05', 'V08'].includes(id) ? 150 : 100, enabled: true }));
+  .map((id) => ({ id, stars: ['V01', 'V04', 'V05', 'V08'].includes(id) ? 75 : 50, enabled: true }));
 /** `private.in_season` — 0014 migratsiyasidagi asl ko'rinishi ("serverdek" ga qaytganda tiklanadi). */
 const IN_SEASON_ORIGINAL = `create or replace function private.in_season(p_from date, p_to date, p_now date default current_date) returns boolean language sql stable set search_path = '' as $$
   select case when p_from is null or p_to is null then true

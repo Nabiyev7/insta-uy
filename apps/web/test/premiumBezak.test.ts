@@ -37,8 +37,8 @@ describe('modellar (premium-kit.glb)', () => {
       expect((tris.get(d.model) ?? 0) + fx, d.id).toBeLessThanOrEqual(1350);
     }
   });
-  test('narxlar 60–120 ⭐, guruhlar: Obro‘ va Do‘stlar bilan', () => {
-    expect(PDECOR.map((d) => d.stars)).toEqual([120, 110, 100, 90, 80, 70, 60]);
+  test('narxlar (49: yarmi) 30–60 ⭐, guruhlar: Obro‘ va Do‘stlar bilan', () => {
+    expect(PDECOR.map((d) => d.stars)).toEqual([60, 55, 50, 45, 40, 35, 30]);
     expect(PDECOR.every((d) => d.stars >= PDECOR_MIN_STARS && d.stars <= PDECOR_MAX_STARS)).toBe(true);
     expect(PDECOR.filter((d) => d.group === 'dost').map((d) => d.code)).toEqual(['kino', 'raqs', 'mushak']);
     expect(decorOf('pb_neon')?.spots).toEqual(['roof']);

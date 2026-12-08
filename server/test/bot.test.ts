@@ -345,12 +345,12 @@ describe('6f: premium xaridi botda (buy_<kod>)', () => {
 });
 
 describe('45: Palma villa — saytdagi "Botda sotib olish" havolasi (buy_hv_<uchastka>_<V..>, uchastkada chiziqcha)', () => {
-  test('oddiy odam — darhol Stars hisob-fakturasi (buyurtma 100 ⭐); egasi-admin — "Olish (admin)" → villa uniki', async () => {
+  test('oddiy odam — darhol Stars hisob-fakturasi (buyurtma 50 ⭐ — 49: yarmi); egasi-admin — "Olish (admin)" → villa uniki', async () => {
     await db.query("update settings set value = 'true' where key in ('payments_enabled', 'payments_stars', 'palma_villas_open')");
     await newUser(4960, 'villa_xaridor');
     await say(4960, '/start buy_hv_PO-B04-08_V02');
     const order = (await db.query<{ kind: string; pay_amount: number }>("select o.kind, o.pay_amount from orders o join profiles p on p.user_id = o.user_id where p.telegram_id = 4960")).rows;
-    expect(order).toEqual([{ kind: 'villa', pay_amount: 100 }]);
+    expect(order).toEqual([{ kind: 'villa', pay_amount: 50 }]);
     await say(5000, '/start buy_hv_PO-B04-07_V08');
     expect(last().buttons?.map((b) => b.data)).toEqual(['abuy:hv_PO-B04-07_V08']);
     await tap(5000, 'abuy:hv_PO-B04-07_V08');

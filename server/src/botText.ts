@@ -98,7 +98,7 @@ const T = {
   shareText: ['Men CityLand UZ’da uy oldim — sen ham bepul ol 👉', 'Я получил дом в CityLand UZ — получи и ты бесплатно 👉'],
   // ---------- Do'kon (Stars) ----------
   shop: ['🛍 Do‘kon\nTanga paketlari va premium tovarlar — Telegram Stars bilan. Kichik paketlar va oddiy bezaklar — saytda.', '🛍 Магазин\nПакеты монет и премиум-товары — за Telegram Stars. Маленькие пакеты и обычный декор — на сайте.'],
-  btnSalute: ['🎆 Salyut — 50⭐', '🎆 Салют — 50⭐'],
+  btnSalute: ['🎆 Salyut — {n}⭐', '🎆 Салют — {n}⭐'],
   packBest: [' · Eng foydali', ' · Самый выгодный'],
   packPopular: [' · Ommabop', ' · Популярный'],
   payOff: ['⏳ To‘lovlar tez kunda ochiladi. Hozircha tanga bilan oling.', '⏳ Оплата скоро откроется. Пока используйте монеты.'],

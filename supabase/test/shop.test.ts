@@ -63,11 +63,11 @@ describe('to‘plamlar', () => {
     const { uid } = await house(5);
     const set = (await anon<Row[]>('api_sets')).find((s) => s.id === 'dam_olish')!;
     expect([...(set.items as string[])].sort()).toEqual(['dam_besedka', 'dam_mangal', 'gul_zor', 'yard_hammock']);
-    // 15-qadam: yangi narxlar (300 + 80 + 120 + 200) dan 20% chegirma, yaxlitlangan.
-    const full = 300 + 80 + 120 + 200;
-    expect(set.coins).toBe(560);
-    expect(full * 0.8).toBe(560);
-    expect(await as(uid, 'my_buy_set_coins', { p_set: 'dam_olish' })).toBe(20_000 - 560);
+    // 49-qadam: narxlar (150 + 40 + 60 + 100) dan 20% chegirma, yaxlitlangan.
+    const full = 150 + 40 + 60 + 100;
+    expect(set.coins).toBe(280);
+    expect(full * 0.8).toBe(280);
+    expect(await as(uid, 'my_buy_set_coins', { p_set: 'dam_olish' })).toBe(20_000 - 280);
     for (const id of set.items as string[]) expect(await qty(uid, id)).toBe(1);
   });
   test('level yetmasa, tanga yetmasa, yopiq bo‘lsa — hech narsa berilmaydi', async () => {

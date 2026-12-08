@@ -32,21 +32,21 @@ describe('chegirma', () => {
   test('muddat ichida: katalogda yangi narx, eski narx va foiz; xarid serverdagi chegirmali narxda', async () => {
     const admin = await user('admin');
     expect(await as(admin, 'admin_discount_set', { p_ids: ['dam_stol'], p_pct: 30, p_starts: iso(-1), p_ends: iso(60) })).toBe(1);
-    expect(await item('dam_stol')).toMatchObject({ coins: 180, oldCoins: 250, sale: 30 });
+    expect(await item('dam_stol')).toMatchObject({ coins: 80, oldCoins: 120, sale: 30 }); // 49: narx yarmi, foiz o'sha
     const buyer = await withHouse(3);
     await as(buyer, 'my_buy_decor_coins', { p_id: 'dam_stol' });
-    expect(await coins(buyer)).toBe(10000 - 180);
+    expect(await coins(buyer)).toBe(10000 - 80);
   });
   test('muddat tashqarisida (hali boshlanmagan / tugagan) — eski narx', async () => {
     const admin = await user('admin');
     await as(admin, 'admin_discount_set', { p_ids: ['dam_mangal'], p_pct: 50, p_starts: iso(60), p_ends: iso(120) });
-    expect(await item('dam_mangal')).toMatchObject({ coins: 200 });
+    expect(await item('dam_mangal')).toMatchObject({ coins: 100 });
     expect(await item('dam_mangal')).not.toHaveProperty('sale');
     await sql("insert into decor_discounts (decor_id, pct, starts_at, ends_at) values ('dam_besedka', 40, now() - interval '2 hours', now() - interval '1 hour')");
-    expect(await item('dam_besedka')).toMatchObject({ coins: 300 });
+    expect(await item('dam_besedka')).toMatchObject({ coins: 150 });
     const buyer = await withHouse(3);
     await as(buyer, 'my_buy_decor_coins', { p_id: 'dam_mangal' });
-    expect(await coins(buyer)).toBe(10000 - 200);
+    expect(await coins(buyer)).toBe(10000 - 100);
   });
   test('bir tovarga bir vaqtda bitta; noto‘g‘ri foiz va muddat — rad; oddiy odam qo‘ya olmaydi', async () => {
     const admin = await user('admin');

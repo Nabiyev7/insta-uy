@@ -1,4 +1,5 @@
-/** 15-qadam (TUZATISH-6): narxlar × 0,5, yaxlitlash, to'plam, level, paketlar. Baza va mijoz qoidasi bir xil. */
+/** 15-qadam (TUZATISH-6): narxlar × 0,5, yaxlitlash, to'plam, level, paketlar. Baza va mijoz qoidasi bir xil.
+ *  49-qadam (0060): hamma narx yana × 0,5 — jadvaldagi "yangi" narx endi yana yarmi (`halfPrice`); level chegaralari ham yarmi. */
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, test } from 'vitest';
@@ -35,8 +36,8 @@ describe('egasi jadvali', () => {
     const db_ = Object.fromEntries((await sql('select id, price_coins from decor_catalog')).map((r) => [r.id, r.price_coins]));
     for (const t of TABLE) {
       expect(halfPrice(t.old), t.id).toBe(t.price);
-      expect(db_[t.id], t.id).toBe(t.price);
-      expect(DECOR.find((d) => d.id === t.id)?.priceCoins, t.id).toBe(t.price);
+      expect(db_[t.id], t.id).toBe(halfPrice(t.price));
+      expect(DECOR.find((d) => d.id === t.id)?.priceCoins, t.id).toBe(halfPrice(t.price));
     }
   });
   test('jadvalda yo‘q (arxiv) tovarlar ham shu qoida bilan', async () => {
@@ -44,24 +45,24 @@ describe('egasi jadvali', () => {
     for (const r of rows) expect(DECOR.find((d) => d.id === r.id)?.priceCoins, r.id as string).toBe(r.price_coins);
     expect(rows.length).toBeGreaterThanOrEqual(13);
   });
-  test('yangi tovar uchun level qoidasi (≤75 → 1, ≤150 → 2, ≤325 → 3, ≤725 → 4, undan qimmat va lux_* → 5; nik lavhasi — 1)', () => {
-    expect([40, 75, 76, 150, 151, 325, 326, 725, 726].map((c) => levelForPrice(c))).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5]);
+  test('yangi tovar uchun level qoidasi (49: ≤40 → 1, ≤80 → 2, ≤160 → 3, ≤360 → 4, undan qimmat va lux_* → 5; nik lavhasi — 1)', () => {
+    expect([20, 40, 41, 80, 81, 160, 161, 360, 361].map((c) => levelForPrice(c))).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5]);
     expect(levelForPrice(10, 'lux_yangi')).toBe(5);
     expect(levelForPrice(500, 'sign_nick')).toBe(1);
   });
 });
 
 describe('uy leveli, salyut, to‘plam, paketlar', () => {
-  test('kuchaytirish 150 / 500 / 1 000 / 1 750; salyut 1 000 tanga', async () => {
+  test('49: kuchaytirish 80 / 250 / 500 / 880; salyut 500 tanga', async () => {
     const s = Object.fromEntries((await sql("select key, value from settings where key in ('coins','premium')")).map((r) => [r.key, r.value])) as Record<string, Row>;
-    expect(s.coins!.tier).toEqual({ 2: 150, 3: 500, 4: 1000, 5: 1750 });
-    expect(TIER_COINS).toEqual({ 2: 150, 3: 500, 4: 1000, 5: 1750 });
-    expect((s.premium!.salute as Row).coins).toBe(1000);
+    expect(s.coins!.tier).toEqual({ 2: 80, 3: 250, 4: 500, 5: 880 });
+    expect(TIER_COINS).toEqual({ 2: 80, 3: 250, 4: 500, 5: 880 });
+    expect((s.premium!.salute as Row).coins).toBe(500);
   });
-  test('paketlar: 5 000 — 50 ⭐, 12 000 — 100 ⭐ (Ommabop), 28 000 — 200 ⭐ (Eng foydali); Stars ≥ 50', async () => {
+  test('49: paketlar: 5 000 — 25 ⭐, 12 000 — 50 ⭐ (Ommabop), 28 000 — 100 ⭐ (Eng foydali); Stars ≥ 25', async () => {
     const packs = ((await sql("select value from settings where key = 'premium'"))[0]!.value as { packs: Row[] }).packs;
-    expect(packs.map((p) => [Number(p.coins) + Number(p.bonus), p.stars, p.tag ?? null])).toEqual([[5000, 50, null], [12_000, 100, 'popular'], [28_000, 200, 'best']]);
-    for (const p of packs) expect(Number(p.stars)).toBeGreaterThanOrEqual(50);
+    expect(packs.map((p) => [Number(p.coins) + Number(p.bonus), p.stars, p.tag ?? null])).toEqual([[5000, 25, null], [12_000, 50, 'popular'], [28_000, 100, 'best']]);
+    for (const p of packs) expect(Number(p.stars)).toBeGreaterThanOrEqual(25);
   });
   test('to‘plam narxi — sotuvdagi tarkib yig‘indisidan 20%; arxiv tovar to‘plamda yo‘q', async () => {
     for (const s of await sql("select id, private.set_price(id) v from decor_sets where is_active")) {
@@ -112,9 +113,9 @@ describe('level (2-band) va joylar (3-band)', () => {
     expect(await row('fence_brick')).toMatchObject({ min_level: 5, price_coins: 40 });
     await as(a, 'admin_decor_save', { p: { id: 'fence_brick', level_auto: true } });
     expect(await row('fence_brick')).toMatchObject({ min_level: 1, level_auto: true });
-    await as(a, 'admin_decor_save', { p: { id: 'fence_brick', price_coins: 130 } });
+    await as(a, 'admin_decor_save', { p: { id: 'fence_brick', price_coins: 70 } });
     expect(await row('fence_brick')).toMatchObject({ min_level: 2, level_auto: true });
-    expect(await as(a, 'admin_level_hint', { p_coins: 300, p_id: 'yangi', p_spots: ['corner'] })).toBe(3);
+    expect(await as(a, 'admin_level_hint', { p_coins: 150, p_id: 'yangi', p_spots: ['corner'] })).toBe(3);
   });
   test('joylar soni 2 / 4 / 6 / 10 / 16; nuqtalar levellari bazada va kodda bir xil', async () => {
     expect((await sql("select value from settings where key = 'decor_slots'"))[0]!.value).toEqual([...DEFAULT_DECOR_SLOTS]);

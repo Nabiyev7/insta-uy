@@ -95,8 +95,8 @@ describe('narx va sotuv', () => {
     expect(offers[1]).toMatchObject({ stars: 80, oldStars: 100, bonusCoins: 500 });
     expect(designStars({ id: 'p_saroy', stars: 100, discountPct: 20, discountUntil: '2020-01-01T00:00:00Z' })).toBe(100);
   });
-  test('sozlama kelmasa — egasi belgilagan narxlar: 150 / 150 / 100 ⭐', () => {
-    expect(designOffers(undefined, true, false).map((o) => o.stars)).toEqual([150, 150, 100]);
+  test('sozlama kelmasa — egasi belgilagan narxlar (49: yarmi): 75 / 75 / 50 ⭐', () => {
+    expect(designOffers(undefined, true, false).map((o) => o.stars)).toEqual([75, 75, 50]);
   });
   test('bot kodi', () => {
     expect(designBuyCode('P0123', designById('p_saroy')!)).toBe('hd_P0123_saroy');
