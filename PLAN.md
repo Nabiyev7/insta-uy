@@ -261,7 +261,7 @@ cityland-uz/
 
 **46 — sayt kliplari (2026-12-08, lokal, saytga chiqmaydi):** reklama videosi uchun 7 ta ovozsiz klip (1080×1920, 30 fps) lokal "Hammasi ochiq" saytdan kadrma-kadr: shahar, qurilish, bezash, do'stlar, minora + Palma, tunnel, yakun → `video/out/46/` (+ `s1..s7.jpg`). `?video=1` → `__video.scene/sceneFrame` (virtual soat, `director.isBare` — niksiz, yozuvsiz); `npx tsx video/src/sahnalar.ts`. Montaj — chatda.
 
-**49 (2026-12-08):** hamma narx 2 baravar arzon — bitta migratsiya 0060: tanga (bezaklar, to'plamlar, uy leveli 80/250/500/880, salyut 500, nik lavhasi, Palma bezaklari), Stars (kottejlar 75/75/50, Palma villalari 75/50, premium bezaklar 30–60, paketlar 5 000 → 25 ⭐ · 12 000 → 50 ⭐ · 28 000 → 100 ⭐), so'm narxlari ham yarmi; `starsMin` 25; mukofotlar, chegirma foizlari, levellar va eski buyurtmalar o'zgarmadi (level chegaralari 40/80/160/360); sayt, bot, admin bir xil narx (test `narx-49`), rasmlar `docs/chat/narx-49/`.
+**49 (2026-12-08, SAYTDA v-b9b987b):** hamma narx 2 baravar arzon — bitta migratsiya 0060: tanga (bezaklar, to'plamlar, uy leveli 80/250/500/880, salyut 500, nik lavhasi, Palma bezaklari), Stars (kottejlar 75/75/50, Palma villalari 75/50, premium bezaklar 30–60, paketlar 5 000 → 25 ⭐ · 12 000 → 50 ⭐ · 28 000 → 100 ⭐), so'm narxlari ham yarmi; `starsMin` 25; mukofotlar, chegirma foizlari, levellar va eski buyurtmalar o'zgarmadi (level chegaralari 40/80/160/360); sayt, bot, admin bir xil narx (test `narx-49`), rasmlar `docs/chat/narx-49/`.
 
 **Ish tartibi:** hammasi avval lokalda yasaladi va aniqlashtiriladi; serverga chiqarish — faqat egasi alohida aytganda. **Navbat:** 33 reels (egasi fikri kutilmoqda).
 
