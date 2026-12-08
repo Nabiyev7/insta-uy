@@ -30,17 +30,17 @@ describe('ko‘l va yurish', () => {
 
 describe('kamera', () => {
   const pose = (x: number, z: number, yaw: number, height: number, isTall = false) => towerFramed(cityPose({ x, z, yaw, height }), height, isTall);
-  test('boshlang‘ich: kompyuter ~(0, 70, 320) nishon ~80 m; telefon ~380 m, ~90 m; o‘qdan chetga surilmaydi', () => {
+  test('boshlang‘ich: kompyuter ~(0, 70, 280) nishon ~80 m; telefon ~340 m, ~90 m; o‘qdan chetga surilmaydi', () => {
     const wide = pose(START_VIEW.x, START_VIEW.z, START_VIEW.yaw, START_VIEW.height);
     expect(wide.x).toBeCloseTo(0);
     expect(wide.y).toBe(70);
-    expect(wide.z).toBeGreaterThan(300);
-    expect(wide.z).toBeLessThan(340);
+    expect(wide.z).toBeGreaterThan(260);
+    expect(wide.z).toBeLessThan(300);
     expect(wide.ty).toBeGreaterThan(75);
     expect(wide.ty).toBeLessThan(85);
     const tall = pose(0, 0, 0, 70, true);
-    expect(tall.z).toBeGreaterThan(360);
-    expect(tall.z).toBeLessThan(400);
+    expect(tall.z).toBeGreaterThan(320);
+    expect(tall.z).toBeLessThan(360);
     expect(tall.ty).toBeGreaterThan(85);
   });
   test('200 m dan pastda kamera o‘qdan ≥ 30 m; silliq (sakramaydi)', () => {
@@ -51,6 +51,16 @@ describe('kamera', () => {
     const a = pose(0, -20, 0, 15);
     const b = pose(0, -19.5, 0, 15);
     expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(3);
+  });
+  test('2026-12-08: balandlik oshganda kamera minoradan uzoqqa sakramaydi (masofa silliq, ~400 m dan oshmaydi)', () => {
+    let prev = 0;
+    for (let h = 70; h <= 450; h += 5) {
+      const p = pose(0, 0, 0, h);
+      const d = Math.hypot(p.x, p.y, p.z);
+      expect(Math.hypot(p.x, p.z), `h${h}`).toBeLessThan(400);
+      if (prev) expect(Math.abs(d - prev), `h${h}`).toBeLessThan(15);
+      prev = d;
+    }
   });
   test('uzoqda va tepadan (h450) — odatdagi kamera', () => {
     const far = cityPose({ x: 900, z: 900, yaw: 0, height: 60 });

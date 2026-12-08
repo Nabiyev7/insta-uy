@@ -63,11 +63,13 @@ const smooth = (a: number, b: number, v: number): number => { const t = Math.min
 /** Minoraga yaqinlik (nishon o'qdan < 250 m): 1 — tagida, 0 — uzoqda. */
 export const TOWER_RANGE = 250;
 const NEAR_FULL = 60;
-/** Boshlang'ich ko'rinishga mos (h70): kompyuter — kamera 320 m, nishon 80 m; telefon — 380 m, 90 m. */
-const FRAME = { wide: { back: 3.1, aim: 80 / 70 }, tall: { back: 3.95, aim: 90 / 70 } } as const;
+/** Boshlang'ich ko'rinishga mos (h70): kompyuter — kamera ~280 m, nishon 80 m; telefon — ~340 m, 90 m (2026-12-08: yaqinroq). */
+const FRAME = { wide: { back: 2.5, aim: 80 / 70 }, tall: { back: 3.4, aim: 90 / 70 } } as const;
 const AIM_MAX = 95;
 const KEEP_OUT = 30;
-const HIGH_FROM = 120;
+/** 2026-12-08 (egasi: "juda uzoqga ketib qolyapti"): orqaga surish boshlang'ich balandlikdagidan (h70) oshmaydi va balandlik
+ *  oshgan sari silliq kamayadi — avval h120 da kamera ~530 m, h300 da ~240 m ga sakrardi; endi masofa bir tekis o'zgaradi. */
+const START_H = 70;
 const HIGH_TO = 300;
 const KEEP_BELOW = 200;
 export interface TowerPose { readonly x: number; readonly y: number; readonly z: number; readonly tx: number; readonly ty: number; readonly tz: number }
@@ -75,11 +77,11 @@ export interface TowerPose { readonly x: number; readonly y: number; readonly z:
 /** Minora yaqinida: kamera biroz orqaga, nishon yuqoriga (minora kesilmaydi); 200 m dan pastda o'qdan ≥ 30 m. Boshqa joyda o'zgarmaydi. */
 export const towerFramed = (p: TowerPose, height: number, isTall: boolean): TowerPose => {
   // Balandda (tepadan qaralganda) odatdagi kamera: ta'sir 120–300 m oralig'ida so'nadi.
-  const near = (1 - smooth(NEAR_FULL, TOWER_RANGE, Math.hypot(p.tx, p.tz))) * (1 - smooth(HIGH_FROM, HIGH_TO, height));
+  const near = (1 - smooth(NEAR_FULL, TOWER_RANGE, Math.hypot(p.tx, p.tz))) * (1 - smooth(START_H, HIGH_TO, height));
   const f = isTall ? FRAME.tall : FRAME.wide;
   const [dx, dz] = [p.x - p.tx, p.z - p.tz];
   const flat = Math.hypot(dx, dz) || 1;
-  const extra = near * f.back * height;
+  const extra = near * f.back * Math.min(height, START_H);
   let x = p.x + (dx / flat) * extra;
   let z = p.z + (dz / flat) * extra;
   const ty = p.ty + near * Math.min(AIM_MAX, height * f.aim);
