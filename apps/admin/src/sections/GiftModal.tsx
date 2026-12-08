@@ -47,7 +47,6 @@ export function GiftModal({ target, onClose }: { readonly target: GiftTarget; re
   const [tier, setTier] = useState(1);
   const [qty, setQty] = useState(1);
   const [amount, setAmount] = useState('');
-  const [text, setText] = useState('');
   const [message, setMessage] = useState('');
   const { isBusy, run } = useAction();
   useEffect(() => { const esc = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose(); }; addEventListener('keydown', esc); return () => removeEventListener('keydown', esc); }, [onClose]);
@@ -60,7 +59,6 @@ export function GiftModal({ target, onClose }: { readonly target: GiftTarget; re
     const p: Record<string, unknown> = { ...sel.payload, ...(place ? { plot: place.id } : {}) };
     if (sel.kind === 'house' || sel.kind === 'tier') p.tier = tier;
     if (sel.kind === 'decor') p.qty = qty;
-    if (sel.kind === 'salute') p.text = text;
     return p;
   };
   const kind = tab === 'coins' && !sel ? 'coins' : sel?.kind;
@@ -97,7 +95,7 @@ export function GiftModal({ target, onClose }: { readonly target: GiftTarget; re
         {sel && <div className="gift-opts">
           {(sel.kind === 'house' || sel.kind === 'tier') && <label className="field">Level<select value={tier} onChange={(e) => setTier(Number(e.target.value))} aria-label="Level">{[1, 2, 3, 4, 5].filter((n) => sel.kind === 'house' || n >= 2).map((n) => <option key={n} value={n}>{n}</option>)}</select></label>}
           {sel.kind === 'decor' && <label className="field">Soni<input className="input coins" type="number" min={1} max={20} value={qty} onChange={(e) => setQty(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} aria-label="Soni" /></label>}
-          {sel.kind === 'salute' && <label className="field">Salyut matni<input className="input" maxLength={80} value={text} onChange={(e) => setText(e.target.value)} placeholder="Bayram muborak!" aria-label="Salyut matni" /></label>}
+          {sel.kind === 'salute' && <p className="muted small">Odamning uyi ustida (uyi yo‘q bo‘lsa — minora ustida): 12 s otashin, uchqunli nik 1 soat osmonda, salyut har salute_repeat_min daqiqada (sukut 10, Sozlamalar) takrorlanadi.</p>}
           {sel.place && <><p className="step">{sel.kind === 'design' ? 'Joy: odamning kotteji (dizayn almashadi, bezaklar qoladi) yoki bo‘sh kottej uchastkasi' : sel.kind === 'tier' ? 'Qaysi uyi' : 'Bo‘sh joy (markazga yaqini birinchi)'}</p>
             <PlacePicker kind={sel.place} user={target.id} value={place?.id ?? ''} onPick={setPlace} /></>}
         </div>}

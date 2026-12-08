@@ -103,11 +103,11 @@ describe('harakatlar', () => {
     expect(Math.max(...dys)).toBeCloseTo(0.3, 1);
     expect(Math.min(...dys)).toBeCloseTo(-0.3, 1);
   });
-  test('salyut faqat otilganda va 5 s ichida', () => {
+  test('47-qadam: eski portlash shakllari yo‘q (haqiqiy otashin — SaluteFx, 5 s)', () => {
     const burst = fxOf('pb_mushak', 'burst');
     expect(fxPose(burst, 0, DAY)).toBeNull();
-    expect(fxPose(burst, 0, { ...DAY, fireworksAge: 0.5 })).not.toBeNull();
-    expect(fxPose(burst, 0, { ...DAY, fireworksAge: FIREWORKS_SECONDS + 0.1 })).toBeNull();
+    expect(fxPose(burst, 0, { ...DAY, fireworksAge: 0.5 })).toBeNull();
+    expect(FIREWORKS_SECONDS).toBe(5);
   });
   test('raqs: kimdir raqsga tushsa kataklar tezroq almashadi', () => {
     const tile = fxOf('pb_raqs', 'tile');

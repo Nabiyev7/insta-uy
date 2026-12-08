@@ -57,6 +57,16 @@ export const daylightAt = (fraction: number, weather: Weather = 'ochiq'): Daylig
   };
 };
 
+/** 47-qadam: salyut paytida kunduzi osmon biroz qorong'ilashadi (k: 0 — o'zgarmaydi … 1 — eng qorong'i); tunda o'zgarmaydi. */
+const DIM_TOP = hex('#25305a');
+const DIM_HORIZON = hex('#55597a');
+const DIM_MAX = 0.75;
+export const dimDaylight = (d: Daylight, k: number): Daylight => {
+  const a = Math.max(0, Math.min(1, k)) * (1 - d.night) * DIM_MAX;
+  if (a <= 0) return d;
+  return { ...d, skyTop: mix(d.skyTop, DIM_TOP, a), skyHorizon: mix(d.skyHorizon, DIM_HORIZON, a), sunIntensity: d.sunIntensity * (1 - 0.6 * a), ambient: d.ambient * (1 - 0.5 * a) };
+};
+
 export const snowAmount = (season: Season, weather: Weather): number => (weather === 'qor' ? 0.85 : season === 'qish' ? 0.35 : 0);
 export const leafTint = (season: Season): Rgb => {
   if (season === 'kuz') return [1.18, 1.02, 0.68];

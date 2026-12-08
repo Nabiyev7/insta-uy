@@ -26,6 +26,10 @@ interface PlayerRow { readonly instagram: string | null; readonly login: string;
 /** Oxirgi qiymat — eng yaqin proksi qo'shgani; boshidagilarni mijoz soxtalashtirishi mumkin. */
 /** Bitta ulanishdan mushak xabari shundan tez-tez emas. */
 const FIREWORKS_GAP_MS = 60_000;
+/** 47-qadam: faol salyutlar bazadan shu oraliqda so'raladi (bot, sayt va admin sovg'asi — hammasi bitta joydan). */
+export const SALUTE_POLL_MS = 5000;
+/** Faol salyut: uchastka (null — minora), nik, boshlanish va tugash vaqti (ISO). */
+export interface SaluteRow { readonly id: number; readonly plot: string | null; readonly nick: string | null; readonly starts: string; readonly ends: string }
 const ipOf = (socket: Socket): string => {
   const forwarded = socket.handshake.headers['x-forwarded-for'];
   return [forwarded ?? ''].flat().join(',').split(',').at(-1)?.trim() || socket.handshake.address;
@@ -74,6 +78,7 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
     let channels = channelsOf(who);
     void socket.join(channels.map(chatRoom));
     socket.emit('chat_history', room.chatLog.messages().filter((m) => channels.includes(m.channel)));
+    socket.emit('salutes', salutes);
     /** Uy yoki rol o'zgarsa — xonalar qayta. */
     const syncRooms = (next: Who): void => {
       const fresh = channelsOf(next);
@@ -150,6 +155,26 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
     });
   });
 
+  /** 47-qadam: faol salyutlar; yangisi chiqsa — hammaga `fireworks` (turi `salyut`). */
+  let salutes: readonly SaluteRow[] = [];
+  const seenSalutes = new Set<number>();
+  let isFirstSalutePoll = true;
+  const pollSalutes = (): void => {
+    db.rpc<readonly SaluteRow[] | null>('svc_salutes_active').then((rows) => {
+      salutes = Array.isArray(rows) ? rows : [];
+      for (const row of salutes) {
+        if (seenSalutes.has(row.id)) continue;
+        seenSalutes.add(row.id);
+        if (!isFirstSalutePoll) io.emit('fireworks', { kind: 'salyut', ...row });
+      }
+      const live = new Set(salutes.map((r) => r.id));
+      for (const id of seenSalutes) if (!live.has(id)) seenSalutes.delete(id);
+      isFirstSalutePoll = false;
+    }, onError);
+  };
+  pollSalutes();
+  const saluteTimer = setInterval(pollSalutes, SALUTE_POLL_MS);
+
   const loadConfig = (): void => {
     db.rpc<{ slow?: number } | null>('svc_chat_config').then((c) => { room.chatLog.slowSeconds = Math.max(0, Number(c?.slow) || 0); }, onError);
   };
@@ -182,6 +207,7 @@ export const attachRealtime = (http: HttpServer, db: Backend, origins: readonly 
     clearInterval(timer);
     clearInterval(configTimer);
     clearInterval(presenceTimer);
+    clearInterval(saluteTimer);
     flushPresence();
     void io.close();
   };

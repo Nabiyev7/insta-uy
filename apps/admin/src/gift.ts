@@ -44,7 +44,7 @@ export const tabItems = (cat: GiftCatalog, tab: GiftTab): readonly GiftItem[] =>
     ];
     case 'cars': return cat.decor.filter((d) => d.slot === 'car').map(decorItem);
     case 'coins': return cat.packs.map((p, i): GiftItem => ({ key: `pack:${i + 1}`, kind: 'coins', title: `${p.coins + (p.bonus ?? 0)} tanga`, note: `${i + 1}-paket${p.bonus ? ` (+${p.bonus} bonus)` : ''}`, image: null, payload: { pack: i + 1 }, place: null }));
-    case 'salute': return [{ key: 'salute', kind: 'salute', title: 'Salyut (24 soat)', note: 'Shahar osmonida nik bilan', image: null, payload: {}, place: null }];
+    case 'salute': return [{ key: 'salute', kind: 'salute', title: 'Salyut', note: 'Uyi ustida otashin va uchqunli nik — 1 soat', image: null, payload: {}, place: null }];
     case 'lots': return cat.lots.map((l): GiftItem => ({ key: `lot:${l.id}`, kind: 'lot', title: l.uz ?? l.id, note: l.owner ? `egasi: ${l.owner}` : l.auction ? 'auksionda' : 'egasiz', image: null, payload: { lot: l.id }, place: null, isDisabled: l.owner !== null || l.auction }));
   }
 };

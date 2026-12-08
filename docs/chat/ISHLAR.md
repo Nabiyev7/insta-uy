@@ -70,11 +70,14 @@ Dizayn **Farg'ona yoki boshqa bir hududga bog'lanmaydi** — **umumiy, universal
 - [x] **43. Palma: egasi yo'q uchastkalarning yarmida namuna villa (mos tasodifiy bezaklar), qolgani bo'sh — kod chatda yozildi, tekshir va commit** — `apps/web/src/logic/palmaVilla.ts` (`isShowcase`, `showcaseVilla`), test `apps/web/test/palma-villa.test.ts`. `npm run typecheck`, `npm test`, `e2e/palma-villa-41.mjs` (villa soni o'zgardi — moslashtir), orol rasmi kun/tun → `docs/palma-orol/41-villa/`. Faqat lokal. (2026-12-06, egasi)
 - [x] **44. Lokalda hamma akkauntlarga hamma narsa ochiq + Palma villa sotuvi (⭐ dizaynga qarab, cheksiz, dizayn almashtirish yo'q; minora lotlari yopiq)** — `docs/chat/OCHIQ-44.md` (2026-12-06, egasi; 43 dan keyin) — tayyor (lokal)
 - [x] **45. HAMMASINI SAYTGA chiqarish (egasi ruxsati 2026-12-08): villa sotuvi ochiq, namuna villa saytda yo'q, admin hammasini tekin, versiya faqat adminga, kirish faqat Telegram** — `docs/chat/CHIQARISH-45.md` — saytda (v-eea10ef, 2026-12-08)
-- [ ] **46. Video (lokal sayt + Blender, 45–60 s, diktor) — chatda tayyorlanadi** — `docs/chat/VIDEO-46.md`
+- [x] **46. Video (lokal sayt + Blender, 45–60 s, diktor) — chatda tayyorlanadi** — `docs/chat/VIDEO-46.md`
  · sayt kliplari: `VIDEO-46-SAYT.md` (Claude Code) · diktor tayyor (`video/out/diktor/diktor.wav`) · **sayt kliplari tayyor** (`video/out/46/s1..s7.mp4` + `s1..s7.jpg`, `npx tsx video/src/sahnalar.ts`) — navbat: montaj (chatda)
-- [ ] **47. Haqiqiy otashin salyut (keyin)** — `docs/chat/SALYUT-47.md`
+- [x] **47. Haqiqiy otashin salyut + Mushak bezagi effekti yangilanadi (egasi bilan aniqlandi 2026-12-08)** — `docs/chat/SALYUT-47.md` — tayyor (lokal, migratsiya 0063; e2e `e2e/salyut-47.mjs`, rasmlar `docs/chat/salyut-47/`)
 - [x] **48. Admin panel: Palma villalari bo'limi, Palma bezaklari katalogda, sozlama matnlari, statistika, minora LED niklari** — `docs/chat/ADMIN-48.md` (2026-12-08, egasi: "barchasini qo'sh")
 - [x] **49. Barcha narxlar 2 baravar arzon (tanga, Stars, paketlar; starsMin 25)** — `docs/chat/NARX-49.md` (2026-12-08, egasi; **saytga chiqarish ruxsati berilgan**)
+- [x] **50. 5 qavatli hashamatli uy — admin sovg'asi (kottej uchastkasiga; bo'lmasa bo'sh kottej beriladi)** — `docs/chat/UY5-50.md` (2026-12-08, egasi)
+- [x] **51. Universal sovg'a: admin hamma narsani (uy, kottej, villa, bezak, mashina, tanga, salyut, lot) sovg'a qiladi** — `docs/chat/SOVGA-51.md` (2026-12-08, egasi; 50 bilan birga, avval 51)
+- [ ] **52. "Tunda shahar" Reels + komment konkursi (eng ko'p like — yangi narsa yasab sovg'a)** — `docs/chat/VIDEO-52.md` (2026-12-08, egasi; kliplar Claude Code, montaj chatda; sovg'ani berish 51 dan keyin)
 
 ## Har qadamdan keyin
 

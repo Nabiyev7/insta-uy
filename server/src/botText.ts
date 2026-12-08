@@ -113,7 +113,7 @@ const T = {
   badWord: ['Nomaqbul so‘z bor.', 'Есть недопустимое слово.'],
   tooLong: ['Juda uzun (80 belgigacha).', 'Слишком длинно (до 80 символов).'],
   productMissing: ['Tovar topilmadi.', 'Товар не найден.'],
-  saluteHow: ['🎆 Salyut matnini shunday yozing: /salyut Tug‘ilgan kuning bilan!', '🎆 Напишите текст салюта так: /salyut С днём рождения!'],
+  saluteWhere: ['🎆 Uyingiz ustida otashin va uchqunli nikingiz — 1 soat osmonda, salyut shu soat ichida qayta-qayta takrorlanadi (uyingiz bo‘lmasa — minora ustida).', '🎆 Над вашим домом — фейерверк и ваш ник из искр: 1 час в небе, салют повторяется несколько раз за этот час (нет дома — над башней).'],
   invoiceDesc: ['CityLand UZ — {title}. To‘langach saytda darhol paydo bo‘ladi.', 'CityLand UZ — {title}. После оплаты сразу появится на сайте.'],
   // 42-qadam: kottej to'lov xabarida — qayerga quriladi.
   whereCottage: ['📍 Shahardagi katta hovli uchastkalariga (30×42 m) quriladi', '📍 Строится на больших участках в городе (30×42 м)'],

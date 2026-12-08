@@ -8,6 +8,7 @@ import type { Construction, Demolition } from '../logic/construction.ts';
 import type { HouseState } from '../logic/placement.ts';
 import type { LotRow } from '../logic/lots.ts';
 import type { MyGift } from '../logic/gifts.ts';
+import { mergeSalutes, parseSalute, type ActiveSalute } from '../logic/salute.ts';
 import type { Mode } from './runtime.ts';
 import { initialQuality, type QualityLevel } from '../logic/quality.ts';
 import type { Kit } from '../world/kit.ts';
@@ -112,6 +113,8 @@ export interface AppState {
   readonly designPending: DesignPreview | null;
   /** 31-qadam: mushak otilayotgan uylar — uchastka → boshlangan vaqt (performance.now). */
   readonly fireworks: ReadonlyMap<string, number>;
+  /** 47-qadam: faol salyutlar (uy yoki minora ustida, 1 soat; shou har N daqiqada takrorlanadi). */
+  readonly salutes: readonly ActiveSalute[];
   /** 36-qadam: sotuvdagi va egali binolar (auksion); men so'rov qoldirgan binolar. */
   readonly lots: ReadonlyMap<string, LotRow>;
   readonly lotRequests: ReadonlySet<string>;
@@ -134,7 +137,7 @@ export interface AppState {
 export type AuthState = 'unknown' | 'guest' | 'user';
 export const useApp = create<AppState>(() => ({
   stage: 'loading', progress: 0, error: '', kit: null, plan: null, plotById: new Map(), boot: null, houses: new Map(), profile: null, authState: 'unknown', panel: null, trail: [], toasts: [],
-  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), lots: new Map(), lotRequests: new Set(), palmaVillas: new Map(), gifts: null, building: null, demolish: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
+  lang: read('lang') === 'ru' ? 'ru' : 'uz', quality: detectQuality(), isAutoQuality: true, isSound: read('sound') === '1', theme: 'dark', isLeftHand: false, isOffline: !navigator.onLine, cheer: null, treasure: null, ask: null, seenNew: (read('seenNew') ?? '').split(',').filter(Boolean), isPhoto: false, photo: PHOTO_DEFAULT, isClean: false, district: 0, street: 0, online: 0, isLiveWaking: false, catalog: [], sets: [], preview: null, designPreview: null, designPending: null, fireworks: new Map(), salutes: [], lots: new Map(), lotRequests: new Set(), palmaVillas: new Map(), gifts: null, building: null, demolish: null, chat: [], unread: 0, muted: readMuted(), myAuthor: '', mode: 'city', fps: 0,
 }));
 export const setApp = useApp.setState;
 export const getApp = useApp.getState;
@@ -243,6 +246,19 @@ export const markGiftsSeen = (): void => {
   void rpc('my_gifts_seen').catch(() => undefined);
 };
 export const setting = <T,>(key: string, fallback: T): T => (getApp().boot?.settings[key] as T | undefined) ?? fallback;
+
+/** 47-qadam: serverdan (sahifa ochilganda, jonli hodisa, o'zimiz sotib olsak) kelgan salyutlar ro'yxatga qo'shiladi. */
+export const addSalutes = (rows: readonly unknown[]): void => {
+  const add = rows.map(parseSalute).filter((s): s is ActiveSalute => s !== null);
+  const next = mergeSalutes(getApp().salutes, add, Date.now());
+  const cur = getApp().salutes;
+  if (next.length !== cur.length || next.some((s, i) => s !== cur[i])) setApp({ salutes: next });
+};
+/** Faol salyutlar ro'yxati (snapshot; jonli server ulanmagan bo'lsa ham). */
+export const loadSalutes = async (): Promise<void> => {
+  const rows = await snap<readonly unknown[] | null>('salute', 'api_salute').catch(() => null);
+  if (Array.isArray(rows)) addSalutes(rows);
+};
 
 /** 31-qadam: uy ustida 5 s salyut (o'zimiz otsak ham, jonli serverdan kelsa ham). */
 const FIREWORKS_KEEP_MS = (FIREWORKS_SECONDS + 1) * 1000;

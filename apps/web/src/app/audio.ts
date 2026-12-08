@@ -76,3 +76,5 @@ export const stopAudio = (): void => {
   ctx = null;
   master = null;
 };
+/** 47-qadam: salyut ovozi shu chiqishga (sayt ovozi yoqilgan bo'lsagina bor). */
+export const audioOut = (): { readonly ctx: AudioContext; readonly out: AudioNode } | null => (ctx && master ? { ctx, out: master } : null);

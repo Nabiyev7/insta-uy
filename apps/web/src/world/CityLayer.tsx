@@ -6,7 +6,8 @@ import { PALMA_O, SpatialIndex, dayFraction, holidayOf, inLagoon, seasonOf, weat
 import { isAllOpenNow, useIsAllOpen } from '../app/version.ts';
 import { BRIDGE_REFLECTIONS, PALMA_CRANES, WATER_Y, palmaItems, palmaLabels } from '../logic/palmaLayout.ts';
 import { PalmaGround } from './palmaGround.ts';
-import { daylightAt, leafTint, snowAmount } from '../logic/atmosphere.ts';
+import { daylightAt, dimDaylight, leafTint, snowAmount } from '../logic/atmosphere.ts';
+import { saluteSky } from './saluteSparks.ts';
 import { PHOTO_NIGHT_GLOW, lightOf } from '../logic/photo.ts';
 import type { Item } from '../logic/item.ts';
 import { holidayItems } from '../logic/landscape.ts';
@@ -303,7 +304,8 @@ export function CityLayer({ kit, plan }: CityLayerProps): React.JSX.Element {
     // Foto rejimida tanlangan yorug'lik (oltin soat / tun); chiqqanda — o'yindagi vaqt.
     const app = getApp();
     const forced = app.isPhoto && director.pose === null ? lightOf(app.photo.light) : null;
-    const light = forced ?? daylightAt(director.dayFraction ?? dayFraction(now, setting('day_minutes', 24)), weather);
+    // 47-qadam: yaqinda salyut bo'lsa kunduzi osmon biroz qorong'ilashadi (SaluteFx silliq o'zgartiradi).
+    const light = forced ?? dimDaylight(daylightAt(director.dayFraction ?? dayFraction(now, setting('day_minutes', 24)), weather), saluteSky.dim);
     world.sky.update(light, x, z);
     world.palma.update(seconds);
     // Tungi Foto kadrida derazalar va chiroqlar yorqinroq (umumiy yorqinlik pasaytirilgani uchun).

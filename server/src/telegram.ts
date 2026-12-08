@@ -4,7 +4,7 @@ import { createAccount } from './auth.ts';
 import { bt, both, guessLang, langOf, oneLang, type Lang, type TextKey } from './botText.ts';
 import { sendReset } from './password.ts';
 import { adminReply, askNick, nickProblem, normalizeNick, openDispute, proposeNick, supportMessage, takeProof } from './support.ts';
-import { buyCode, payCode, preCheckout, sendInvoice, shopMenu, starsPaid, adminBuy } from './shop.ts';
+import { SALUTE, buyCode, payCode, preCheckout, sendInvoice, shopMenu, starsPaid, adminBuy } from './shop.ts';
 import { auctionCallback, auctionCommand, processRefunds, sendLot, whenText } from './auction.ts';
 import { HttpError, type Ctx, type ReplyMenu, type Telegram, type TgButton } from './types.ts';
 import { json, keyed, limit, randomPassword, randomToken, readJson, requireUser, safeEqual } from './util.ts';
@@ -383,8 +383,8 @@ const onCommand = async (ctx: Ctx, tg: Telegram, m: Message, text: string, c: Bo
     await tg.send(chat, bt(lang, isOn ? 'newsOn' : 'newsOff'));
     return true;
   }
-  const salute = /^\/salyut\s+([\s\S]{1,200})$/.exec(text)?.[1];
-  if (salute) { await sendInvoice(ctx, tg, chat, from, { kind: 'salute', payload: { text: salute.trim() } }, lang); return true; }
+  // 47-qadam: /salyut — matnsiz (eski "/salyut <matn>" ham ishlaydi, matn e'tiborsiz).
+  if (/^\/salyut(@\w+)?(\s[\s\S]*)?$/.test(text)) { await sendInvoice(ctx, tg, chat, from, SALUTE, lang); return true; }
   if (await auctionCommand(ctx, tg, chat, from, text, lang)) return true;
   return ownerCommand(ctx, tg, m, text, lang);
 };

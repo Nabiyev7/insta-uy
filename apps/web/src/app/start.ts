@@ -6,7 +6,7 @@ import { onSession, rpc, supabase } from './api.ts';
 import { startAudio } from './audio.ts';
 import { applyLoginLink } from './login.ts';
 import { connectMultiplayer, isLiveConnected } from './multiplayer.ts';
-import { getApp, loadPlan, openPanel, openRoot, refreshBoot, refreshCatalog, refreshHouses, refreshLots, refreshProfile, setApp, setting, toast, write } from './store.ts';
+import { getApp, loadPlan, openPanel, openRoot, refreshBoot, refreshCatalog, loadSalutes, refreshHouses, refreshLots, refreshProfile, setApp, setting, toast, write } from './store.ts';
 import { civicById } from '../../../../packages/shared/src/index.ts';
 import { lotSpots } from '../logic/lots.ts';
 import { viewOfPoint } from '../logic/cityCamera.ts';
@@ -103,6 +103,7 @@ export const start = async (): Promise<void> => {
     ]);
     applyLink();
     void refreshLots();
+    void loadSalutes();
     let seen = false;
     try {
       seen = localStorage.getItem('intro') === '1';
@@ -170,7 +171,7 @@ const runBackground = async (): Promise<void> => {
       refreshLoop();
       if (document.hidden) return;
       ticks += 1;
-      void Promise.allSettled([refreshCity(), refreshLots(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot()] : [])]);
+      void Promise.allSettled([refreshCity(), refreshLots(), loadSalutes(), ...(ticks % BOOT_EVERY === 0 ? [refreshBoot()] : [])]);
     }, jittered(REFRESH_MS, REFRESH_JITTER_MS));
   };
   refreshLoop();

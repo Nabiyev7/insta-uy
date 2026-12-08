@@ -4,7 +4,7 @@ import { REALTIME_URL, supabase } from './api.ts';
 import { errorText } from './i18n.ts';
 import { ANIM_AWAY } from '../logic/drive.ts';
 import { city, here, player, remotes, session } from './runtime.ts';
-import { getApp, setApp, setting, startFireworks, toast, useApp, type ChatLine } from './store.ts';
+import { addSalutes, getApp, setApp, setting, startFireworks, toast, useApp, type ChatLine } from './store.ts';
 import { addMessages, dropMessage } from './chat.ts';
 
 let socket: Socket | null = null;
@@ -53,7 +53,12 @@ export const connectMultiplayer = async (): Promise<void> => {
   socket.on('connect', () => setApp({ isLiveWaking: false }));
   socket.on('connect_error', () => { if (!getApp().isLiveWaking) setApp({ isLiveWaking: true }); });
   socket.on('chat', (m: ChatLine) => addMessages([m], true));
-  socket.on('fireworks', (plot: unknown) => { if (typeof plot === 'string') startFireworks(plot); });
+  // 31-qadam: mushak — uchastka (matn); 47-qadam: sotib olingan salyut — { kind: 'salyut', id, plot, nick, starts, ends }.
+  socket.on('fireworks', (e: unknown) => {
+    if (typeof e === 'string') startFireworks(e);
+    else if (typeof e === 'object' && e !== null && (e as { kind?: unknown }).kind === 'salyut') addSalutes([e]);
+  });
+  socket.on('salutes', (list: unknown) => { if (Array.isArray(list)) addSalutes(list); });
   socket.on('chat_history', (list: readonly ChatLine[]) => addMessages(list, false));
   socket.on('chat_deleted', dropMessage);
   socket.on('me', (myAuthor: string) => setApp({ myAuthor }));

@@ -11,6 +11,7 @@ const TITLES: Readonly<Record<string, string>> = {
   discount_pct: 'Chegirma (%)', coins_enabled: 'Tangalar', elections_enabled: 'Saylovlar', multiplayer_enabled: "Ko‘p o‘yinchi", release_inactive: "Faolsiz uylarni bo‘shatish", inactive_days: 'Faolsizlik (kun)', founder_limit: 'Asoschi nishoni soni', sponsor_threshold: "Homiy chegarasi (so‘m)",
   street_vote_min: "Ko‘cha ovozi uchun uy egasi", commerce_days: 'Biznes ijarasi (kun)', decor_slots: 'Level bo‘yicha hovli bezaklari joyi, nik lavhasisiz (5 ta son, 20 dan oshmaydi)', chat_slow_seconds: 'Chat sekin rejimi (soniya, 0 = o‘chiq)', commerce_closed: 'Sotuvdan olingan tijorat joylari', day_minutes: 'Kun uzunligi (daqiqa, 0 = haqiqiy)', telegram_bot: 'Telegram bot (nomi; bo‘sh bo‘lsa — kirish tugmasi «Tez kunda»)', telegram_channel: 'Telegram kanal (@siz)', support_url: 'Yordam havolasi', prices: 'Narxlar', coins: 'Tanga iqtisodi', password_login: 'Parol bilan kirish — o‘chiq: saytga faqat Telegram orqali kiriladi (egasi qarori)', premium_house_enabled: 'Premium uy (pulga uchastka) — hozircha yopiq', premium: 'Premium: tanga paketlari, salyut, Stars',
   palma_villas_open: 'Palma villa sotuvi ochiq (bot orqali Stars)',
+  salute_repeat_min: 'Salyut takrori: sotib olingan salyut 1 soat ichida necha daqiqada bir takrorlanadi (5–60, standart 10)',
   minora_led: 'Minora LED ekrani (isOn, nicks) — «Minora ekrani» bo‘limidan boshqaring',
   shots_ttl_days: 'Foto ombori: rasmlar necha kundan keyin o‘chiriladi (7–365)', shots_quota_mb: 'Foto ombori chegarasi (MB; 80 % to‘lsa — botda ogohlantirish)',
 };

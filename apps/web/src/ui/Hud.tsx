@@ -7,7 +7,6 @@ import { fmt, useT, type Key } from '../app/i18n.ts';
 import { setMode } from '../app/modes.ts';
 import { here, input, player, type Mode } from '../app/runtime.ts';
 import { backPanel, openAuth, openPanel, openRoot, setApp, useApp, type Panel } from '../app/store.ts';
-import { snap } from '../app/api.ts';
 import { goToPlot, nearestFree } from '../app/actions.ts';
 import { LIVELY_MIN_TOTAL, countLine, showClaimMarks } from '../logic/lively.ts';
 import { getApp, setting } from '../app/store.ts';
@@ -210,7 +209,6 @@ export function Hud(): React.JSX.Element {
       <TopRow />
       {!hasPanel && <HousesCount />}
       {(isOffline || isMaintenance) && <p className="banner" role="alert">{t(isOffline ? 'offline' : 'maintenance')}</p>}
-      {!isOffline && !isMaintenance && <SaluteBanner />}
       {isLiveWaking && <p className="live-chip" role="status">{t('liveWaking')}</p>}
       {mode !== 'city' && <Joystick />}
       <div className="dock"><Rail /><PreviewBar /><BottomCard /><BottomBar /></div>
@@ -218,22 +216,6 @@ export function Hud(): React.JSX.Element {
       {location.search.includes('fps') && <FpsMeter />}
     </div>
   );
-}
-
-interface SaluteRow { readonly nick: string | null; readonly text: string }
-const SALUTE_POLL_MS = 5 * 60_000;
-/** Shahar ustidagi salyut xabari (pulga yoki tangaga, 24 soat). */
-function SaluteBanner(): React.JSX.Element | null {
-  const [row, setRow] = useState<SaluteRow | null>(null);
-  useEffect(() => {
-    let isAlive = true;
-    const load = (): void => { void snap<SaluteRow | null>('salute', 'api_salute').then((r) => { if (isAlive) setRow(r); }).catch(() => undefined); };
-    load();
-    const id = setInterval(load, SALUTE_POLL_MS);
-    return () => { isAlive = false; clearInterval(id); };
-  }, []);
-  if (!row) return null;
-  return <p className="banner salute"><Icon name="star" /> {row.nick ? `@${row.nick}: ` : ''}{row.text}</p>;
 }
 
 function FpsMeter(): React.JSX.Element {

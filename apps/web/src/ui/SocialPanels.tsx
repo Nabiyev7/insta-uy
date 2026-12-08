@@ -4,11 +4,12 @@ import { BUZZ, buzz, goToPlot } from '../app/actions.ts';
 import { post, rpc } from '../app/api.ts';
 import { fmt, useT, type Key } from '../app/i18n.ts';
 import { player } from '../app/runtime.ts';
-import { getApp, openAuth, refreshBoot, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
+import { addSalutes, getApp, openAuth, refreshBoot, refreshProfile, setApp, setting, toast, useApp } from '../app/store.ts';
 import { Icon } from './icons.tsx';
 import { BotBuy } from './BotBuy.tsx';
 import { LoadState, Section, Sheet, useAction, useLoad } from './kit.tsx';
 import { listOf } from '../logic/safe.ts';
+import { repeatMinutes } from '../logic/salute.ts';
 
 const useDistrictName = (): ((id: number) => string) => {
   const boot = useApp((s) => s.boot);
@@ -48,14 +49,19 @@ function Salute({ rules }: { readonly rules: CoinRules }): React.JSX.Element {
   const t = useT();
   const premium = setting<PremiumSettings>('premium', {}).salute ?? { uzs: 10000, coins: 1000 };
   const { isBusy, run } = useAction();
-  const [text, setText] = useState('');
-  const byCoins = (): void => { void run(async () => { await rpc('my_salute_coins', { p_text: text }); setText(''); await refreshProfile(); }, t('saluteSent')); };
+  // 47-qadam: matn so'ralmaydi — o'z uyi (yoki minora) ustida otashin va uchqunli nik; darhol boshlanadi.
+  const byCoins = (): void => {
+    void run(async () => {
+      const r = await rpc<{ readonly salute?: unknown }>('my_salute_coins', {});
+      if (r?.salute) addSalutes([r.salute]);
+      await refreshProfile();
+    }, t('saluteSent'));
+  };
   return (
     <Section title={t('salute')} icon="star">
-      <p className="muted">{t('saluteHint')}</p>
-      <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={80} placeholder={t('saluteText')} aria-label={t('saluteText')} />
+      <p className="muted">{t('saluteHint').replace('{n}', fmt(repeatMinutes(setting<unknown>('salute_repeat_min', 10))))}</p>
       <div className="row">
-        {rules.daily > 0 && <button type="button" className="btn" disabled={isBusy || text.trim() === ''} onClick={byCoins}><Icon name="coin" />{fmt(premium.coins)}</button>}
+        {rules.daily > 0 && <button type="button" className="btn" disabled={isBusy} onClick={byCoins}><Icon name="coin" />{fmt(premium.coins)}</button>}
         <BotBuy code="salute" />
       </div>
     </Section>

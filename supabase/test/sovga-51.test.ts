@@ -90,8 +90,9 @@ describe('har turdan bitta sovg‘a', () => {
 
   test('salyut', async () => {
     const a = await user();
-    await gift(a, 'salute', { text: 'Bayram muborak' });
-    expect((await sql('select text from salutes where user_id = $1', [a.uid]))[0]?.text).toBe('Bayram muborak');
+    await gift(a, 'salute', { text: 'Bayram muborak' }); // 47-qadam: salyut matnsiz — o'z uyi (yoki minora) ustida, 1 soat
+    expect(await sql('select text, ends_at - starts_at as len from salutes where user_id = $1', [a.uid])).toEqual([{ text: '', len: expect.anything() }]);
+    expect((await sql('select title_uz from admin_gifts where user_id = $1', [a.uid]))[0]?.title_uz).toBe('Salyut');
   });
 
   test('uy: bo‘sh uchastka (markazga yaqini birinchi), istalgan level; band joyga — yo‘q', async () => {

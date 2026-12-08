@@ -96,16 +96,16 @@ describe('premium (to‘lov yoqilgan)', () => {
     await expect(as(uid, 'my_place_decor', { p_plot: plot, p_places: { garaj_oldi: 'avto_sedan', p1: 'pet_dog' } })).rejects.toThrow('level_low');
   });
 
-  test('salyut: tanga yoki pulga, navbat bilan, so‘z filtri', async () => {
+  test('salyut: tanga yoki pulga (47-qadam: matnsiz, navbatsiz — darhol, 1 soat)', async () => {
     const { uid } = await user();
     await sql('update profiles set coins = 5000 where user_id = $1', [uid]);
-    await expect(as(uid, 'my_salute_coins', { p_text: 'https://reklama.uz' })).rejects.toThrow('no_links');
-    const r = await as<Row>(uid, 'my_salute_coins', { p_text: 'Tug‘ilgan kuning bilan!' });
+    const r = await as<Row>(uid, 'my_salute_coins', { p_text: 'https://reklama.uz' }); // eski mijoz matni — e'tiborsiz
     expect(r.coins).toBe(4500); // 49-qadam: salyut 500 tanga
-    expect(await svc('api_salute')).toMatchObject({ text: 'Tug‘ilgan kuning bilan!' });
-    const o = await as<Row>(uid, 'my_order', { p_kind: 'salute', p_payload: { text: 'Ikkinchi salyut' } });
+    const o = await as<Row>(uid, 'my_order', { p_kind: 'salute', p_payload: {} });
     await pay(o.id as string, o.amount as number);
-    expect((await sql('select count(*)::int n from salutes where starts_at > now()'))[0]!.n).toBeGreaterThanOrEqual(1);
+    const mine = (await svc<Row[]>('api_salute')).filter((x) => (r.salute as Row).id === x.id || x.nick === (r.salute as Row).nick);
+    expect(mine.length).toBeGreaterThanOrEqual(2);
+    expect((await sql('select count(*)::int n from salutes where user_id = $1 and starts_at > now()', [uid]))[0]!.n).toBe(0);
   });
 
   test('qaytarish: faqat admin; tanga paketi qaytarilsa tanga olinadi', async () => {

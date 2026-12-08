@@ -1,7 +1,7 @@
 /** 31-qadam: premium bezaklarning harakatli qismlari — parrak, shar, neon yurak, prozhektor nuri, kino ekrani, raqs kataklari, salyut.
  *  Faqat hisob (Three.js yo'q). Kuchsiz telefonda t = 0 — harakatsiz (tunda nur va ekran turadi, miltillash yo'q). */
 import { hash01 } from '../../../../packages/shared/src/index.ts';
-import { FIREWORKS_SECONDS, type PdecorFx } from '../../../../packages/shared/src/premiumDecor.ts';
+import type { PdecorFx } from '../../../../packages/shared/src/premiumDecor.ts';
 import { item, type Item } from './item.ts';
 import type { PdecorFrame } from './placement.ts';
 
@@ -22,9 +22,6 @@ const SCREEN_COLORS = ['#cfe3ff', '#ffd9b8', '#d9ffd6', '#f2d4ff'] as const;
 const SCREEN_PERIOD = 5;
 /** Kunduzi ekran — och havorang (o'chiq). */
 const SCREEN_DAY = '#bfe3ff';
-/** Salyut: har portlash shuncha soniya o'sadi va so'nadi, navbat bilan. */
-const BURST_LIFE = 1.8;
-const BURST_GAP = 0.6;
 
 export interface FxState {
   /** Sekund (kuchsiz telefonda 0). */
@@ -60,14 +57,8 @@ export const fxPose = (fx: PdecorFx, index: number, s: FxState): Pose | null => 
     case 'screen': return { ...REST, tint: isNight ? pick(SCREEN_COLORS, Math.floor(s.t / SCREEN_PERIOD)) : SCREEN_DAY };
     case 'disco': return { ...REST, yaw: s.t * DISCO_SPEED };
     case 'tile': return { ...REST, tint: pick(TILE_COLORS, Math.floor(s.t * TILE_RATE * (s.isDancing ? DANCE_BOOST : 1)) + index) };
-    case 'burst': {
-      if (s.fireworksAge === null || s.fireworksAge > FIREWORKS_SECONDS) return null;
-      // Har portlash o'z vaqtida: o'sadi, keyin so'nadi; 5 s ichida takrorlanadi.
-      const local = (s.fireworksAge - index * BURST_GAP) % (BURST_LIFE + BURST_GAP * 2);
-      if (local < 0 || local > BURST_LIFE) return null;
-      const k = 0.25 + 0.75 * Math.sin((local / BURST_LIFE) * Math.PI * 0.5);
-      return { ...REST, sx: k, sy: k, sz: k };
-    }
+    // 47-qadam: eski o'sib-kichrayadigan portlash shakllari yo'q — mushak otilganda haqiqiy otashin (SaluteFx), qutining o'zi qoladi.
+    case 'burst': return null;
   }
 };
 

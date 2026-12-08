@@ -398,8 +398,17 @@ describe('Telegram Stars do‘koni', () => {
   test('/dokon menyusi va salyut buyrug‘i', async () => {
     await webhook(message(1501, '/dokon'));
     expect(sent.at(-1)!.buttons!.map((b) => b.data)).toContain('buy:pack2');
+    // 47-qadam: salyut matnsiz — tugma va /salyut darhol hisob-faktura ochadi (to'lov o'chiq bo'lsa — "tez kunda").
     await webhook(message(1501, '/start buy_salute'));
-    expect(sent.at(-1)!.text).toContain('/salyut');
+    expect(sent.at(-1)!.text).toContain('tez kunda');
+    const stars = (await db.query<{ value: unknown }>("select value from settings where key = 'payments_stars'")).rows[0]?.value;
+    await db.query("update settings set value = 'true' where key in ('payments_enabled', 'payments_stars')");
+    await webhook(message(1501, '/start buy_salute'));
+    expect(sent.at(-1)!.text).toMatch(/^invoice:[0-9a-f-]{36}:25:Salyut$/);
+    await webhook(message(1501, '/salyut Tabrik'));
+    expect(sent.at(-1)!.text).toMatch(/^invoice:[0-9a-f-]{36}:25:Salyut$/);
+    await db.query("update settings set value = 'false' where key = 'payments_enabled'");
+    await db.query("update settings set value = $1 where key = 'payments_stars'", [JSON.stringify(stars ?? true)]);
   });
 });
 

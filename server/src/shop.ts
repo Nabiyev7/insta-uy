@@ -9,7 +9,8 @@ import { STARS_MIN } from '../../packages/shared/src/pricing.ts';
 interface StarsOrder { readonly id: string; readonly stars: number; readonly title: string }
 /** To'lov xabari: nom + kottej bo'lsa "📍 qayerga quriladi" (42-qadam). */
 export const invoiceText = (lang: Lang, title: string, p: Product): string =>
-  bt(lang, 'invoiceDesc', { title }) + (p.kind === 'plot' && typeof p.payload.design === 'string' ? `
+  bt(lang, 'invoiceDesc', { title }) + (p.kind === 'salute' ? `
+${bt(lang, 'saluteWhere')}` : '') + (p.kind === 'plot' && typeof p.payload.design === 'string' ? `
 ${bt(lang, 'whereCottage')}` : '') + (p.kind === 'villa' ? `
 ${bt(lang, 'wherePalma', { plot: String(p.payload.plot) })}` : '');
 /** Tovar kodlari — umumiy (sayt lokal xaridi ham shu). */
@@ -24,6 +25,8 @@ const errorKey = (error: unknown): TextKey => {
   return ERRORS.find(([k]) => code.includes(k))?.[1] ?? 'error';
 };
 
+/** 47-qadam: salyut — matnsiz. */
+export const SALUTE: Product = { kind: 'salute', payload: {} };
 /** Buyurtma ochib, Stars hisob-fakturasini yuboradi. */
 export const sendInvoice = async (ctx: Ctx, tg: Telegram, chat: number, telegram: number, p: Product, lang: Lang = 'uz'): Promise<void> => {
   try {
@@ -36,7 +39,8 @@ export const sendInvoice = async (ctx: Ctx, tg: Telegram, chat: number, telegram
 
 /** To'lov tugmasi bosildi (`pay:<kod>`): Stars hisob-fakturasi. */
 export const payCode = async (ctx: Ctx, tg: Telegram, chat: number, telegram: number, code: string, lang: Lang = 'uz'): Promise<void> => {
-  if (code === 'salute') return tg.send(chat, bt(lang, 'saluteHow'));
+  // 47-qadam: salyut matnsiz — darhol hisob-faktura (o'z uyi ustida otashin va uchqunli nik, 1 soat).
+  if (code === 'salute') return sendInvoice(ctx, tg, chat, telegram, SALUTE, lang);
   const p = parseProduct(code);
   if (!p) return tg.send(chat, bt(lang, 'productMissing'));
   return sendInvoice(ctx, tg, chat, telegram, p, lang);
@@ -64,7 +68,7 @@ const productView = async (ctx: Ctx, code: string, lang: Lang): Promise<ProductV
 /** Saytdagi "Botda sotib olish" (`?start=buy_<kod>`) va bot do'koni: rasm, nom, narx, to'lov tugmasi.
  *  To'lov o'chiq — "Tez kunda"; egasi-adminga — "Olish (admin)" (to'lovsiz, daromadga kirmaydi). */
 export const buyCode = async (ctx: Ctx, tg: Telegram, chat: number, telegram: number, code: string, lang: Lang = 'uz'): Promise<void> => {
-  if (code === 'salute') return tg.send(chat, bt(lang, 'saluteHow'));
+  if (code === 'salute') return sendInvoice(ctx, tg, chat, telegram, SALUTE, lang);
   const view = await productView(ctx, code, lang);
   // Kottej (hd_) va Palma villa (hv_) — kartasiz, darhol Stars hisob-fakturasi; egasi-admin — "Olish (admin)" (to'lovsiz).
   if (!view) {
